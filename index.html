@@ -1,0 +1,3146 @@
+<!DOCTYPE html>
+<!-- e-Bilik: Sistem Tempahan Bilik Mesyuarat -->
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>e-Bilik — Sistem Tempahan Bilik Mesyuarat</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            200: '#c7d2fe',
+                            300: '#a5b4fc',
+                            400: '#818cf8',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            800: '#3730a3',
+                            900: '#312e81',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- ========================================== -->
+    <!-- BAR NAVIGASI UTAMA                         -->
+    <!-- ========================================== -->
+    <header class="bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 gap-3">
+                <!-- Logo & Jenama -->
+                <div class="flex items-center gap-3 shrink-0">
+                    <div class="w-10 h-10 rounded-xl bg-primary-600 text-white flex items-center justify-center shadow-sm">
+                        <i data-lucide="calendar-check-2" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">e-Bilik</h1>
+                        <p class="text-[11px] text-slate-500 hidden sm:block">Sistem Tempahan Bilik Mesyuarat</p>
+                    </div>
+                </div>
+
+                <!-- Navigasi Tab (Desktop) -->
+                <nav class="hidden md:flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+                    <button onclick="switchTab('schedule')" id="nav-schedule" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 bg-white text-primary-600 shadow-sm">
+                        <i data-lucide="calendar-days" class="w-4 h-4"></i>
+                        Jadual Bilik
+                    </button>
+                    <button onclick="switchTab('rooms')" id="nav-rooms" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 text-slate-600 hover:text-slate-900">
+                        <i data-lucide="door-open" class="w-4 h-4"></i>
+                        Senarai Bilik
+                    </button>
+                    <button onclick="switchTab('admin')" id="nav-admin" class="nav-btn hidden px-4 py-2 rounded-lg text-sm font-medium transition-all items-center gap-2 text-slate-600 hover:text-slate-900">
+                        <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                        Dashboard Pentadbir
+                        <span id="pending-badge" class="hidden bg-amber-500 text-white text-xs font-bold px-1.5 py-0.5 rounded-full">0</span>
+                    </button>
+                </nav>
+
+                <!-- Butang Tindakan Utama & Kawalan Peranan -->
+                <div class="flex items-center gap-2">
+                    <button type="button" id="header-cloud-badge" onclick="handleCloudBadgeClick()" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-[11px] font-semibold text-slate-600 hover:bg-slate-100 transition-colors" title="Status Sambungan Storan">
+                        <span id="header-cloud-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+                        <span id="header-cloud-text">Lokal</span>
+                    </button>
+                    <div id="auth-controls" class="flex items-center gap-2">
+                        <!-- Status pengguna & butang log masuk/keluar dijana oleh JS -->
+                    </div>
+                    <button onclick="openBookingModal()" class="bg-primary-600 hover:bg-primary-700 text-white px-3.5 sm:px-4 py-2 rounded-xl text-sm font-medium shadow-sm transition-all flex items-center gap-2 active:scale-95">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Tempah Bilik</span>
+                        <span class="sm:hidden">Tempah</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigasi Tab (Mudah Alih) -->
+        <div class="md:hidden border-t border-slate-100 px-2 py-2 flex justify-around bg-white">
+            <button onclick="switchTab('schedule')" id="mob-nav-schedule" class="mob-nav-btn flex-1 py-2 rounded-lg text-xs font-medium flex flex-col items-center gap-1 text-primary-600 bg-primary-50 relative">
+                <i data-lucide="calendar-days" class="w-4 h-4"></i>
+                Jadual
+            </button>
+            <button onclick="switchTab('rooms')" id="mob-nav-rooms" class="mob-nav-btn flex-1 py-2 rounded-lg text-xs font-medium flex flex-col items-center gap-1 text-slate-500 relative">
+                <i data-lucide="door-open" class="w-4 h-4"></i>
+                Bilik
+            </button>
+            <button onclick="switchTab('admin')" id="mob-nav-admin" class="mob-nav-btn hidden flex-1 py-2 rounded-lg text-xs font-medium flex-col items-center gap-1 text-slate-500 relative">
+                <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                Pentadbir
+                <span id="mob-pending-badge" class="hidden absolute top-1 right-4 bg-amber-500 text-white text-[10px] font-bold px-1.5 rounded-full">0</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ========================================== -->
+    <!-- KANDUNGAN UTAMA                            -->
+    <!-- ========================================== -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- ====================================== -->
+        <!-- SEKSYEN 1: JADUAL PENGGUNAAN BILIK     -->
+        <!-- ====================================== -->
+        <section id="view-schedule" class="space-y-6">
+            <!-- Bar Kawalan Tarikh & Ringkasan -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2">
+                        <i data-lucide="clock" class="w-5 h-5 text-primary-600"></i>
+                        Jadual Penggunaan Bilik
+                    </h2>
+                    <p id="schedule-date-label" class="text-sm text-slate-500 mt-0.5">Memuatkan tarikh...</p>
+                </div>
+
+                <!-- Navigasi Tarikh -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="changeDate(-1)" class="p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 transition-colors" title="Hari Sebelumnya">
+                        <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                    </button>
+                    <input type="date" id="schedule-date-picker" onchange="onDatePickerChange(this.value)" class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm font-medium text-slate-700 focus:ring-2 focus:ring-primary-500 outline-none">
+                    <button onclick="changeDate(1)" class="p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 transition-colors" title="Hari Seterusnya">
+                        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </button>
+                    <button onclick="goToToday()" class="px-3.5 py-2 rounded-xl bg-primary-50 text-primary-700 hover:bg-primary-100 text-sm font-semibold transition-colors">
+                        Hari Ini
+                    </button>
+                </div>
+            </div>
+
+            <!-- Petunjuk Status -->
+            <div class="flex flex-wrap items-center justify-between gap-3 px-1">
+                <div class="flex flex-wrap items-center gap-4 text-xs font-medium text-slate-600">
+                    <span class="flex items-center gap-1.5">
+                        <span class="w-3 h-3 rounded-full bg-emerald-500"></span> Disahkan
+                    </span>
+                    <span class="flex items-center gap-1.5">
+                        <span class="w-3 h-3 rounded-full bg-amber-400"></span> Menunggu Kelulusan
+                    </span>
+                    <span class="flex items-center gap-1.5">
+                        <span class="w-3 h-3 rounded-full bg-slate-300"></span> Penyelenggaraan
+                    </span>
+                </div>
+                <p class="text-xs text-slate-500 flex items-center gap-1.5">
+                    <i data-lucide="mouse-pointer-click" class="w-3.5 h-3.5 text-primary-500"></i>
+                    Klik slot kosong untuk tempahan pantas atau klik blok tempahan untuk butiran.
+                </p>
+            </div>
+
+            <!-- Grid Garis Masa Visual -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <div id="timeline-grid" class="min-w-[820px]">
+                        <!-- Garis masa dijana oleh JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Senarai Tempahan Hari Ini -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                        <i data-lucide="list-checks" class="w-4 h-4 text-primary-600"></i>
+                        Ringkasan Tempahan Tarikh Dipilih
+                    </h3>
+                    <span id="daily-booking-count" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">0 tempahan</span>
+                </div>
+                <div id="daily-bookings-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                    <!-- Kad tempahan harian dijana oleh JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ====================================== -->
+        <!-- SEKSYEN 2: SENARAI BILIK MESYUARAT     -->
+        <!-- ====================================== -->
+        <section id="view-rooms" class="hidden space-y-6">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2">
+                        <i data-lucide="building-2" class="w-5 h-5 text-primary-600"></i>
+                        Direktori Bilik Mesyuarat
+                    </h2>
+                    <p class="text-sm text-slate-500 mt-0.5">Lihat kapasiti, kemudahan, dan status ketersediaan setiap bilik.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-600">
+                    <span id="rooms-admin-mode-pill" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 font-semibold">
+                        <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                        Mod Kemaskini Aktif
+                    </span>
+                    <span id="rooms-summary-pill" class="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200">0 Bilik Aktif</span>
+                    <button id="rooms-add-btn" onclick="openRoomModal()" class="hidden items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-semibold shadow-sm transition-colors">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                        Tambah Bilik
+                    </button>
+                </div>
+            </div>
+
+            <div id="rooms-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- Kad bilik dijana oleh JS -->
+            </div>
+        </section>
+
+        <!-- ====================================== -->
+        <!-- SEKSYEN 3: DASHBOARD PENTADBIR         -->
+        <!-- ====================================== -->
+        <section id="view-admin" class="hidden space-y-6">
+            <!-- Header Dashboard Pentadbir -->
+            <div class="bg-gradient-to-r from-slate-900 to-indigo-950 rounded-2xl p-5 sm:p-6 text-white shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 text-indigo-200 text-xs font-semibold mb-2">
+                        <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                        Akses Pentadbir Disahkan
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-bold">Dashboard Pentadbir</h2>
+                    <p class="text-sm text-slate-300 mt-0.5">Urus kelulusan tempahan, pantau kadar penggunaan, dan selenggara bilik mesyuarat.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 self-start sm:self-center">
+                    <button onclick="openGSheetModal()" class="bg-emerald-500 hover:bg-emerald-600 text-white px-4 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition-colors flex items-center gap-2">
+                        <i data-lucide="sheet" class="w-4 h-4"></i>
+                        <span>Google Sheets</span>
+                        <span id="gsheet-header-dot" class="w-2 h-2 rounded-full bg-white/40"></span>
+                    </button>
+                    <button onclick="openRoomModal()" class="bg-white text-slate-900 hover:bg-indigo-50 px-4 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition-colors flex items-center gap-2">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        Tambah Bilik Baharu
+                    </button>
+                </div>
+            </div>
+
+            <!-- Sub-Tab Dashboard Pentadbir: Ringkasan, User, Admin, Audit -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-1.5 shadow-sm flex flex-wrap gap-1.5">
+                <button onclick="switchAdminSubTab('overview')" id="admin-subtab-overview" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2 bg-primary-600 text-white shadow-sm">
+                    <i data-lucide="layout-grid" class="w-4 h-4"></i>
+                    <span>Ringkasan &amp; Tempahan</span>
+                </button>
+                <button onclick="switchAdminSubTab('user')" id="admin-subtab-user" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100">
+                    <i data-lucide="users" class="w-4 h-4"></i>
+                    <span>User</span>
+                    <span id="badge-user-count" class="px-1.5 py-0.5 rounded-full text-[10px] bg-slate-200 text-slate-700">0</span>
+                </button>
+                <button onclick="switchAdminSubTab('admin')" id="admin-subtab-admin" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100">
+                    <i data-lucide="shield-check" class="w-4 h-4"></i>
+                    <span>Admin</span>
+                    <span id="badge-admin-count" class="px-1.5 py-0.5 rounded-full text-[10px] bg-slate-200 text-slate-700">0</span>
+                </button>
+                <button onclick="switchAdminSubTab('audit')" id="admin-subtab-audit" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100">
+                    <i data-lucide="file-clock" class="w-4 h-4"></i>
+                    <span>Audit</span>
+                    <span id="badge-audit-count" class="px-1.5 py-0.5 rounded-full text-[10px] bg-slate-200 text-slate-700">0</span>
+                </button>
+            </div>
+
+            <!-- SUB-PANEL 1: RINGKASAN, BILIK & TEMPAHAN -->
+            <div id="admin-panel-overview" class="space-y-6">
+                <!-- Kad Statistik KPI -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Jumlah Tempahan</span>
+                            <div class="w-9 h-9 rounded-xl bg-primary-50 text-primary-600 flex items-center justify-center">
+                                <i data-lucide="calendar-range" class="w-4 h-4"></i>
+                            </div>
+                        </div>
+                        <p id="kpi-total-bookings" class="text-2xl font-extrabold text-slate-900 mt-3">0</p>
+                        <p class="text-xs text-slate-500 mt-1">Keseluruhan rekod</p>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Menunggu Kelulusan</span>
+                            <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                                <i data-lucide="hourglass" class="w-4 h-4"></i>
+                            </div>
+                        </div>
+                        <p id="kpi-pending-bookings" class="text-2xl font-extrabold text-amber-600 mt-3">0</p>
+                        <p class="text-xs text-slate-500 mt-1">Perlu tindakan pentadbir</p>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Bilik Aktif</span>
+                            <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                                <i data-lucide="door-open" class="w-4 h-4"></i>
+                            </div>
+                        </div>
+                        <p id="kpi-active-rooms" class="text-2xl font-extrabold text-emerald-600 mt-3">0</p>
+                        <p id="kpi-total-rooms-sub" class="text-xs text-slate-500 mt-1">Daripada 0 bilik</p>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Bilik Paling Popular</span>
+                            <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                                <i data-lucide="award" class="w-4 h-4"></i>
+                            </div>
+                        </div>
+                        <p id="kpi-popular-room" class="text-base font-bold text-slate-900 mt-3 truncate">-</p>
+                        <p id="kpi-popular-count" class="text-xs text-slate-500 mt-1">Tiada tempahan aktif</p>
+                    </div>
+                </div>
+
+                <!-- Carta Penggunaan & Pengurusan Bilik -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Kadar Penggunaan Bilik -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                        <h3 class="font-bold text-slate-900 flex items-center gap-2 mb-4">
+                            <i data-lucide="bar-chart-3" class="w-4 h-4 text-primary-600"></i>
+                            Kadar Penggunaan Mengikut Bilik
+                        </h3>
+                        <div id="admin-utilization-chart" class="space-y-4">
+                            <!-- Bar carta dijana oleh JS -->
+                        </div>
+                    </div>
+
+                    <!-- Pengurusan Bilik -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                                <i data-lucide="settings-2" class="w-4 h-4 text-primary-600"></i>
+                                Pengurusan Bilik
+                            </h3>
+                            <button onclick="openRoomModal()" class="text-xs font-semibold text-primary-600 hover:text-primary-700 flex items-center gap-1">
+                                <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Tambah
+                            </button>
+                        </div>
+                        <div id="admin-rooms-list" class="space-y-3 max-h-72 overflow-y-auto pr-1">
+                            <!-- Senarai bilik pentadbir dijana oleh JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Jadual Pengurusan Tempahan -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                            <i data-lucide="clipboard-list" class="w-4 h-4 text-primary-600"></i>
+                            Senarai Semua Tempahan
+                        </h3>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <div class="relative">
+                                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                <input type="text" id="admin-search" oninput="renderAdminDashboard()" placeholder="Cari tajuk / penganjur..." class="pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-primary-500 outline-none w-48 sm:w-56">
+                            </div>
+                            <select id="admin-status-filter" onchange="renderAdminDashboard()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 focus:ring-2 focus:ring-primary-500 outline-none">
+                                <option value="all">Semua Status</option>
+                                <option value="pending">Menunggu</option>
+                                <option value="confirmed">Disahkan</option>
+                                <option value="rejected">Dibatalkan</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                                    <th class="px-5 py-3.5">Mesyuarat &amp; Penganjur</th>
+                                    <th class="px-5 py-3.5">Bilik</th>
+                                    <th class="px-5 py-3.5">Tarikh &amp; Masa</th>
+                                    <th class="px-5 py-3.5">Status</th>
+                                    <th class="px-5 py-3.5 text-right">Tindakan</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-bookings-tbody" class="divide-y divide-slate-100 text-sm">
+                                <!-- Baris jadual dijana oleh JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SUB-PANEL 2: PENGURUSAN USER (PENGGUNA BIASA) -->
+            <div id="admin-panel-user" class="hidden space-y-4">
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                                <i data-lucide="users" class="w-4 h-4 text-emerald-600"></i>
+                                Maklumat Pengguna Biasa (User)
+                            </h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Urus akaun staf dan pengguna biasa yang dibenarkan membuat tempahan bilik.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <div class="relative">
+                                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                <input type="text" id="user-search" oninput="renderUsersTable()" placeholder="Cari nama / ID / jabatan..." class="pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-primary-500 outline-none w-48 sm:w-56">
+                            </div>
+                            <button onclick="openAccountModal('user')" class="px-3.5 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs sm:text-sm font-semibold shadow-sm flex items-center gap-1.5">
+                                <i data-lucide="user-plus" class="w-4 h-4"></i>
+                                Tambah User
+                            </button>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                                    <th class="px-5 py-3.5">Nama &amp; E-mel</th>
+                                    <th class="px-5 py-3.5">ID Pengguna</th>
+                                    <th class="px-5 py-3.5">Jabatan / Unit</th>
+                                    <th class="px-5 py-3.5">Status</th>
+                                    <th class="px-5 py-3.5 text-right">Tindakan</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-users-tbody" class="divide-y divide-slate-100 text-sm">
+                                <!-- Baris user dijana oleh JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SUB-PANEL 3: PENGURUSAN ADMIN (PENTADBIR) -->
+            <div id="admin-panel-admin" class="hidden space-y-4">
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                                <i data-lucide="shield-check" class="w-4 h-4 text-indigo-600"></i>
+                                Maklumat Pentadbir (Admin)
+                            </h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Urus senarai pentadbir yang mempunyai akses kelulusan, pengurusan bilik, dan audit.</p>
+                        </div>
+                        <button onclick="openAccountModal('admin')" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm flex items-center gap-1.5 self-start sm:self-center">
+                            <i data-lucide="shield-plus" class="w-4 h-4"></i>
+                            Tambah Admin
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                                    <th class="px-5 py-3.5">Nama &amp; E-mel</th>
+                                    <th class="px-5 py-3.5">ID Admin</th>
+                                    <th class="px-5 py-3.5">Jabatan &amp; Tahap</th>
+                                    <th class="px-5 py-3.5">Status</th>
+                                    <th class="px-5 py-3.5 text-right">Tindakan</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-admins-tbody" class="divide-y divide-slate-100 text-sm">
+                                <!-- Baris admin dijana oleh JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SUB-PANEL 4: LOG AUDIT -->
+            <div id="admin-panel-audit" class="hidden space-y-4">
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="p-5 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                        <div>
+                            <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                                <i data-lucide="file-clock" class="w-4 h-4 text-amber-600"></i>
+                                Rekod Log Audit Sistem
+                            </h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Jejak setiap aktiviti sistem secara automatik (timestamp, actor, action, booking_id, detail).</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <div class="relative">
+                                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                <input type="text" id="audit-search" oninput="renderAuditTable()" placeholder="Cari actor / booking_id / detail..." class="pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-primary-500 outline-none w-52 sm:w-60">
+                            </div>
+                            <select id="audit-action-filter" onchange="renderAuditTable()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 focus:ring-2 focus:ring-primary-500 outline-none">
+                                <option value="all">Semua Tindakan</option>
+                                <optgroup label="Pengurusan Tempahan">
+                                    <option value="CREATE_BOOKING">CREATE_BOOKING</option>
+                                    <option value="APPROVE_BOOKING">APPROVE_BOOKING</option>
+                                    <option value="REJECT_BOOKING">REJECT_BOOKING</option>
+                                    <option value="DELETE_BOOKING">DELETE_BOOKING</option>
+                                </optgroup>
+                                <optgroup label="Pengurusan Bilik">
+                                    <option value="ADD_ROOM">ADD_ROOM</option>
+                                    <option value="UPDATE_ROOM">UPDATE_ROOM</option>
+                                    <option value="DELETE_ROOM">DELETE_ROOM</option>
+                                </optgroup>
+                                <optgroup label="Akaun Pengguna &amp; Pentadbir">
+                                    <option value="ADD_USER">ADD_USER</option>
+                                    <option value="UPDATE_USER">UPDATE_USER</option>
+                                    <option value="DELETE_USER">DELETE_USER</option>
+                                    <option value="ADD_ADMIN">ADD_ADMIN</option>
+                                    <option value="UPDATE_ADMIN">UPDATE_ADMIN</option>
+                                    <option value="DELETE_ADMIN">DELETE_ADMIN</option>
+                                </optgroup>
+                                <optgroup label="Sesi &amp; Integrasi">
+                                    <option value="LOGIN">LOGIN</option>
+                                    <option value="LOGOUT">LOGOUT</option>
+                                    <option value="SYNC_GSHEET">SYNC_GSHEET</option>
+                                </optgroup>
+                            </select>
+                            <button onclick="exportAuditToCSV()" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold flex items-center gap-1.5">
+                                <i data-lucide="download" class="w-4 h-4 text-emerald-600"></i>
+                                Eksport Audit (.csv)
+                            </button>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                                    <th class="px-5 py-3.5">Timestamp</th>
+                                    <th class="px-5 py-3.5">Actor</th>
+                                    <th class="px-5 py-3.5">Action</th>
+                                    <th class="px-5 py-3.5">Booking ID</th>
+                                    <th class="px-5 py-3.5">Detail</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-audit-tbody" class="divide-y divide-slate-100 text-xs sm:text-sm">
+                                <!-- Baris audit dijana oleh JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-200 bg-white mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <p>&copy; 2026 e-Bilik — Sistem Tempahan Bilik Mesyuarat.</p>
+            <p id="storage-status-text" class="flex items-center gap-1.5">Data disimpan secara automatik dalam storan pelayar anda.</p>
+        </div>
+    </footer>
+
+    <!-- ========================================== -->
+    <!-- MODAL 3: TAMBAH / KEMASKINI BILIK          -->
+    <!-- ========================================== -->
+    <div id="room-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-xl border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+                <h3 id="room-modal-title" class="font-bold text-slate-900 flex items-center gap-2">
+                    <i data-lucide="door-open" class="w-5 h-5 text-primary-600"></i>
+                    Tambah Bilik Mesyuarat
+                </h3>
+                <button onclick="closeRoomModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-200/50">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="room-form" onsubmit="handleSaveRoom(event)" class="p-6 space-y-4">
+                <input type="hidden" id="edit-room-id" value="">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Bilik *</label>
+                    <input type="text" id="new-room-name" required placeholder="cth: Bilik Mesyuarat Anggerik" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Lokasi / Aras *</label>
+                        <input type="text" id="new-room-location" required placeholder="cth: Aras 4, Blok B" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Kapasiti (Orang) *</label>
+                        <input type="number" id="new-room-capacity" required min="2" max="200" value="10" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Status Ketersediaan *</label>
+                    <select id="new-room-status" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none">
+                        <option value="active">Aktif (Boleh Ditempah)</option>
+                        <option value="maintenance">Penyelenggaraan (Ditutup Sementara)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Kemudahan (asingkan dengan koma)</label>
+                    <input type="text" id="new-room-facilities" placeholder="cth: Projektor, Wi-Fi, Papan Putih, Sidang Video" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none">
+                </div>
+                <div class="pt-2 flex justify-end gap-2 border-t border-slate-100">
+                    <button type="button" onclick="closeRoomModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Batal</button>
+                    <button type="submit" id="room-submit-btn" class="px-5 py-2 rounded-xl text-sm font-semibold bg-primary-600 hover:bg-primary-700 text-white shadow-sm">Simpan Bilik</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 4: PENGESAHAN TINDAKAN               -->
+    <!-- ========================================== -->
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[60] hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full shadow-xl border border-slate-200 p-6 space-y-4">
+            <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                    <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h3 id="confirm-title" class="font-bold text-slate-900">Sahkan Tindakan</h3>
+                    <p id="confirm-message" class="text-sm text-slate-600 mt-1">Adakah anda pasti ingin meneruskan?</p>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2">
+                <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Batal</button>
+                <button id="confirm-action-btn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white">Ya, Teruskan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 5: LOG MASUK (PENGGUNA & PENTADBIR)  -->
+    <!-- ========================================== -->
+    <div id="login-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[60] hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-xl border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+                <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                    <i data-lucide="lock" class="w-5 h-5 text-primary-600"></i>
+                    Log Masuk Sistem e-Bilik
+                </h3>
+                <button onclick="closeLoginModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-200/50">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="login-form" onsubmit="handleLoginSubmit(event)" class="p-6 space-y-4">
+                <div id="login-error" class="hidden rounded-xl p-3 text-xs bg-rose-50 border border-rose-200 text-rose-700 flex items-center gap-2">
+                    <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+                    <span id="login-error-msg">ID pengguna atau kata laluan tidak sah.</span>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">ID Pengguna</label>
+                    <input type="text" id="login-username" required autocomplete="username" placeholder="Masukkan ID pengguna" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Kata Laluan</label>
+                    <input type="password" id="login-password" required autocomplete="current-password" placeholder="Masukkan kata laluan" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none">
+                </div>
+
+                <!-- Akaun Demo Pantas -->
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2">
+                    <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Akaun Demo (Klik untuk isi pantas)</p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="fillDemoCredentials('admin')" class="text-left p-2.5 rounded-lg bg-white border border-slate-200 hover:border-primary-400 hover:bg-primary-50/40 transition-colors">
+                            <div class="text-xs font-bold text-slate-800 flex items-center gap-1">
+                                <i data-lucide="shield-check" class="w-3.5 h-3.5 text-primary-600"></i> Pentadbir
+                            </div>
+                            <div class="text-[11px] text-slate-500 mt-0.5">admin / admin123</div>
+                        </button>
+                        <button type="button" onclick="fillDemoCredentials('user')" class="text-left p-2.5 rounded-lg bg-white border border-slate-200 hover:border-primary-400 hover:bg-primary-50/40 transition-colors">
+                            <div class="text-xs font-bold text-slate-800 flex items-center gap-1">
+                                <i data-lucide="user" class="w-3.5 h-3.5 text-emerald-600"></i> Pengguna
+                            </div>
+                            <div class="text-[11px] text-slate-500 mt-0.5">staf / staf123</div>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeLoginModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Batal</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-primary-600 hover:bg-primary-700 text-white shadow-sm flex items-center gap-2">
+                        <i data-lucide="log-in" class="w-4 h-4"></i>
+                        Log Masuk
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 6: INTEGRASI GOOGLE SHEETS           -->
+    <!-- ========================================== -->
+    <div id="gsheet-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[60] hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-2xl w-full shadow-xl border border-slate-200 overflow-hidden my-auto">
+            <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+                <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                    <i data-lucide="sheet" class="w-5 h-5 text-emerald-600"></i>
+                    Integrasi &amp; Simpanan Google Sheets
+                </h3>
+                <button onclick="closeGSheetModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-200/50">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
+                <!-- Status Sambungan -->
+                <div id="gsheet-status-banner" class="rounded-xl p-3.5 text-xs border bg-slate-50 border-slate-200 text-slate-600 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-2">
+                        <span id="gsheet-status-dot" class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+                        <span id="gsheet-status-label" class="font-medium">Belum disambungkan ke Google Sheets (Mod Storan Pelayar).</span>
+                    </div>
+                    <button type="button" id="gsheet-sync-now-btn" onclick="manualSyncGoogleSheet()" class="hidden px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs items-center gap-1.5 shrink-0">
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Segerak Sekarang
+                    </button>
+                </div>
+
+                <!-- Input URL Web App -->
+                <div class="space-y-2">
+                    <label class="block text-xs font-semibold text-slate-700">URL Web App Google Apps Script</label>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input type="url" id="gsheet-url-input" placeholder="https://script.google.com/macros/s/....../exec" class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                        <button type="button" onclick="saveGSheetConfig()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm shrink-0">
+                            Simpan &amp; Sambung
+                        </button>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <p class="text-[11px] text-slate-500">Semua tab (Bilik, Tempahan, User, Admin, Audit) akan disegerakkan ke Google Sheet ini.</p>
+                        <div class="flex items-center gap-3">
+                            <button type="button" id="gsheet-download-html-btn" onclick="downloadConnectedHtml()" class="hidden text-[11px] font-semibold text-emerald-700 hover:underline flex items-center gap-1">
+                                <i data-lucide="file-down" class="w-3.5 h-3.5"></i> Muat Turun HTML Kekal
+                            </button>
+                            <button type="button" id="gsheet-copy-link-btn" onclick="copyAutoConnectLink()" class="hidden text-[11px] font-semibold text-primary-600 hover:underline">Salin Pautan Auto-Sambung</button>
+                            <button type="button" id="gsheet-disconnect-btn" onclick="disconnectGSheet()" class="hidden text-[11px] font-semibold text-rose-600 hover:underline">Putuskan Sambungan</button>
+                        </div>
+                    </div>
+                    <div id="gsheet-storage-warning" class="rounded-xl bg-amber-50 border border-amber-200 p-3 text-[11px] text-amber-900 space-y-1 leading-relaxed">
+                        <p><strong>Penting jika menguji di tetingkap Preview:</strong> Apabila anda menekan <em>Refresh</em> pada pelayar, tetingkap <em>Preview</em> membina semula <code>iframe</code> daripada kod asal dan memadam storan sementara.</p>
+                        <p>Untuk kekal tersambung selepas <em>refresh</em>: klik <strong>Muat Turun HTML Kekal</strong> selepas menyambung, atau tampal URL Web App anda pada baris <code>const DEFAULT_GSHEET_URL = '...';</code> di dalam kod editor.</p>
+                    </div>
+                </div>
+
+                <!-- Panduan Persediaan -->
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+                            <i data-lucide="book-open" class="w-4 h-4 text-primary-600"></i>
+                            Panduan Persediaan (4 Langkah Mudah)
+                        </h4>
+                        <button type="button" onclick="copyAppsScriptCode()" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold flex items-center gap-1.5">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin Kod Script
+                        </button>
+                    </div>
+                    <ol class="text-xs text-slate-600 space-y-1.5 list-decimal list-inside">
+                        <li>Buka <strong>Google Sheets</strong> baharu dan klik menu <strong>Extensions &rarr; Apps Script</strong>.</li>
+                        <li>Padam kod asal, tampal kod di bawah, kemudian klik ikon <strong>Save</strong>.</li>
+                        <li>Klik <strong>Deploy &rarr; New deployment</strong>, pilih jenis <strong>Web app</strong>, tetapkan <em>Execute as: Me</em> dan <em>Who has access: Anyone</em>.</li>
+                        <li>Salin <strong>Web app URL</strong> yang diberikan dan tampal di ruangan di atas.</li>
+                    </ol>
+                    <textarea id="apps-script-code" readonly rows="8" class="w-full font-mono text-[11px] bg-slate-900 text-emerald-300 rounded-xl p-3 border border-slate-700 outline-none select-all"></textarea>
+                </div>
+
+                <!-- Eksport Pantas CSV -->
+                <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <p class="text-xs font-bold text-slate-800">Eksport Pantas ke Fail CSV</p>
+                        <p class="text-[11px] text-slate-500">Muat turun rekod untuk dibuka terus dalam Google Sheets atau Excel.</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="exportBookingsToCSV()" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5">
+                            <i data-lucide="download" class="w-3.5 h-3.5 text-emerald-600"></i>
+                            Eksport Tempahan (.csv)
+                        </button>
+                        <button type="button" onclick="exportAuditToCSV()" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5">
+                            <i data-lucide="file-clock" class="w-3.5 h-3.5 text-amber-600"></i>
+                            Eksport Audit (.csv)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 7: TAMBAH AKAUN (USER / ADMIN)       -->
+    <!-- ========================================== -->
+    <div id="account-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[60] hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-xl border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+                <h3 id="account-modal-title" class="font-bold text-slate-900 flex items-center gap-2">
+                    <i data-lucide="user-plus" class="w-5 h-5 text-primary-600"></i>
+                    Tambah Akaun Baharu
+                </h3>
+                <button onclick="closeAccountModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-200/50">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="account-form" onsubmit="handleAddAccount(event)" class="p-6 space-y-4">
+                <input type="hidden" id="acc-role" value="user">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Penuh *</label>
+                    <input type="text" id="acc-name" required placeholder="cth: Muhammad Farhan" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">ID Pengguna *</label>
+                        <input type="text" id="acc-username" required placeholder="cth: farhan" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Kata Laluan *</label>
+                        <input type="password" id="acc-password" required placeholder="Min. 4 aksara" minlength="4" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">E-mel *</label>
+                        <input type="email" id="acc-email" required placeholder="cth: farhan@syarikat.my" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Jabatan / Unit *</label>
+                        <input type="text" id="acc-dept" required placeholder="cth: Kewangan" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none">
+                    </div>
+                </div>
+                <div id="acc-level-group" class="hidden">
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Tahap Pentadbir</label>
+                    <select id="acc-level" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none">
+                        <option value="Pentadbir">Pentadbir</option>
+                        <option value="Super Admin">Super Admin</option>
+                    </select>
+                </div>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeAccountModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Batal</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-primary-600 hover:bg-primary-700 text-white shadow-sm">Simpan Akaun</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Container Notifikasi Toast -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[70] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- ========================================== -->
+    <!-- LOGIK JAVASCRIPT APLIKASI                  -->
+    <!-- ========================================== -->
+    <script>
+        // ==========================================
+        // TETAPAN & UTILITI TARIKH / MASA / TEKS
+        // ==========================================
+        // TETAPAN KEKAL: Tampal URL Web App Google Apps Script anda di bawah supaya
+        // sambungan Google Sheets sentiasa aktif walaupun selepas refresh atau pada peranti lain.
+        const DEFAULT_GSHEET_URL = 'https://script.google.com/macros/s/AKfycbz0gV-5KVGHkjH4CroC8qfMvQ0zPB60hKClYsqi87smXC3KqwWkR5C74i6ZqprMdO-IbA/exec';
+
+        const START_HOUR = 8;
+        const END_HOUR = 18;
+        const IDB_NAME = 'ebilik_persistent_db';
+        const IDB_STORE = 'kv_store';
+
+        function getTodayStr() {
+            const now = new Date();
+            const yyyy = now.getFullYear();
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            const dd = String(now.getDate()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}`;
+        }
+
+        function formatDateMalay(dateStr) {
+            try {
+                const clean = normalizeDateStr(dateStr);
+                const [y, m, d] = clean.split('-').map(Number);
+                const dateObj = new Date(y, (m || 1) - 1, d || 1);
+                return dateObj.toLocaleDateString('ms-MY', {
+                    weekday: 'long',
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric'
+                });
+            } catch (e) {
+                return dateStr || '-';
+            }
+        }
+
+        function formatTimestamp(isoStr) {
+            try {
+                const d = new Date(isoStr);
+                return d.toLocaleString('ms-MY', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                });
+            } catch (e) {
+                return isoStr || '-';
+            }
+        }
+
+        // Menormalkan nilai tarikh (termasuk rentetan ISO daripada Google Sheets) kepada YYYY-MM-DD
+        function normalizeDateStr(val) {
+            if (!val) return getTodayStr();
+            const str = String(val).trim();
+            if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+            const shortMatch = str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+            if (shortMatch) {
+                return `${shortMatch[1]}-${shortMatch[2].padStart(2, '0')}-${shortMatch[3].padStart(2, '0')}`;
+            }
+            try {
+                const parsed = new Date(str);
+                if (!isNaN(parsed.getTime())) {
+                    const yyyy = parsed.getFullYear();
+                    const mm = String(parsed.getMonth() + 1).padStart(2, '0');
+                    const dd = String(parsed.getDate()).padStart(2, '0');
+                    return `${yyyy}-${mm}-${dd}`;
+                }
+            } catch (e) {
+                console.warn('Gagal menormalkan tarikh:', val, e);
+            }
+            return str;
+        }
+
+        // Menormalkan nilai masa (termasuk rentetan ISO 1899-12-30 daripada Google Sheets) kepada HH:mm
+        function normalizeTimeStr(val) {
+            if (!val) return '09:00';
+            const str = String(val).trim();
+            const timeMatch = str.match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);
+            if (timeMatch) {
+                const hh = String(Math.min(23, Math.max(0, Number(timeMatch[1])))).padStart(2, '0');
+                const mm = String(Math.min(59, Math.max(0, Number(timeMatch[2])))).padStart(2, '0');
+                return `${hh}:${mm}`;
+            }
+            try {
+                const parsed = new Date(str);
+                if (!isNaN(parsed.getTime())) {
+                    const hh = String(parsed.getHours()).padStart(2, '0');
+                    const mm = String(parsed.getMinutes()).padStart(2, '0');
+                    return `${hh}:${mm}`;
+                }
+            } catch (e) {
+                console.warn('Gagal menormalkan masa:', val, e);
+            }
+            return '09:00';
+        }
+
+        // Memastikan setiap rekod tempahan mempunyai format tarikh, masa & kapasiti yang konsisten
+        function normalizeBookingRecord(b) {
+            if (!b || typeof b !== 'object') return b;
+            return Object.assign({}, b, {
+                date: normalizeDateStr(b.date),
+                startTime: normalizeTimeStr(b.startTime),
+                endTime: normalizeTimeStr(b.endTime),
+                attendees: Math.max(1, parseInt(b.attendees, 10) || 1)
+            });
+        }
+
+        function timeToMinutes(t) {
+            const cleanTime = normalizeTimeStr(t);
+            const [h, m] = cleanTime.split(':').map(Number);
+            return (h || 0) * 60 + (m || 0);
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        // ==========================================
+        // KEADAAN (STATE) & DATA AWAL
+        // ==========================================
+        let rooms = [];
+        let bookings = [];
+        let users = [];
+        let admins = [];
+        let auditLogs = [];
+        let selectedDate = getTodayStr();
+        let currentTab = 'schedule';
+        let currentAdminSubTab = 'overview';
+        let confirmCallback = null;
+        let currentUser = null;
+        let gsheetUrl = '';
+        let isSyncing = false;
+        let isStorageRestricted = false;
+
+        const DEFAULT_ROOMS = [
+            {
+                id: 'rm-1',
+                name: 'Bilik Mesyuarat Utama (Merdeka)',
+                location: 'Aras 3, Blok A',
+                capacity: 20,
+                facilities: ['Projektor 4K', 'Sidang Video', 'Wi-Fi', 'Sistem Audio'],
+                status: 'active'
+            },
+            {
+                id: 'rm-2',
+                name: 'Bilik Perbincangan Melati',
+                location: 'Aras 2, Blok A',
+                capacity: 8,
+                facilities: ['TV Pintar 65"', 'Papan Putih', 'Wi-Fi'],
+                status: 'active'
+            },
+            {
+                id: 'rm-3',
+                name: 'Bilik Eksekutif Kenanga',
+                location: 'Aras 5, Blok B',
+                capacity: 12,
+                facilities: ['Projektor', 'Sidang Video', 'Mesin Kopi', 'Wi-Fi'],
+                status: 'active'
+            },
+            {
+                id: 'rm-4',
+                name: 'Bilik Latihan & Seminar Rafflesia',
+                location: 'Aras 1, Blok C',
+                capacity: 35,
+                facilities: ['Dual Projektor', 'Mikrofon Tanpa Wayar', 'Papan Putih', 'Wi-Fi'],
+                status: 'active'
+            },
+            {
+                id: 'rm-5',
+                name: 'Bilik Kreatif Teratai',
+                location: 'Aras 2, Blok B',
+                capacity: 6,
+                facilities: ['Papan Putih Magnetik', 'Wi-Fi'],
+                status: 'maintenance'
+            }
+        ];
+
+        const DEFAULT_USERS = [
+            {
+                id: 'usr-1',
+                username: 'staf',
+                password: 'staf123',
+                name: 'Nurul Aina',
+                email: 'aina@syarikat.my',
+                dept: 'Bahagian Operasi',
+                status: 'active',
+                createdAt: new Date().toISOString()
+            },
+            {
+                id: 'usr-2',
+                username: 'hafiz',
+                password: 'staf123',
+                name: 'Mohd Hafiz',
+                email: 'hafiz@syarikat.my',
+                dept: 'Teknologi Maklumat',
+                status: 'active',
+                createdAt: new Date().toISOString()
+            },
+            {
+                id: 'usr-3',
+                username: 'siti',
+                password: 'staf123',
+                name: 'Siti Rahmah',
+                email: 'siti@syarikat.my',
+                dept: 'Sumber Manusia',
+                status: 'active',
+                createdAt: new Date().toISOString()
+            }
+        ];
+
+        const DEFAULT_ADMINS = [
+            {
+                id: 'adm-1',
+                username: 'admin',
+                password: 'admin123',
+                name: 'Pentadbir Sistem',
+                email: 'admin@syarikat.my',
+                dept: 'Pengurusan Fasiliti',
+                level: 'Super Admin',
+                status: 'active',
+                createdAt: new Date().toISOString()
+            }
+        ];
+
+        function getDefaultBookings() {
+            const today = getTodayStr();
+            return [
+                {
+                    id: 'bk-101',
+                    roomId: 'rm-1',
+                    date: today,
+                    startTime: '09:00',
+                    endTime: '11:00',
+                    title: 'Mesyuarat Pengurusan Mingguan',
+                    organizer: 'Nurul Aina',
+                    dept: 'Bahagian Operasi',
+                    attendees: 14,
+                    notes: 'Perlukan sambungan sidang video Zoom',
+                    status: 'confirmed',
+                    createdAt: new Date().toISOString()
+                },
+                {
+                    id: 'bk-102',
+                    roomId: 'rm-2',
+                    date: today,
+                    startTime: '10:00',
+                    endTime: '11:30',
+                    title: 'Semakan Reka Bentuk Sistem',
+                    organizer: 'Mohd Hafiz',
+                    dept: 'Teknologi Maklumat',
+                    attendees: 6,
+                    notes: 'Bawa pen marker papan putih',
+                    status: 'confirmed',
+                    createdAt: new Date().toISOString()
+                },
+                {
+                    id: 'bk-103',
+                    roomId: 'rm-3',
+                    date: today,
+                    startTime: '14:00',
+                    endTime: '16:00',
+                    title: 'Sesi Temuduga Calon Eksekutif',
+                    organizer: 'Siti Rahmah',
+                    dept: 'Sumber Manusia',
+                    attendees: 5,
+                    notes: 'Sediakan air mineral',
+                    status: 'pending',
+                    createdAt: new Date().toISOString()
+                },
+                {
+                    id: 'bk-104',
+                    roomId: 'rm-1',
+                    date: today,
+                    startTime: '15:00',
+                    endTime: '17:00',
+                    title: 'Taklimat Belanjawan Suku Keempat',
+                    organizer: 'Ahmad Faizal',
+                    dept: 'Kewangan',
+                    attendees: 18,
+                    notes: '',
+                    status: 'pending',
+                    createdAt: new Date().toISOString()
+                }
+            ];
+        }
+
+        function getDefaultAuditLogs() {
+            const now = new Date().toISOString();
+            return [
+                {
+                    id: 'aud-1',
+                    timestamp: now,
+                    actor: 'Sistem (Auto)',
+                    action: 'CREATE_BOOKING',
+                    booking_id: 'bk-101',
+                    detail: 'Tempahan awal: Mesyuarat Pengurusan Mingguan (09:00 - 11:00)'
+                },
+                {
+                    id: 'aud-2',
+                    timestamp: now,
+                    actor: 'Pentadbir Sistem (admin)',
+                    action: 'APPROVE_BOOKING',
+                    booking_id: 'bk-101',
+                    detail: 'Tempahan disahkan untuk Bilik Mesyuarat Utama (Merdeka)'
+                }
+            ];
+        }
+
+        // Skrip Google Apps Script Fasa 1: Dilengkapi LockService, getDisplayValues() & format teks "@"
+        const APPS_SCRIPT_TEMPLATE = [
+            'function doGet(e) {',
+            '  var ss = SpreadsheetApp.getActiveSpreadsheet();',
+            '  var rooms = readSheetAsObjects(ss, "Bilik");',
+            '  var bookings = readSheetAsObjects(ss, "Tempahan");',
+            '  var users = readSheetAsObjects(ss, "User");',
+            '  var admins = readSheetAsObjects(ss, "Admin");',
+            '  var auditLogs = readSheetAsObjects(ss, "Audit");',
+            '  rooms = rooms.map(function(r) {',
+            '    r.capacity = Number(r.capacity) || 10;',
+            '    r.facilities = r.facilities ? String(r.facilities).split(",").map(function(s){ return s.trim(); }).filter(Boolean) : [];',
+            '    return r;',
+            '  });',
+            '  bookings = bookings.map(function(b) {',
+            '    b.attendees = Number(b.attendees) || 1;',
+            '    return b;',
+            '  });',
+            '  return ContentService.createTextOutput(JSON.stringify({',
+            '    status: "ok",',
+            '    rooms: rooms,',
+            '    bookings: bookings,',
+            '    users: users,',
+            '    admins: admins,',
+            '    auditLogs: auditLogs',
+            '  })).setMimeType(ContentService.MimeType.JSON);',
+            '}',
+            '',
+            'function doPost(e) {',
+            '  var lock = LockService.getScriptLock();',
+            '  try {',
+            '    lock.waitLock(15000);',
+            '  } catch (lockErr) {',
+            '    return ContentService.createTextOutput(JSON.stringify({',
+            '      status: "error",',
+            '      message: "Pelayan sedang sibuk memproses simpanan pengguna lain. Sila cuba sebentar lagi."',
+            '    })).setMimeType(ContentService.MimeType.JSON);',
+            '  }',
+            '  try {',
+            '    var payload = JSON.parse(e.postData.contents);',
+            '    var ss = SpreadsheetApp.getActiveSpreadsheet();',
+            '    if (payload.rooms) {',
+            '      writeObjectsToSheet(ss, "Bilik", ["id","name","location","capacity","facilities","status"], payload.rooms.map(function(r) {',
+            '        return [r.id, r.name, r.location, Number(r.capacity) || 10, (r.facilities || []).join(", "), r.status];',
+            '      }));',
+            '    }',
+            '    if (payload.bookings) {',
+            '      writeObjectsToSheet(ss, "Tempahan", ["id","roomId","date","startTime","endTime","title","organizer","dept","attendees","notes","status","createdAt"], payload.bookings.map(function(b) {',
+            '        return [b.id, b.roomId, String(b.date || ""), String(b.startTime || ""), String(b.endTime || ""), b.title, b.organizer, b.dept, Number(b.attendees) || 1, b.notes || "", b.status, b.createdAt || ""];',
+            '      }));',
+            '    }',
+            '    if (payload.users) {',
+            '      writeObjectsToSheet(ss, "User", ["id","username","password","name","email","dept","status","createdAt"], payload.users.map(function(u) {',
+            '        return [u.id, u.username, String(u.password || ""), u.name, u.email, u.dept, u.status, u.createdAt || ""];',
+            '      }));',
+            '    }',
+            '    if (payload.admins) {',
+            '      writeObjectsToSheet(ss, "Admin", ["id","username","password","name","email","dept","level","status","createdAt"], payload.admins.map(function(a) {',
+            '        return [a.id, a.username, String(a.password || ""), a.name, a.email, a.dept, a.level || "Pentadbir", a.status, a.createdAt || ""];',
+            '      }));',
+            '    }',
+            '    if (payload.auditLogs) {',
+            '      writeObjectsToSheet(ss, "Audit", ["id","timestamp","actor","action","booking_id","detail"], payload.auditLogs.map(function(l) {',
+            '        return [l.id, String(l.timestamp || ""), l.actor, l.action, l.booking_id || "-", l.detail || ""];',
+            '      }));',
+            '    }',
+            '    SpreadsheetApp.flush();',
+            '    return ContentService.createTextOutput(JSON.stringify({ status: "ok", updatedAt: new Date().toISOString() })).setMimeType(ContentService.MimeType.JSON);',
+            '  } catch (err) {',
+            '    return ContentService.createTextOutput(JSON.stringify({ status: "error", message: err.toString() })).setMimeType(ContentService.MimeType.JSON);',
+            '  } finally {',
+            '    lock.releaseLock();',
+            '  }',
+            '}',
+            '',
+            'function readSheetAsObjects(ss, name) {',
+            '  var sheet = ss.getSheetByName(name);',
+            '  if (!sheet) return [];',
+            '  var data = sheet.getDataRange().getDisplayValues();',
+            '  if (data.length < 2) return [];',
+            '  var headers = data[0];',
+            '  var rows = [];',
+            '  for (var i = 1; i < data.length; i++) {',
+            '    var isEmptyRow = data[i].every(function(cell) { return String(cell).trim() === ""; });',
+            '    if (isEmptyRow) continue;',
+            '    var obj = {};',
+            '    for (var j = 0; j < headers.length; j++) {',
+            '      obj[headers[j]] = data[i][j];',
+            '    }',
+            '    rows.push(obj);',
+            '  }',
+            '  return rows;',
+            '}',
+            '',
+            'function writeObjectsToSheet(ss, name, headers, rows) {',
+            '  var sheet = ss.getSheetByName(name) || ss.insertSheet(name);',
+            '  sheet.clearContents();',
+            '  sheet.getRange(1, 1, 1, headers.length).setValues([headers]);',
+            '  sheet.setFrozenRows(1);',
+            '  if (rows.length > 0) {',
+            '    var dataRange = sheet.getRange(2, 1, rows.length, headers.length);',
+            '    dataRange.setNumberFormat("@");',
+            '    dataRange.setValues(rows);',
+            '  }',
+            '}'
+        ].join('\n');
+
+        // ==========================================
+        // STORAN DATA (MULTI-LAYER + INDEXEDDB)
+        // ==========================================
+        function openEbilikIDB() {
+            return new Promise((resolve, reject) => {
+                if (!window.indexedDB) {
+                    reject(new Error('IndexedDB tidak disokong'));
+                    return;
+                }
+                try {
+                    const req = window.indexedDB.open(IDB_NAME, 1);
+                    req.onupgradeneeded = e => {
+                        const db = e.target.result;
+                        if (!db.objectStoreNames.contains(IDB_STORE)) {
+                            db.createObjectStore(IDB_STORE);
+                        }
+                    };
+                    req.onsuccess = e => resolve(e.target.result);
+                    req.onerror = e => reject(e.target.error);
+                } catch (err) {
+                    reject(err);
+                }
+            });
+        }
+
+        async function idbSet(key, value) {
+            try {
+                const db = await openEbilikIDB();
+                return new Promise((resolve, reject) => {
+                    const tx = db.transaction(IDB_STORE, 'readwrite');
+                    tx.objectStore(IDB_STORE).put(value, key);
+                    tx.oncomplete = () => { db.close(); resolve(true); };
+                    tx.onerror = e => { db.close(); reject(e.target.error); };
+                });
+            } catch (e) {
+                return false;
+            }
+        }
+
+        async function idbGet(key) {
+            try {
+                const db = await openEbilikIDB();
+                return new Promise(resolve => {
+                    const tx = db.transaction(IDB_STORE, 'readonly');
+                    const req = tx.objectStore(IDB_STORE).get(key);
+                    req.onsuccess = () => { db.close(); resolve(req.result); };
+                    req.onerror = () => { db.close(); resolve(null); };
+                });
+            } catch (e) {
+                return null;
+            }
+        }
+
+        async function idbDelete(key) {
+            try {
+                const db = await openEbilikIDB();
+                return new Promise(resolve => {
+                    const tx = db.transaction(IDB_STORE, 'readwrite');
+                    tx.objectStore(IDB_STORE).delete(key);
+                    tx.oncomplete = () => { db.close(); resolve(true); };
+                    tx.onerror = () => { db.close(); resolve(false); };
+                });
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function readWindowNameState() {
+            try {
+                if (window.name && window.name.startsWith('{')) {
+                    return JSON.parse(window.name) || {};
+                }
+            } catch (e) {}
+            return {};
+        }
+
+        function writeWindowNameKey(key, value) {
+            try {
+                const stateObj = readWindowNameState();
+                if (value === null || value === undefined || value === '') {
+                    delete stateObj[key];
+                } else {
+                    stateObj[key] = value;
+                }
+                window.name = JSON.stringify(stateObj);
+            } catch (e) {}
+        }
+
+        function readCookie(name) {
+            try {
+                const prefix = name + '=';
+                const parts = (document.cookie || '').split(';');
+                for (let i = 0; i < parts.length; i++) {
+                    const c = parts[i].trim();
+                    if (c.indexOf(prefix) === 0) {
+                        return decodeURIComponent(c.substring(prefix.length));
+                    }
+                }
+            } catch (e) {}
+            return '';
+        }
+
+        function writeCookie(name, value, days = 365) {
+            try {
+                if (!value) {
+                    document.cookie = `${name}=; path=/; max-age=0; SameSite=Lax`;
+                    return;
+                }
+                const maxAge = days * 24 * 60 * 60;
+                document.cookie = `${name}=${encodeURIComponent(value)}; path=/; max-age=${maxAge}; SameSite=Lax`;
+            } catch (e) {}
+        }
+
+        function loadPersistedGSheetUrl() {
+            // 1. Semak DEFAULT_GSHEET_URL jika telah ditetapkan dalam kod
+            if (DEFAULT_GSHEET_URL && DEFAULT_GSHEET_URL.trim().startsWith('https://script.google.com/')) {
+                return DEFAULT_GSHEET_URL.trim();
+            }
+
+            // 2. Semak parameter URL (?sheet=... atau #sheet=...)
+            try {
+                const searchParams = new URLSearchParams(window.location.search);
+                const fromQuery = searchParams.get('sheet');
+                if (fromQuery && fromQuery.startsWith('https://script.google.com/')) {
+                    return fromQuery.trim();
+                }
+                if (window.location.hash && window.location.hash.includes('sheet=')) {
+                    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+                    const fromHash = hashParams.get('sheet');
+                    if (fromHash && fromHash.startsWith('https://script.google.com/')) {
+                        return fromHash.trim();
+                    }
+                }
+            } catch (e) {
+                console.warn('Tidak dapat membaca URL parameter:', e);
+            }
+
+            // 3. Semak localStorage
+            try {
+                const fromLocal = localStorage.getItem('ebilik_gsheet_url');
+                if (fromLocal) return fromLocal.trim();
+            } catch (e) {
+                isStorageRestricted = true;
+            }
+
+            // 4. Semak sessionStorage
+            try {
+                const fromSession = sessionStorage.getItem('ebilik_gsheet_url');
+                if (fromSession) return fromSession.trim();
+            } catch (e) {
+                isStorageRestricted = true;
+            }
+
+            // 5. Semak kuki pelayar
+            const fromCookie = readCookie('ebilik_gsheet_url');
+            if (fromCookie && fromCookie.startsWith('https://script.google.com/')) {
+                return fromCookie.trim();
+            }
+
+            // 6. Semak window.name
+            const stateObj = readWindowNameState();
+            if (stateObj.ebilik_gsheet_url) {
+                return String(stateObj.ebilik_gsheet_url).trim();
+            }
+
+            return '';
+        }
+
+        function persistGSheetUrl(url) {
+            let savedToLocal = false;
+            try {
+                localStorage.setItem('ebilik_gsheet_url', url);
+                savedToLocal = true;
+            } catch (e) {
+                isStorageRestricted = true;
+            }
+
+            try { sessionStorage.setItem('ebilik_gsheet_url', url); } catch (e) {}
+            writeCookie('ebilik_gsheet_url', url, 365);
+            writeWindowNameKey('ebilik_gsheet_url', url);
+            idbSet('ebilik_gsheet_url', url);
+
+            try {
+                const newHash = '#sheet=' + encodeURIComponent(url);
+                window.history.replaceState(null, '', newHash);
+            } catch (e) {}
+
+            return savedToLocal;
+        }
+
+        function clearPersistedGSheetUrl() {
+            try { localStorage.removeItem('ebilik_gsheet_url'); } catch (e) {}
+            try { sessionStorage.removeItem('ebilik_gsheet_url'); } catch (e) {}
+            writeCookie('ebilik_gsheet_url', '', 0);
+            writeWindowNameKey('ebilik_gsheet_url', null);
+            idbDelete('ebilik_gsheet_url');
+            try {
+                if (window.location.hash.includes('sheet=')) {
+                    window.history.replaceState(null, '', window.location.pathname + window.location.search);
+                }
+            } catch (e) {}
+        }
+
+        function readStoredItem(key) {
+            try {
+                const v = localStorage.getItem(key);
+                if (v !== null) return v;
+            } catch (e) {
+                isStorageRestricted = true;
+            }
+            try {
+                const s = sessionStorage.getItem(key);
+                if (s !== null) return s;
+            } catch (e) {
+                isStorageRestricted = true;
+            }
+            return null;
+        }
+
+        function loadData() {
+            gsheetUrl = loadPersistedGSheetUrl();
+
+            try {
+                const savedRooms = readStoredItem('ebilik_rooms');
+                const savedBookings = readStoredItem('ebilik_bookings');
+                const savedUsers = readStoredItem('ebilik_users');
+                const savedAdmins = readStoredItem('ebilik_admins');
+                const savedAudit = readStoredItem('ebilik_audit');
+
+                rooms = savedRooms ? JSON.parse(savedRooms) : JSON.parse(JSON.stringify(DEFAULT_ROOMS));
+                bookings = (savedBookings ? JSON.parse(savedBookings) : getDefaultBookings()).map(normalizeBookingRecord);
+                users = savedUsers ? JSON.parse(savedUsers) : JSON.parse(JSON.stringify(DEFAULT_USERS));
+                admins = savedAdmins ? JSON.parse(savedAdmins) : JSON.parse(JSON.stringify(DEFAULT_ADMINS));
+                auditLogs = savedAudit ? JSON.parse(savedAudit) : getDefaultAuditLogs();
+            } catch (error) {
+                console.error('Ralat memuatkan data:', error);
+                isStorageRestricted = true;
+                rooms = JSON.parse(JSON.stringify(DEFAULT_ROOMS));
+                bookings = getDefaultBookings().map(normalizeBookingRecord);
+                users = JSON.parse(JSON.stringify(DEFAULT_USERS));
+                admins = JSON.parse(JSON.stringify(DEFAULT_ADMINS));
+                auditLogs = getDefaultAuditLogs();
+            }
+        }
+
+        function saveData(skipRemoteSync = false) {
+            const snapshot = { rooms, bookings, users, admins, auditLogs };
+            try {
+                localStorage.setItem('ebilik_rooms', JSON.stringify(rooms));
+                localStorage.setItem('ebilik_bookings', JSON.stringify(bookings));
+                localStorage.setItem('ebilik_users', JSON.stringify(users));
+                localStorage.setItem('ebilik_admins', JSON.stringify(admins));
+                localStorage.setItem('ebilik_audit', JSON.stringify(auditLogs));
+            } catch (error) {
+                isStorageRestricted = true;
+            }
+
+            try {
+                sessionStorage.setItem('ebilik_rooms', JSON.stringify(rooms));
+                sessionStorage.setItem('ebilik_bookings', JSON.stringify(bookings));
+                sessionStorage.setItem('ebilik_users', JSON.stringify(users));
+                sessionStorage.setItem('ebilik_admins', JSON.stringify(admins));
+                sessionStorage.setItem('ebilik_audit', JSON.stringify(auditLogs));
+            } catch (e) {}
+
+            idbSet('ebilik_snapshot', snapshot);
+
+            if (!skipRemoteSync && gsheetUrl) {
+                syncToGoogleSheet(true);
+            }
+        }
+
+        function getActorLabel() {
+            if (currentUser) {
+                return `${currentUser.name} (${currentUser.username})`;
+            }
+            return 'Tetamu';
+        }
+
+        function logAudit(action, bookingId, detail) {
+            auditLogs.unshift({
+                id: 'aud-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+                timestamp: new Date().toISOString(),
+                actor: getActorLabel(),
+                action: action,
+                booking_id: bookingId || '-',
+                detail: detail || ''
+            });
+            if (auditLogs.length > 500) {
+                auditLogs = auditLogs.slice(0, 500);
+            }
+        }
+
+        // ==========================================
+        // PENGESAHAN & PERANAN (USER VS ADMIN)
+        // ==========================================
+        function isAdmin() {
+            return currentUser && currentUser.role === 'admin';
+        }
+
+        // Semak kebenaran khusus untuk akaun Admin (Pentadbir) dan Super Admin sahaja
+        function canManageRooms() {
+            if (!currentUser || currentUser.role !== 'admin') return false;
+            const matchedAdmin = admins.find(a =>
+                a.id === currentUser.id ||
+                a.username.toLowerCase() === String(currentUser.username || '').toLowerCase()
+            );
+            if (matchedAdmin && matchedAdmin.status !== 'active') return false;
+            const level = (matchedAdmin && matchedAdmin.level) || currentUser.level || 'Pentadbir';
+            return level === 'Pentadbir' || level === 'Admin' || level === 'Super Admin';
+        }
+
+        function getAdminRoleLabel() {
+            if (!isAdmin()) return 'USER';
+            const matchedAdmin = admins.find(a =>
+                a.id === currentUser.id ||
+                a.username.toLowerCase() === String(currentUser.username || '').toLowerCase()
+            );
+            const level = (matchedAdmin && matchedAdmin.level) || currentUser.level || 'Pentadbir';
+            return level === 'Super Admin' ? 'SUPER ADMIN' : 'ADMIN';
+        }
+
+        function loadAuth() {
+            const raw = readStoredItem('ebilik_auth');
+            if (raw) {
+                try {
+                    currentUser = JSON.parse(raw);
+                    return;
+                } catch (e) {}
+            }
+
+            const stateObj = readWindowNameState();
+            if (stateObj.ebilik_auth) {
+                currentUser = stateObj.ebilik_auth;
+                return;
+            }
+            currentUser = null;
+        }
+
+        function saveAuth() {
+            try {
+                if (currentUser) {
+                    localStorage.setItem('ebilik_auth', JSON.stringify(currentUser));
+                } else {
+                    localStorage.removeItem('ebilik_auth');
+                }
+            } catch (e) {
+                isStorageRestricted = true;
+            }
+
+            try {
+                if (currentUser) {
+                    sessionStorage.setItem('ebilik_auth', JSON.stringify(currentUser));
+                } else {
+                    sessionStorage.removeItem('ebilik_auth');
+                }
+            } catch (e) {}
+
+            writeWindowNameKey('ebilik_auth', currentUser || null);
+            if (currentUser) {
+                idbSet('ebilik_auth', currentUser);
+            } else {
+                idbDelete('ebilik_auth');
+            }
+        }
+
+        function renderAuthUI() {
+            const controls = document.getElementById('auth-controls');
+            const navAdmin = document.getElementById('nav-admin');
+            const mobNavAdmin = document.getElementById('mob-nav-admin');
+
+            if (isAdmin()) {
+                navAdmin.classList.remove('hidden');
+                navAdmin.classList.add('flex');
+                mobNavAdmin.classList.remove('hidden');
+                mobNavAdmin.classList.add('flex');
+            } else {
+                navAdmin.classList.add('hidden');
+                navAdmin.classList.remove('flex');
+                mobNavAdmin.classList.add('hidden');
+                mobNavAdmin.classList.remove('flex');
+                if (currentTab === 'admin') {
+                    switchTab('schedule');
+                }
+            }
+
+            if (currentUser) {
+                const roleBadge = isAdmin()
+                    ? `<span class="px-1.5 py-0.5 rounded-md bg-indigo-100 text-indigo-700 text-[10px] font-bold">${escapeHtml(getAdminRoleLabel())}</span>`
+                    : '<span class="px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-700 text-[10px] font-bold">USER</span>';
+
+                controls.innerHTML = `
+                    <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs">
+                        <span class="font-semibold text-slate-800 max-w-[110px] truncate">${escapeHtml(currentUser.name)}</span>
+                        ${roleBadge}
+                    </div>
+                    <button onclick="handleLogout()" class="p-2 sm:px-3 sm:py-2 rounded-xl border border-slate-200 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 text-slate-600 text-xs font-semibold transition-colors flex items-center gap-1.5" title="Log Keluar">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                        <span class="hidden lg:inline">Keluar</span>
+                    </button>
+                `;
+            } else {
+                controls.innerHTML = `
+                    <button onclick="openLoginModal()" class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition-colors flex items-center gap-1.5">
+                        <i data-lucide="log-in" class="w-4 h-4 text-primary-600"></i>
+                        <span>Log Masuk</span>
+                    </button>
+                `;
+            }
+
+            lucide.createIcons();
+        }
+
+        function openLoginModal() {
+            document.getElementById('login-form').reset();
+            document.getElementById('login-error').classList.add('hidden');
+            const modal = document.getElementById('login-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeLoginModal() {
+            const modal = document.getElementById('login-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function fillDemoCredentials(type) {
+            if (type === 'admin') {
+                document.getElementById('login-username').value = 'admin';
+                document.getElementById('login-password').value = 'admin123';
+            } else {
+                document.getElementById('login-username').value = 'staf';
+                document.getElementById('login-password').value = 'staf123';
+            }
+            document.getElementById('login-error').classList.add('hidden');
+        }
+
+        function handleLoginSubmit(event) {
+            event.preventDefault();
+            const username = document.getElementById('login-username').value.trim().toLowerCase();
+            const password = document.getElementById('login-password').value;
+
+            const foundAdmin = admins.find(a => a.username.toLowerCase() === username && a.password === password);
+            const foundUser = users.find(u => u.username.toLowerCase() === username && u.password === password);
+            const account = foundAdmin || foundUser;
+
+            if (!account) {
+                document.getElementById('login-error-msg').textContent = 'ID pengguna atau kata laluan tidak sah.';
+                document.getElementById('login-error').classList.remove('hidden');
+                return;
+            }
+
+            if (account.status !== 'active') {
+                document.getElementById('login-error-msg').textContent = 'Akaun ini telah dinyahaktifkan oleh pentadbir.';
+                document.getElementById('login-error').classList.remove('hidden');
+                return;
+            }
+
+            const role = foundAdmin ? 'admin' : 'user';
+            currentUser = {
+                id: account.id,
+                username: account.username,
+                name: account.name,
+                dept: account.dept,
+                email: account.email,
+                level: foundAdmin ? (account.level || 'Pentadbir') : null,
+                role: role
+            };
+
+            saveAuth();
+            logAudit('LOGIN', '-', `Log masuk sebagai ${role.toUpperCase()} (${account.username})`);
+            saveData();
+            closeLoginModal();
+            renderAuthUI();
+            renderAll();
+
+            showToast(`Selamat datang, ${currentUser.name}!`, 'success');
+            if (isAdmin()) {
+                switchTab('admin');
+            }
+        }
+
+        function handleLogout() {
+            const oldName = currentUser ? currentUser.name : '';
+            logAudit('LOGOUT', '-', `Log keluar dari sistem (${oldName})`);
+            currentUser = null;
+            saveAuth();
+            saveData();
+            renderAuthUI();
+            renderAll();
+            showToast('Anda telah berjaya log keluar.', 'info');
+        }
+
+        // ==========================================
+        // NAVIGASI TAB & SUB-TAB PENTADBIR
+        // ==========================================
+        function switchTab(tab) {
+            if (tab === 'admin' && !isAdmin()) {
+                showToast('Sila log masuk sebagai Pentadbir untuk mengakses Dashboard Pentadbir.', 'error');
+                openLoginModal();
+                return;
+            }
+
+            currentTab = tab;
+            ['schedule', 'rooms', 'admin'].forEach(t => {
+                const section = document.getElementById(`view-${t}`);
+                const btn = document.getElementById(`nav-${t}`);
+                const mobBtn = document.getElementById(`mob-nav-${t}`);
+
+                if (t === tab) {
+                    section.classList.remove('hidden');
+                    if (btn) {
+                        btn.classList.add('bg-white', 'text-primary-600', 'shadow-sm');
+                        btn.classList.remove('text-slate-600');
+                    }
+                    if (mobBtn) {
+                        mobBtn.classList.add('text-primary-600', 'bg-primary-50');
+                        mobBtn.classList.remove('text-slate-500');
+                    }
+                } else {
+                    section.classList.add('hidden');
+                    if (btn) {
+                        btn.classList.remove('bg-white', 'text-primary-600', 'shadow-sm');
+                        btn.classList.add('text-slate-600');
+                    }
+                    if (mobBtn) {
+                        mobBtn.classList.remove('text-primary-600', 'bg-primary-50');
+                        mobBtn.classList.add('text-slate-500');
+                    }
+                }
+            });
+
+            renderAll();
+        }
+
+        function switchAdminSubTab(sub) {
+            currentAdminSubTab = sub;
+            ['overview', 'user', 'admin', 'audit'].forEach(s => {
+                const panel = document.getElementById(`admin-panel-${s}`);
+                const btn = document.getElementById(`admin-subtab-${s}`);
+                if (s === sub) {
+                    panel.classList.remove('hidden');
+                    btn.classList.add('bg-primary-600', 'text-white', 'shadow-sm');
+                    btn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+                } else {
+                    panel.classList.add('hidden');
+                    btn.classList.remove('bg-primary-600', 'text-white', 'shadow-sm');
+                    btn.classList.add('text-slate-600', 'hover:bg-slate-100');
+                }
+            });
+
+            if (sub === 'user') renderUsersTable();
+            if (sub === 'admin') renderAdminsTable();
+            if (sub === 'audit') renderAuditTable();
+            if (sub === 'overview') renderAdminDashboard();
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // KAWALAN TARIKH JADUAL
+        // ==========================================
+        function changeDate(days) {
+            const [y, m, d] = selectedDate.split('-').map(Number);
+            const dateObj = new Date(y, m - 1, d);
+            dateObj.setDate(dateObj.getDate() + days);
+            const yyyy = dateObj.getFullYear();
+            const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const dd = String(dateObj.getDate()).padStart(2, '0');
+            selectedDate = `${yyyy}-${mm}-${dd}`;
+            renderSchedule();
+        }
+
+        function onDatePickerChange(val) {
+            if (!val) return;
+            selectedDate = val;
+            renderSchedule();
+        }
+
+        function goToToday() {
+            selectedDate = getTodayStr();
+            renderSchedule();
+        }
+
+        // ==========================================
+        // LOGIK PENGESANAN PERTINDIHAN (ANTI-OVERLAP)
+        // ==========================================
+        function findConflictingBooking(roomId, date, startTime, endTime, excludeBookingId = null) {
+            const newStart = timeToMinutes(startTime);
+            const newEnd = timeToMinutes(endTime);
+
+            return bookings.find(b => {
+                if (b.id === excludeBookingId) return false;
+                if (b.status === 'rejected') return false;
+                if (b.roomId !== roomId || b.date !== date) return false;
+
+                const existStart = timeToMinutes(b.startTime);
+                const existEnd = timeToMinutes(b.endTime);
+                return newStart < existEnd && newEnd > existStart;
+            });
+        }
+
+        // Semakan masa nyata: penyelenggaraan, tarikh lampau, julat masa, kapasiti bilik & anti-pertindihan
+        function checkLiveConflict() {
+            const roomId = document.getElementById('book-room').value;
+            const date = document.getElementById('book-date').value;
+            const startTime = document.getElementById('book-start').value;
+            const endTime = document.getElementById('book-end').value;
+            const attendeesInput = document.getElementById('book-attendees');
+            const capacityHint = document.getElementById('book-capacity-hint');
+            const attendees = parseInt(attendeesInput.value, 10);
+            const banner = document.getElementById('conflict-banner');
+            const icon = document.getElementById('conflict-icon');
+            const msg = document.getElementById('conflict-message');
+            const submitBtn = document.getElementById('book-submit-btn');
+
+            const room = rooms.find(r => r.id === roomId);
+
+            // Kemas kini petunjuk had kapasiti bilik secara dinamik
+            if (room && capacityHint) {
+                capacityHint.textContent = `Maks: ${room.capacity} org`;
+                attendeesInput.max = room.capacity;
+                if (!isNaN(attendees) && attendees > room.capacity) {
+                    capacityHint.className = 'text-[11px] font-bold text-rose-600';
+                    attendeesInput.classList.remove('border-slate-300', 'bg-slate-50');
+                    attendeesInput.classList.add('border-rose-400', 'bg-rose-50/40');
+                } else {
+                    capacityHint.className = 'text-[11px] font-medium text-slate-500';
+                    attendeesInput.classList.remove('border-rose-400', 'bg-rose-50/40');
+                    attendeesInput.classList.add('border-slate-300', 'bg-slate-50');
+                }
+            }
+
+            if (!roomId || !date || !startTime || !endTime) {
+                banner.classList.add('hidden');
+                return;
+            }
+
+            banner.classList.remove(
+                'hidden',
+                'bg-emerald-50', 'border-emerald-200', 'text-emerald-800',
+                'bg-rose-50', 'border-rose-200', 'text-rose-800',
+                'bg-amber-50', 'border-amber-200', 'text-amber-800'
+            );
+
+            // 1. Semak status penyelenggaraan bilik
+            if (room && room.status !== 'active') {
+                banner.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-800');
+                icon.setAttribute('data-lucide', 'wrench');
+                msg.innerHTML = `<strong>Bilik Dalam Penyelenggaraan:</strong> ${escapeHtml(room.name)} tidak boleh ditempah buat masa ini.`;
+                submitBtn.disabled = true;
+                lucide.createIcons();
+                return;
+            }
+
+            // 2. Sekat tarikh lampau
+            const today = getTodayStr();
+            if (date < today) {
+                banner.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-800');
+                icon.setAttribute('data-lucide', 'calendar-off');
+                msg.innerHTML = `<strong>Tarikh Lampau Tidak Dibenarkan:</strong> Tarikh pilihan (${escapeHtml(formatDateMalay(date))}) telah berlalu. Sila pilih tarikh hari ini atau akan datang.`;
+                submitBtn.disabled = true;
+                lucide.createIcons();
+                return;
+            }
+
+            // 3. Semak julat masa mula & tamat
+            if (timeToMinutes(endTime) <= timeToMinutes(startTime)) {
+                banner.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-800');
+                icon.setAttribute('data-lucide', 'alert-circle');
+                msg.innerHTML = '<strong>Julat Masa Tidak Sah:</strong> Masa tamat mestilah lebih lewat daripada masa mula.';
+                submitBtn.disabled = true;
+                lucide.createIcons();
+                return;
+            }
+
+            // 4. Semak bilangan peserta & had kapasiti bilik
+            if (isNaN(attendees) || attendees < 1) {
+                banner.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-800');
+                icon.setAttribute('data-lucide', 'users');
+                msg.innerHTML = '<strong>Bilangan Peserta Tidak Sah:</strong> Sila masukkan sekurang-kurangnya 1 orang peserta.';
+                submitBtn.disabled = true;
+                lucide.createIcons();
+                return;
+            }
+
+            if (room && attendees > room.capacity) {
+                banner.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-800');
+                icon.setAttribute('data-lucide', 'users');
+                msg.innerHTML = `<strong>Melebihi Kapasiti Bilik!</strong> Bilangan peserta (${attendees} orang) melebihi kapasiti maksimum <em>${escapeHtml(room.name)}</em> (${room.capacity} orang). Sila kurangkan peserta atau pilih bilik yang lebih besar.`;
+                submitBtn.disabled = true;
+                lucide.createIcons();
+                return;
+            }
+
+            // 5. Semak pertindihan tempahan sedia ada
+            const conflict = findConflictingBooking(roomId, date, startTime, endTime);
+            if (conflict) {
+                banner.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-800');
+                icon.setAttribute('data-lucide', 'shield-alert');
+                msg.innerHTML = `<strong>Pertindihan Dikesan!</strong> Slot ini bertindih dengan <em>"${escapeHtml(conflict.title)}"</em> (${conflict.startTime} – ${conflict.endTime}) oleh ${escapeHtml(conflict.organizer)}. Sila pilih masa atau bilik lain.`;
+                submitBtn.disabled = true;
+            } else {
+                banner.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
+                icon.setAttribute('data-lucide', 'check-circle-2');
+                msg.innerHTML = `<strong>Slot &amp; Kapasiti Sesuai!</strong> Tiada pertindihan untuk ${escapeHtml(room ? room.name : '')} (${startTime} – ${endTime}, ${attendees}/${room ? room.capacity : '-'} peserta).`;
+                submitBtn.disabled = false;
+            }
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // PAPARAN JADUAL VISUAL (TIMELINE)
+        // ==========================================
+        function renderSchedule() {
+            const isPastDate = selectedDate < getTodayStr();
+            document.getElementById('schedule-date-picker').value = selectedDate;
+            document.getElementById('schedule-date-label').textContent = formatDateMalay(selectedDate) +
+                (isPastDate ? ' (Tarikh Lampau — Paparan Rekod Sahaja)' : '');
+
+            const grid = document.getElementById('timeline-grid');
+            const totalHours = END_HOUR - START_HOUR;
+            const totalMinutes = totalHours * 60;
+
+            let headerCols = '';
+            for (let h = START_HOUR; h < END_HOUR; h++) {
+                const label = String(h).padStart(2, '0') + ':00';
+                headerCols += `<div class="flex-1 text-center text-[11px] font-semibold text-slate-500 py-3 border-l border-slate-100">${label}</div>`;
+            }
+
+            let rowsHtml = `
+                <div class="flex border-b border-slate-200 bg-slate-50/90 sticky top-0">
+                    <div class="w-56 shrink-0 px-4 py-3 text-xs font-bold text-slate-600 uppercase tracking-wider">Bilik Mesyuarat</div>
+                    <div class="flex-1 flex">${headerCols}</div>
+                </div>
+            `;
+
+            rooms.forEach(room => {
+                const isMaintenance = room.status !== 'active';
+                const isSlotDisabled = isMaintenance || isPastDate;
+                const roomBookings = bookings.filter(b => b.roomId === room.id && b.date === selectedDate && b.status !== 'rejected');
+
+                let slotCells = '';
+                for (let h = START_HOUR; h < END_HOUR; h++) {
+                    const startStr = String(h).padStart(2, '0') + ':00';
+                    const endStr = String(h + 1).padStart(2, '0') + ':00';
+                    const clickAttr = isSlotDisabled
+                        ? ''
+                        : `onclick="openBookingModal('${room.id}', '${selectedDate}', '${startStr}', '${endStr}')"`;
+                    const hoverCls = isMaintenance
+                        ? 'bg-slate-100/70 cursor-not-allowed'
+                        : (isPastDate ? 'bg-slate-50/80 cursor-not-allowed' : 'hover:bg-primary-50/60 cursor-pointer');
+                    const slotTitle = isMaintenance
+                        ? 'Dalam penyelenggaraan'
+                        : (isPastDate ? 'Tarikh telah berlalu — tempahan baharu tidak dibenarkan' : `Tempah ${escapeHtml(room.name)} (${startStr} - ${endStr})`);
+                    slotCells += `<div ${clickAttr} class="flex-1 border-l border-slate-100 h-16 transition-colors ${hoverCls}" title="${slotTitle}"></div>`;
+                }
+
+                let blocksHtml = '';
+                roomBookings.forEach(b => {
+                    const startMin = Math.max(0, timeToMinutes(b.startTime) - START_HOUR * 60);
+                    const endMin = Math.min(totalMinutes, timeToMinutes(b.endTime) - START_HOUR * 60);
+                    const duration = Math.max(30, endMin - startMin);
+                    const leftPct = (startMin / totalMinutes) * 100;
+                    const widthPct = (duration / totalMinutes) * 100;
+
+                    const colorClasses = b.status === 'confirmed'
+                        ? 'bg-emerald-500 hover:bg-emerald-600 text-white border-emerald-600'
+                        : 'bg-amber-400 hover:bg-amber-500 text-slate-900 border-amber-500';
+
+                    blocksHtml += `
+                        <button type="button" onclick="openDetailModal('${b.id}')" style="left: ${leftPct}%; width: ${widthPct}%;" class="absolute top-1.5 bottom-1.5 rounded-lg px-2 py-1 text-left border shadow-sm transition-all overflow-hidden flex flex-col justify-center ${colorClasses}">
+                            <span class="text-[11px] font-bold truncate leading-tight">${escapeHtml(b.title)}</span>
+                            <span class="text-[10px] opacity-90 truncate">${b.startTime}–${b.endTime} · ${escapeHtml(b.organizer)}</span>
+                        </button>
+                    `;
+                });
+
+                rowsHtml += `
+                    <div class="flex border-b border-slate-100 last:border-b-0 items-stretch">
+                        <div class="w-56 shrink-0 px-4 py-2.5 flex flex-col justify-center bg-white">
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full shrink-0 ${isMaintenance ? 'bg-slate-300' : 'bg-emerald-500'}"></span>
+                                <span class="text-xs font-bold text-slate-800 truncate">${escapeHtml(room.name)}</span>
+                            </div>
+                            <span class="text-[11px] text-slate-500 mt-0.5 truncate">${escapeHtml(room.location)} · ${room.capacity} org</span>
+                        </div>
+                        <div class="flex-1 flex relative">
+                            ${slotCells}
+                            ${blocksHtml}
+                        </div>
+                    </div>
+                `;
+            });
+
+            grid.innerHTML = rowsHtml;
+            renderDailyBookings();
+        }
+
+        function renderDailyBookings() {
+            const list = document.getElementById('daily-bookings-list');
+            const countBadge = document.getElementById('daily-booking-count');
+            const dayBookings = bookings
+                .filter(b => b.date === selectedDate && b.status !== 'rejected')
+                .sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime));
+
+            countBadge.textContent = `${dayBookings.length} tempahan`;
+
+            if (dayBookings.length === 0) {
+                list.innerHTML = `
+                    <div class="col-span-full py-8 text-center text-slate-400 text-sm">
+                        Tiada tempahan direkodkan pada tarikh ini. Klik <strong>Tempah Bilik</strong> untuk mula menempah.
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = dayBookings.map(b => {
+                const room = rooms.find(r => r.id === b.roomId);
+                const statusPill = b.status === 'confirmed'
+                    ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">Disahkan</span>'
+                    : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700">Menunggu</span>';
+
+                return `
+                    <div onclick="openDetailModal('${b.id}')" class="p-4 rounded-xl border border-slate-200 hover:border-primary-300 hover:shadow-sm transition-all cursor-pointer bg-slate-50/50 space-y-2">
+                        <div class="flex items-start justify-between gap-2">
+                            <h4 class="font-bold text-slate-900 text-sm leading-snug">${escapeHtml(b.title)}</h4>
+                            ${statusPill}
+                        </div>
+                        <div class="text-xs text-slate-600 space-y-1">
+                            <p class="flex items-center gap-1.5"><i data-lucide="door-open" class="w-3.5 h-3.5 text-primary-500"></i> ${escapeHtml(room ? room.name : 'Bilik Dipadam')}</p>
+                            <p class="flex items-center gap-1.5"><i data-lucide="clock" class="w-3.5 h-3.5 text-primary-500"></i> ${b.startTime} – ${b.endTime}</p>
+                            <p class="flex items-center gap-1.5"><i data-lucide="user" class="w-3.5 h-3.5 text-primary-500"></i> ${escapeHtml(b.organizer)} (${escapeHtml(b.dept)})</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // PAPARAN SENARAI BILIK
+        // ==========================================
+        function renderRooms() {
+            const grid = document.getElementById('rooms-grid');
+            const activeCount = rooms.filter(r => r.status === 'active').length;
+            document.getElementById('rooms-summary-pill').textContent = `${activeCount} / ${rooms.length} Bilik Aktif`;
+
+            const allowEdit = canManageRooms();
+            const adminModePill = document.getElementById('rooms-admin-mode-pill');
+            const addRoomBtn = document.getElementById('rooms-add-btn');
+            if (adminModePill) {
+                adminModePill.classList.toggle('hidden', !allowEdit);
+                adminModePill.classList.toggle('inline-flex', allowEdit);
+            }
+            if (addRoomBtn) {
+                addRoomBtn.classList.toggle('hidden', !allowEdit);
+                addRoomBtn.classList.toggle('inline-flex', allowEdit);
+            }
+
+            grid.innerHTML = rooms.map(room => {
+                const isActive = room.status === 'active';
+                const statusBadge = isActive
+                    ? '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">Aktif</span>'
+                    : '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-200 text-slate-600">Penyelenggaraan</span>';
+
+                const facilitiesHtml = (room.facilities || []).map(f =>
+                    `<span class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-600 text-[11px] font-medium">${escapeHtml(f)}</span>`
+                ).join('');
+
+                const adminActionButtons = allowEdit ? `
+                    <button type="button" onclick="openRoomModal('${room.id}')" class="px-3.5 py-2.5 rounded-xl text-xs font-semibold border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 transition-colors flex items-center justify-center gap-1.5 shrink-0" title="Kemaskini maklumat bilik ini">
+                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                        <span>Kemaskini</span>
+                    </button>
+                ` : '';
+
+                return `
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-4">
+                        <div class="space-y-3">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <h3 class="font-bold text-slate-900 text-base">${escapeHtml(room.name)}</h3>
+                                    <p class="text-xs text-slate-500 mt-0.5 flex items-center gap-1">
+                                        <i data-lucide="map-pin" class="w-3.5 h-3.5"></i> ${escapeHtml(room.location)}
+                                    </p>
+                                </div>
+                                ${statusBadge}
+                            </div>
+                            <div class="flex items-center gap-2 text-xs font-semibold text-slate-700 bg-slate-50 rounded-xl px-3 py-2 border border-slate-100">
+                                <i data-lucide="users" class="w-4 h-4 text-primary-600"></i>
+                                Kapasiti sehingga ${room.capacity} orang
+                            </div>
+                            <div class="flex flex-wrap gap-1.5">
+                                ${facilitiesHtml || '<span class="text-xs text-slate-400">Tiada kemudahan disenaraikan</span>'}
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <button onclick="openBookingModal('${room.id}')" ${!isActive ? 'disabled' : ''} class="flex-1 py-2.5 rounded-xl text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 ${isActive ? 'bg-primary-600 hover:bg-primary-700 text-white shadow-sm' : 'bg-slate-100 text-slate-400 cursor-not-allowed'}">
+                                <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+                                ${isActive ? 'Tempah Bilik Ini' : 'Tidak Tersedia'}
+                            </button>
+                            ${adminActionButtons}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // DASHBOARD PENTADBIR (RINGKASAN, USER, ADMIN, AUDIT)
+        // ==========================================
+        function updateBadges() {
+            const pendingCount = bookings.filter(b => b.status === 'pending').length;
+            const badge = document.getElementById('pending-badge');
+            const mobBadge = document.getElementById('mob-pending-badge');
+            if (pendingCount > 0) {
+                badge.textContent = pendingCount;
+                badge.classList.remove('hidden');
+                mobBadge.textContent = pendingCount;
+                mobBadge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+                mobBadge.classList.add('hidden');
+            }
+
+            const uBadge = document.getElementById('badge-user-count');
+            const aBadge = document.getElementById('badge-admin-count');
+            const lBadge = document.getElementById('badge-audit-count');
+            if (uBadge) uBadge.textContent = users.length;
+            if (aBadge) aBadge.textContent = admins.length;
+            if (lBadge) lBadge.textContent = auditLogs.length;
+        }
+
+        function renderAdminDashboard() {
+            updateBadges();
+            if (!isAdmin()) return;
+
+            const totalBookings = bookings.length;
+            const pendingCount = bookings.filter(b => b.status === 'pending').length;
+            const activeRooms = rooms.filter(r => r.status === 'active').length;
+
+            document.getElementById('kpi-total-bookings').textContent = totalBookings;
+            document.getElementById('kpi-pending-bookings').textContent = pendingCount;
+            document.getElementById('kpi-active-rooms').textContent = activeRooms;
+            document.getElementById('kpi-total-rooms-sub').textContent = `Daripada ${rooms.length} bilik`;
+
+            // Bilik paling popular & kadar penggunaan
+            const counts = {};
+            bookings.filter(b => b.status !== 'rejected').forEach(b => {
+                counts[b.roomId] = (counts[b.roomId] || 0) + 1;
+            });
+
+            let topRoom = null;
+            let topCount = 0;
+            rooms.forEach(r => {
+                const c = counts[r.id] || 0;
+                if (c > topCount) {
+                    topCount = c;
+                    topRoom = r;
+                }
+            });
+
+            document.getElementById('kpi-popular-room').textContent = topRoom ? topRoom.name : '-';
+            document.getElementById('kpi-popular-count').textContent = topRoom ? `${topCount} tempahan aktif` : 'Tiada tempahan aktif';
+
+            // Carta penggunaan
+            const chartEl = document.getElementById('admin-utilization-chart');
+            const maxCount = Math.max(1, ...rooms.map(r => counts[r.id] || 0));
+            chartEl.innerHTML = rooms.map(r => {
+                const c = counts[r.id] || 0;
+                const pct = Math.round((c / maxCount) * 100);
+                return `
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-xs">
+                            <span class="font-semibold text-slate-700 truncate pr-2">${escapeHtml(r.name)}</span>
+                            <span class="text-slate-500 shrink-0">${c} tempahan</span>
+                        </div>
+                        <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+                            <div class="bg-primary-600 h-2.5 rounded-full transition-all" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Senarai pengurusan bilik
+            const roomsListEl = document.getElementById('admin-rooms-list');
+            roomsListEl.innerHTML = rooms.map(r => {
+                const isActive = r.status === 'active';
+                return `
+                    <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200">
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold text-slate-800 truncate">${escapeHtml(r.name)}</p>
+                            <p class="text-[11px] text-slate-500">${escapeHtml(r.location)} · ${r.capacity} org</p>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button onclick="openRoomModal('${r.id}')" class="p-1.5 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-indigo-50" title="Kemaskini Bilik">
+                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button onclick="toggleRoomStatus('${r.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors ${isActive ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100' : 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100'}">
+                                ${isActive ? 'Aktif' : 'Selenggara'}
+                            </button>
+                            <button onclick="requestDeleteRoom('${r.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50" title="Padam Bilik">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Jadual semua tempahan
+            const searchTerm = (document.getElementById('admin-search').value || '').toLowerCase();
+            const statusFilter = document.getElementById('admin-status-filter').value;
+            const filtered = bookings
+                .filter(b => {
+                    const matchStatus = statusFilter === 'all' || b.status === statusFilter;
+                    const matchSearch = !searchTerm ||
+                        b.title.toLowerCase().includes(searchTerm) ||
+                        b.organizer.toLowerCase().includes(searchTerm) ||
+                        (b.dept || '').toLowerCase().includes(searchTerm);
+                    return matchStatus && matchSearch;
+                })
+                .sort((a, b) => (b.date + b.startTime).localeCompare(a.date + a.startTime));
+
+            const tbody = document.getElementById('admin-bookings-tbody');
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="px-5 py-8 text-center text-slate-400 text-xs">Tiada rekod tempahan ditemui.</td></tr>';
+            } else {
+                tbody.innerHTML = filtered.map(b => {
+                    const room = rooms.find(r => r.id === b.roomId);
+                    let statusBadge = '';
+                    if (b.status === 'confirmed') statusBadge = '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">Disahkan</span>';
+                    else if (b.status === 'pending') statusBadge = '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700">Menunggu</span>';
+                    else statusBadge = '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700">Dibatalkan</span>';
+
+                    return `
+                        <tr class="hover:bg-slate-50/70">
+                            <td class="px-5 py-3.5">
+                                <div class="font-bold text-slate-900">${escapeHtml(b.title)}</div>
+                                <div class="text-xs text-slate-500">${escapeHtml(b.organizer)} · ${escapeHtml(b.dept)}</div>
+                            </td>
+                            <td class="px-5 py-3.5 text-xs font-medium text-slate-700">${escapeHtml(room ? room.name : 'Bilik Dipadam')}</td>
+                            <td class="px-5 py-3.5 text-xs text-slate-600">
+                                <div class="font-semibold text-slate-800">${b.date}</div>
+                                <div>${b.startTime} – ${b.endTime}</div>
+                            </td>
+                            <td class="px-5 py-3.5">${statusBadge}</td>
+                            <td class="px-5 py-3.5 text-right">
+                                <div class="inline-flex items-center gap-1">
+                                    ${b.status !== 'confirmed' ? `<button onclick="updateBookingStatus('${b.id}', 'confirmed')" class="p-1.5 rounded-lg bg-emerald-50 text-emerald-600 hover:bg-emerald-100" title="Luluskan"><i data-lucide="check" class="w-4 h-4"></i></button>` : ''}
+                                    ${b.status !== 'rejected' ? `<button onclick="updateBookingStatus('${b.id}', 'rejected')" class="p-1.5 rounded-lg bg-amber-50 text-amber-600 hover:bg-amber-100" title="Batalkan"><i data-lucide="x" class="w-4 h-4"></i></button>` : ''}
+                                    <button onclick="requestDeleteBooking('${b.id}')" class="p-1.5 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100" title="Padam"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            if (currentAdminSubTab === 'user') renderUsersTable();
+            if (currentAdminSubTab === 'admin') renderAdminsTable();
+            if (currentAdminSubTab === 'audit') renderAuditTable();
+            lucide.createIcons();
+        }
+
+        function renderUsersTable() {
+            const tbody = document.getElementById('admin-users-tbody');
+            const q = (document.getElementById('user-search')?.value || '').toLowerCase();
+            const list = users.filter(u =>
+                !q ||
+                u.name.toLowerCase().includes(q) ||
+                u.username.toLowerCase().includes(q) ||
+                (u.dept || '').toLowerCase().includes(q) ||
+                (u.email || '').toLowerCase().includes(q)
+            );
+
+            if (list.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="px-5 py-8 text-center text-slate-400 text-xs">Tiada rekod pengguna ditemui.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = list.map(u => {
+                const isActive = u.status === 'active';
+                return `
+                    <tr class="hover:bg-slate-50/70">
+                        <td class="px-5 py-3.5">
+                            <div class="font-bold text-slate-900">${escapeHtml(u.name)}</div>
+                            <div class="text-xs text-slate-500">${escapeHtml(u.email)}</div>
+                        </td>
+                        <td class="px-5 py-3.5 font-mono text-xs text-slate-700">${escapeHtml(u.username)}</td>
+                        <td class="px-5 py-3.5 text-xs text-slate-600">${escapeHtml(u.dept)}</td>
+                        <td class="px-5 py-3.5">
+                            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${isActive ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">${isActive ? 'Aktif' : 'Nyahaktif'}</span>
+                        </td>
+                        <td class="px-5 py-3.5 text-right">
+                            <div class="inline-flex items-center gap-1.5">
+                                <button onclick="toggleAccountStatus('user', '${u.id}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-200 hover:bg-slate-100 text-slate-700">${isActive ? 'Nyahaktif' : 'Aktifkan'}</button>
+                                <button onclick="requestDeleteAccount('user', '${u.id}')" class="p-1.5 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100" title="Padam User"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function renderAdminsTable() {
+            const tbody = document.getElementById('admin-admins-tbody');
+            tbody.innerHTML = admins.map(a => {
+                const isActive = a.status === 'active';
+                const isSelf = currentUser && currentUser.id === a.id;
+                return `
+                    <tr class="hover:bg-slate-50/70">
+                        <td class="px-5 py-3.5">
+                            <div class="font-bold text-slate-900 flex items-center gap-1.5">
+                                ${escapeHtml(a.name)}
+                                ${isSelf ? '<span class="px-1.5 py-0.5 rounded bg-primary-100 text-primary-700 text-[10px]">Anda</span>' : ''}
+                            </div>
+                            <div class="text-xs text-slate-500">${escapeHtml(a.email)}</div>
+                        </td>
+                        <td class="px-5 py-3.5 font-mono text-xs text-slate-700">${escapeHtml(a.username)}</td>
+                        <td class="px-5 py-3.5 text-xs text-slate-600">
+                            <div>${escapeHtml(a.dept)}</div>
+                            <div class="text-[11px] font-semibold text-indigo-600">${escapeHtml(a.level || 'Pentadbir')}</div>
+                        </td>
+                        <td class="px-5 py-3.5">
+                            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${isActive ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">${isActive ? 'Aktif' : 'Nyahaktif'}</span>
+                        </td>
+                        <td class="px-5 py-3.5 text-right">
+                            <div class="inline-flex items-center gap-1.5">
+                                <button onclick="toggleAccountStatus('admin', '${a.id}')" ${isSelf ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-200 ${isSelf ? 'opacity-40 cursor-not-allowed text-slate-400' : 'hover:bg-slate-100 text-slate-700'}">${isActive ? 'Nyahaktif' : 'Aktifkan'}</button>
+                                <button onclick="requestDeleteAccount('admin', '${a.id}')" ${isSelf || admins.length <= 1 ? 'disabled' : ''} class="p-1.5 rounded-lg ${isSelf || admins.length <= 1 ? 'bg-slate-100 text-slate-300 cursor-not-allowed' : 'bg-rose-50 text-rose-600 hover:bg-rose-100'}" title="Padam Admin"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        // Menentukan warna lencana tindakan log audit mengikut kategori
+        function getAuditBadgeClass(action) {
+            const act = String(action || '');
+            if (act.startsWith('CREATE_') || act.startsWith('APPROVE_') || act.startsWith('ADD_')) {
+                return 'bg-emerald-100 text-emerald-700';
+            }
+            if (act.startsWith('UPDATE_') || act.startsWith('REJECT_')) {
+                return 'bg-amber-100 text-amber-700';
+            }
+            if (act.startsWith('DELETE_')) {
+                return 'bg-rose-100 text-rose-700';
+            }
+            if (act === 'LOGIN' || act === 'LOGOUT' || act === 'SYNC_GSHEET') {
+                return 'bg-indigo-100 text-indigo-700';
+            }
+            return 'bg-slate-100 text-slate-700';
+        }
+
+        function renderAuditTable() {
+            const tbody = document.getElementById('admin-audit-tbody');
+            const q = (document.getElementById('audit-search')?.value || '').toLowerCase();
+            const actionFilter = document.getElementById('audit-action-filter')?.value || 'all';
+
+            const filtered = auditLogs.filter(l => {
+                const matchAction = actionFilter === 'all' || l.action === actionFilter;
+                const matchSearch = !q ||
+                    (l.actor || '').toLowerCase().includes(q) ||
+                    (l.booking_id || '').toLowerCase().includes(q) ||
+                    (l.detail || '').toLowerCase().includes(q) ||
+                    (l.action || '').toLowerCase().includes(q);
+                return matchAction && matchSearch;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="px-5 py-8 text-center text-slate-400 text-xs">Tiada rekod log audit ditemui.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(l => `
+                <tr class="hover:bg-slate-50/70">
+                    <td class="px-5 py-3 text-slate-500 whitespace-nowrap font-mono text-[11px]">${escapeHtml(formatTimestamp(l.timestamp))}</td>
+                    <td class="px-5 py-3 font-semibold text-slate-800">${escapeHtml(l.actor)}</td>
+                    <td class="px-5 py-3">
+                        <span class="px-2 py-0.5 rounded-md ${getAuditBadgeClass(l.action)} font-mono text-[11px] font-semibold">${escapeHtml(l.action)}</span>
+                    </td>
+                    <td class="px-5 py-3 font-mono text-[11px] text-primary-600">${escapeHtml(l.booking_id || '-')}</td>
+                    <td class="px-5 py-3 text-slate-600">${escapeHtml(l.detail)}</td>
+                </tr>
+            `).join('');
+        }
+
+        function renderAll() {
+            renderSchedule();
+            renderRooms();
+            renderAdminDashboard();
+            updateStorageStatusUI();
+        }
+
+        // ==========================================
+        // PENGURUSAN BILIK (PENTADBIR & SUPER ADMIN)
+        // ==========================================
+        function openRoomModal(roomId = null) {
+            if (!canManageRooms()) {
+                showToast('Akses ditolak: Hanya Admin dan Super Admin dibenarkan mengemaskini bilik.', 'error');
+                return;
+            }
+
+            document.getElementById('room-form').reset();
+            const editIdInput = document.getElementById('edit-room-id');
+            const titleEl = document.getElementById('room-modal-title');
+            const submitBtn = document.getElementById('room-submit-btn');
+
+            if (roomId) {
+                const room = rooms.find(r => r.id === roomId);
+                if (!room) {
+                    showToast('Rekod bilik tidak ditemui.', 'error');
+                    return;
+                }
+                editIdInput.value = room.id;
+                titleEl.innerHTML = '<i data-lucide="pencil" class="w-5 h-5 text-indigo-600"></i> Kemaskini Maklumat Bilik';
+                submitBtn.textContent = 'Simpan Kemaskini';
+
+                document.getElementById('new-room-name').value = room.name || '';
+                document.getElementById('new-room-location').value = room.location || '';
+                document.getElementById('new-room-capacity').value = room.capacity || 10;
+                document.getElementById('new-room-status').value = room.status === 'maintenance' ? 'maintenance' : 'active';
+                document.getElementById('new-room-facilities').value = (room.facilities || []).join(', ');
+            } else {
+                editIdInput.value = '';
+                titleEl.innerHTML = '<i data-lucide="door-open" class="w-5 h-5 text-primary-600"></i> Tambah Bilik Mesyuarat';
+                submitBtn.textContent = 'Simpan Bilik';
+                document.getElementById('new-room-status').value = 'active';
+            }
+
+            const modal = document.getElementById('room-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeRoomModal() {
+            const modal = document.getElementById('room-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handleSaveRoom(event) {
+            event.preventDefault();
+            if (!canManageRooms()) {
+                showToast('Akses ditolak: Hanya Admin dan Super Admin dibenarkan mengubah maklumat bilik.', 'error');
+                return;
+            }
+
+            const editRoomId = document.getElementById('edit-room-id').value.trim();
+            const name = document.getElementById('new-room-name').value.trim();
+            const location = document.getElementById('new-room-location').value.trim();
+            const capacity = Math.max(2, parseInt(document.getElementById('new-room-capacity').value, 10) || 10);
+            const status = document.getElementById('new-room-status').value === 'maintenance' ? 'maintenance' : 'active';
+            const facStr = document.getElementById('new-room-facilities').value.trim();
+            const facilities = facStr ? facStr.split(',').map(s => s.trim()).filter(Boolean) : [];
+
+            if (editRoomId) {
+                const room = rooms.find(r => r.id === editRoomId);
+                if (!room) {
+                    showToast('Rekod bilik tidak ditemui.', 'error');
+                    return;
+                }
+
+                const prevName = room.name;
+                room.name = name;
+                room.location = location;
+                room.capacity = capacity;
+                room.status = status;
+                room.facilities = facilities;
+
+                logAudit('UPDATE_ROOM', '-', `Bilik "${prevName}" dikemaskini kepada "${name}" (${location}, ${capacity} org, status: ${status})`);
+                saveData();
+                closeRoomModal();
+                renderAll();
+                showToast(`Maklumat "${name}" berjaya dikemaskini.`, 'success');
+            } else {
+                const newRoom = {
+                    id: 'rm-' + Date.now(),
+                    name,
+                    location,
+                    capacity,
+                    facilities,
+                    status
+                };
+
+                rooms.push(newRoom);
+                logAudit('ADD_ROOM', '-', `Bilik baharu ditambah: ${name} (${location}, ${capacity} org, status: ${status})`);
+                saveData();
+                closeRoomModal();
+                renderAll();
+                showToast(`Bilik "${name}" berjaya ditambah.`, 'success');
+            }
+        }
+
+        function toggleRoomStatus(roomId) {
+            if (!canManageRooms()) return;
+            const room = rooms.find(r => r.id === roomId);
+            if (!room) return;
+            room.status = room.status === 'active' ? 'maintenance' : 'active';
+            logAudit('UPDATE_ROOM', '-', `Status bilik "${room.name}" ditukar kepada ${room.status}`);
+            saveData();
+            renderAll();
+            showToast(`Status "${room.name}" dikemas kini.`, 'info');
+        }
+
+        function requestDeleteRoom(roomId) {
+            if (!canManageRooms()) return;
+            const room = rooms.find(r => r.id === roomId);
+            if (!room) return;
+            openConfirmModal(
+                'Padam Bilik Mesyuarat?',
+                `Memadam "${room.name}" tidak akan memadam rekod sejarah tetapi bilik ini tidak lagi boleh ditempah.`,
+                () => {
+                    rooms = rooms.filter(r => r.id !== roomId);
+                    logAudit('DELETE_ROOM', '-', `Bilik "${room.name}" dipadam`);
+                    saveData();
+                    renderAll();
+                    showToast('Bilik telah dipadam.', 'info');
+                }
+            );
+        }
+
+        // ==========================================
+        // PENGURUSAN AKAUN USER & ADMIN
+        // ==========================================
+        function openAccountModal(role) {
+            if (!isAdmin()) return;
+            document.getElementById('account-form').reset();
+            document.getElementById('acc-role').value = role;
+            const titleEl = document.getElementById('account-modal-title');
+            const levelGroup = document.getElementById('acc-level-group');
+
+            if (role === 'admin') {
+                titleEl.innerHTML = '<i data-lucide="shield-plus" class="w-5 h-5 text-indigo-600"></i> Tambah Pentadbir (Admin)';
+                levelGroup.classList.remove('hidden');
+            } else {
+                titleEl.innerHTML = '<i data-lucide="user-plus" class="w-5 h-5 text-primary-600"></i> Tambah Pengguna (User)';
+                levelGroup.classList.add('hidden');
+            }
+
+            const modal = document.getElementById('account-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeAccountModal() {
+            const modal = document.getElementById('account-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handleAddAccount(event) {
+            event.preventDefault();
+            if (!isAdmin()) return;
+
+            const role = document.getElementById('acc-role').value;
+            const name = document.getElementById('acc-name').value.trim();
+            const username = document.getElementById('acc-username').value.trim().toLowerCase();
+            const password = document.getElementById('acc-password').value;
+            const email = document.getElementById('acc-email').value.trim();
+            const dept = document.getElementById('acc-dept').value.trim();
+            const level = document.getElementById('acc-level').value;
+
+            const exists = users.some(u => u.username.toLowerCase() === username) ||
+                admins.some(a => a.username.toLowerCase() === username);
+            if (exists) {
+                showToast(`ID pengguna "${username}" sudah wujud.`, 'error');
+                return;
+            }
+
+            if (role === 'admin') {
+                admins.push({
+                    id: 'adm-' + Date.now(),
+                    username,
+                    password,
+                    name,
+                    email,
+                    dept,
+                    level,
+                    status: 'active',
+                    createdAt: new Date().toISOString()
+                });
+                logAudit('ADD_ADMIN', '-', `Admin baharu ditambah: ${name} (${username})`);
+            } else {
+                users.push({
+                    id: 'usr-' + Date.now(),
+                    username,
+                    password,
+                    name,
+                    email,
+                    dept,
+                    status: 'active',
+                    createdAt: new Date().toISOString()
+                });
+                logAudit('ADD_USER', '-', `User baharu ditambah: ${name} (${username})`);
+            }
+
+            saveData();
+            closeAccountModal();
+            renderAll();
+            showToast(`Akaun ${role === 'admin' ? 'Admin' : 'User'} "${name}" berjaya ditambah.`, 'success');
+        }
+
+        function toggleAccountStatus(role, id) {
+            if (!isAdmin()) return;
+            const list = role === 'admin' ? admins : users;
+            const acc = list.find(item => item.id === id);
+            if (!acc) return;
+
+            if (role === 'admin' && currentUser && currentUser.id === id) {
+                showToast('Anda tidak boleh menyahaktifkan akaun sendiri.', 'error');
+                return;
+            }
+
+            acc.status = acc.status === 'active' ? 'inactive' : 'active';
+            logAudit(role === 'admin' ? 'UPDATE_ADMIN' : 'UPDATE_USER', '-', `Status ${acc.username} ditukar kepada ${acc.status}`);
+            saveData();
+            renderAll();
+            showToast(`Status akaun "${acc.name}" dikemas kini.`, 'info');
+        }
+
+        function requestDeleteAccount(role, id) {
+            if (!isAdmin()) return;
+            const list = role === 'admin' ? admins : users;
+            const acc = list.find(item => item.id === id);
+            if (!acc) return;
+
+            if (role === 'admin') {
+                if (currentUser && currentUser.id === id) {
+                    showToast('Anda tidak boleh memadam akaun sendiri.', 'error');
+                    return;
+                }
+                if (admins.length <= 1) {
+                    showToast('Sekurang-kurangnya satu akaun pentadbir mesti dikekalkan.', 'error');
+                    return;
+                }
+            }
+
+            openConfirmModal(
+                `Padam Akaun ${role === 'admin' ? 'Admin' : 'User'}?`,
+                `Adakah anda pasti ingin memadam akaun "${acc.name}" (${acc.username})?`,
+                () => {
+                    if (role === 'admin') {
+                        admins = admins.filter(a => a.id !== id);
+                        logAudit('DELETE_ADMIN', '-', `Admin "${acc.username}" dipadam`);
+                    } else {
+                        users = users.filter(u => u.id !== id);
+                        logAudit('DELETE_USER', '-', `User "${acc.username}" dipadam`);
+                    }
+                    saveData();
+                    renderAll();
+                    showToast('Akaun telah dipadam.', 'info');
+                }
+            );
+        }
+
+        // ==========================================
+        // INTEGRASI GOOGLE SHEETS & EKSPORT CSV
+        // ==========================================
+        function openGSheetModal() {
+            if (!isAdmin()) return;
+            document.getElementById('gsheet-url-input').value = gsheetUrl || '';
+            document.getElementById('apps-script-code').value = APPS_SCRIPT_TEMPLATE;
+            updateStorageStatusUI();
+            const modal = document.getElementById('gsheet-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeGSheetModal() {
+            const modal = document.getElementById('gsheet-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function updateStorageStatusUI(state = 'idle') {
+            const footerText = document.getElementById('storage-status-text');
+            const headerDot = document.getElementById('gsheet-header-dot');
+            const topBadge = document.getElementById('header-cloud-badge');
+            const topDot = document.getElementById('header-cloud-dot');
+            const topText = document.getElementById('header-cloud-text');
+            const dot = document.getElementById('gsheet-status-dot');
+            const label = document.getElementById('gsheet-status-label');
+            const syncBtn = document.getElementById('gsheet-sync-now-btn');
+            const discBtn = document.getElementById('gsheet-disconnect-btn');
+            const copyLinkBtn = document.getElementById('gsheet-copy-link-btn');
+            const downloadHtmlBtn = document.getElementById('gsheet-download-html-btn');
+            const storageWarn = document.getElementById('gsheet-storage-warning');
+
+            if (storageWarn) {
+                if (DEFAULT_GSHEET_URL) storageWarn.classList.add('hidden');
+                else storageWarn.classList.remove('hidden');
+            }
+
+            if (gsheetUrl) {
+                if (headerDot) headerDot.className = 'w-2 h-2 rounded-full bg-white animate-pulse';
+                if (syncBtn) {
+                    syncBtn.classList.remove('hidden');
+                    syncBtn.classList.add('inline-flex');
+                }
+                if (discBtn && !DEFAULT_GSHEET_URL) discBtn.classList.remove('hidden');
+                if (copyLinkBtn) copyLinkBtn.classList.remove('hidden');
+                if (downloadHtmlBtn) downloadHtmlBtn.classList.remove('hidden');
+
+                if (state === 'syncing') {
+                    if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse';
+                    if (label) label.textContent = 'Sedang menyegerakkan data dengan Google Sheets...';
+                    if (footerText) footerText.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span> Menyegerak dengan Google Sheets...';
+                    if (topBadge) topBadge.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-amber-200 bg-amber-50 text-[11px] font-semibold text-amber-700 transition-colors';
+                    if (topDot) topDot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-pulse';
+                    if (topText) topText.textContent = 'Menyegerak...';
+                } else if (state === 'error') {
+                    if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
+                    if (label) label.textContent = 'Ralat sambungan Google Sheets. Semak URL & tetapan deployment.';
+                    if (footerText) footerText.innerHTML = '<span class="w-2 h-2 rounded-full bg-rose-500 inline-block"></span> Ralat segerak Google Sheets (data disimpan secara lokal).';
+                    if (topBadge) topBadge.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-rose-200 bg-rose-50 text-[11px] font-semibold text-rose-700 transition-colors';
+                    if (topDot) topDot.className = 'w-2 h-2 rounded-full bg-rose-500';
+                    if (topText) topText.textContent = 'Ralat Sheet';
+                } else {
+                    if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
+                    if (label) label.textContent = 'Disambungkan ke Google Sheets (Segerak Automatik Aktif).';
+                    if (footerText) footerText.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span> Disegerakkan secara automatik dengan Google Sheets.';
+                    if (topBadge) topBadge.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-emerald-200 bg-emerald-50 text-[11px] font-semibold text-emerald-700 hover:bg-emerald-100 transition-colors';
+                    if (topDot) topDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+                    if (topText) topText.textContent = 'Google Sheets Aktif';
+                }
+            } else {
+                if (headerDot) headerDot.className = 'w-2 h-2 rounded-full bg-white/40';
+                if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-400';
+                if (label) label.textContent = 'Belum disambungkan ke Google Sheets (Mod Storan Pelayar).';
+                if (footerText) footerText.textContent = 'Data disimpan secara automatik dalam storan pelayar anda.';
+                if (topBadge) topBadge.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-[11px] font-semibold text-slate-500 hover:bg-slate-100 transition-colors';
+                if (topDot) topDot.className = 'w-2 h-2 rounded-full bg-slate-400';
+                if (topText) topText.textContent = 'Storan Lokal';
+                if (syncBtn) {
+                    syncBtn.classList.add('hidden');
+                    syncBtn.classList.remove('inline-flex');
+                }
+                if (discBtn) discBtn.classList.add('hidden');
+                if (copyLinkBtn) copyLinkBtn.classList.add('hidden');
+                if (downloadHtmlBtn) downloadHtmlBtn.classList.add('hidden');
+            }
+        }
+
+        function handleCloudBadgeClick() {
+            if (isAdmin()) {
+                openGSheetModal();
+            } else if (gsheetUrl) {
+                fetchFromGoogleSheet(false);
+            } else {
+                showToast('Log masuk sebagai Pentadbir untuk menetapkan sambungan Google Sheets.', 'info');
+            }
+        }
+
+        // Muat turun salinan fail HTML lengkap dengan URL Google Sheets siap tertanam secara kekal
+        function downloadConnectedHtml() {
+            if (!gsheetUrl) {
+                showToast('Sila simpan URL Google Sheets terlebih dahulu.', 'error');
+                return;
+            }
+            try {
+                const clone = document.documentElement.cloneNode(true);
+                ['booking-modal', 'detail-modal', 'room-modal', 'confirm-modal', 'login-modal', 'gsheet-modal', 'account-modal'].forEach(id => {
+                    const el = clone.querySelector('#' + id);
+                    if (el) {
+                        el.classList.add('hidden');
+                        el.classList.remove('flex');
+                    }
+                });
+                const toastBox = clone.querySelector('#toast-container');
+                if (toastBox) toastBox.innerHTML = '';
+
+                const scripts = clone.querySelectorAll('script');
+                const mainScript = scripts[scripts.length - 1];
+                if (mainScript) {
+                    const safeUrl = gsheetUrl.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                    mainScript.textContent = mainScript.textContent.replace(
+                        /const DEFAULT_GSHEET_URL\s*=\s*['"][^'"]*['"];/,
+                        `const DEFAULT_GSHEET_URL = '${safeUrl}';`
+                    );
+                }
+
+                const htmlContent = '<!DOCTYPE html>\n' + clone.outerHTML;
+                const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+                const dlUrl = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = dlUrl;
+                a.download = 'sistem_tempahan_bilik_tersambung.html';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(dlUrl);
+                showToast('Fail HTML siap tersambung berjaya dimuat turun!', 'success');
+            } catch (e) {
+                console.error('Gagal menjana fail HTML kekal:', e);
+                showToast('Gagal menjana fail HTML secara automatik.', 'error');
+            }
+        }
+
+        async function syncToGoogleSheet(silent = false) {
+            if (!gsheetUrl || isSyncing) return false;
+            isSyncing = true;
+            updateStorageStatusUI('syncing');
+
+            const bodyPayload = JSON.stringify({
+                rooms,
+                bookings,
+                users,
+                admins,
+                auditLogs
+            });
+
+            try {
+                const res = await fetch(gsheetUrl, {
+                    method: 'POST',
+                    redirect: 'follow',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: bodyPayload
+                });
+
+                const result = await res.json();
+                if (result && result.status === 'error') {
+                    throw new Error(result.message || 'Ralat daripada Google Apps Script.');
+                }
+
+                isSyncing = false;
+                updateStorageStatusUI('idle');
+                return true;
+            } catch (err) {
+                console.error('Ralat hantar ke Google Sheets:', err);
+                isSyncing = false;
+                updateStorageStatusUI('error');
+                if (!silent) {
+                    const detailMsg = err && err.message && !err.message.includes('Failed to fetch')
+                        ? err.message
+                        : 'Gagal menyegerak ke Google Sheets. Pastikan URL betul & akses ditetapkan kepada "Anyone".';
+                    showToast(detailMsg, 'error');
+                }
+                return false;
+            }
+        }
+
+        async function fetchFromGoogleSheet(silent = true) {
+            if (!gsheetUrl) return false;
+            updateStorageStatusUI('syncing');
+            try {
+                const res = await fetch(gsheetUrl);
+                const data = await res.json();
+                if (data && data.status === 'ok') {
+                    const isSheetEmpty = (!Array.isArray(data.rooms) || data.rooms.length === 0) &&
+                        (!Array.isArray(data.admins) || data.admins.length === 0);
+                    if (isSheetEmpty) {
+                        updateStorageStatusUI('idle');
+                        await syncToGoogleSheet(true);
+                        return true;
+                    }
+                    if (Array.isArray(data.rooms) && data.rooms.length > 0) rooms = data.rooms;
+                    if (Array.isArray(data.bookings)) bookings = data.bookings.map(normalizeBookingRecord);
+                    if (Array.isArray(data.users) && data.users.length > 0) users = data.users;
+                    if (Array.isArray(data.admins) && data.admins.length > 0) admins = data.admins;
+                    if (Array.isArray(data.auditLogs) && data.auditLogs.length > 0) auditLogs = data.auditLogs;
+                    saveData(true);
+                    renderAll();
+                    updateStorageStatusUI('idle');
+                    if (!silent) showToast('Data berjaya dimuat turun daripada Google Sheets.', 'success');
+                    return true;
+                }
+                updateStorageStatusUI('idle');
+                return false;
+            } catch (err) {
+                console.warn('Tidak dapat membaca data Google Sheets secara terus:', err);
+                updateStorageStatusUI('idle');
+                return false;
+            }
+        }
+
+        async function saveGSheetConfig() {
+            const inputUrl = document.getElementById('gsheet-url-input').value.trim();
+            if (!inputUrl || !inputUrl.startsWith('https://script.google.com/')) {
+                showToast('Sila masukkan URL Web App Google Apps Script yang sah.', 'error');
+                return;
+            }
+
+            gsheetUrl = inputUrl;
+            persistGSheetUrl(gsheetUrl);
+            logAudit('SYNC_GSHEET', '-', 'Sambungan Google Sheets dikemas kini & disegerakkan');
+            saveData(true);
+
+            const ok = await syncToGoogleSheet(false);
+            if (ok) {
+                renderAll();
+                showToast('Berjaya disambungkan! Semua data telah disimpan ke Google Sheets.', 'success');
+            }
+        }
+
+        async function manualSyncGoogleSheet() {
+            const ok = await syncToGoogleSheet(false);
+            if (ok) {
+                showToast('Segerak Google Sheets selesai.', 'success');
+            }
+        }
+
+        function copyAppsScriptCode() {
+            const textarea = document.getElementById('apps-script-code');
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Kod Google Apps Script berjaya disalin!', 'success');
+            } catch (e) {
+                showToast('Gagal menyalin kod secara automatik. Sila salin secara manual.', 'error');
+            }
+        }
+
+        function copyAutoConnectLink() {
+            if (!gsheetUrl) return;
+            const baseUrl = window.location.href.split('#')[0].split('?')[0];
+            const fullLink = `${baseUrl}#sheet=${encodeURIComponent(gsheetUrl)}`;
+
+            const tempInput = document.createElement('input');
+            tempInput.value = fullLink;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast('Pautan auto-sambung berjaya disalin!', 'success');
+            } catch (e) {
+                showToast('Gagal menyalin pautan secara automatik.', 'error');
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        function disconnectGSheet() {
+            if (DEFAULT_GSHEET_URL) {
+                showToast('DEFAULT_GSHEET_URL sedang ditetapkan di dalam kod HTML.', 'info');
+                return;
+            }
+            gsheetUrl = '';
+            clearPersistedGSheetUrl();
+            document.getElementById('gsheet-url-input').value = '';
+            logAudit('SYNC_GSHEET', '-', 'Sambungan Google Sheets diputuskan');
+            saveData(true);
+            renderAll();
+            updateStorageStatusUI();
+            showToast('Sambungan Google Sheets telah diputuskan.', 'info');
+        }
+
+        function downloadCSV(filename, headers, rows) {
+            const csvEscape = val => `"${String(val ?? '').replace(/"/g, '""')}"`;
+            const lines = [headers.map(csvEscape).join(',')];
+            rows.forEach(r => lines.push(r.map(csvEscape).join(',')));
+            const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function exportBookingsToCSV() {
+            const headers = ['ID', 'Bilik', 'Tarikh', 'Masa Mula', 'Masa Tamat', 'Tajuk', 'Penganjur', 'Jabatan', 'Peserta', 'Status', 'Catatan'];
+            const rows = bookings.map(b => {
+                const room = rooms.find(r => r.id === b.roomId);
+                return [b.id, room ? room.name : b.roomId, b.date, b.startTime, b.endTime, b.title, b.organizer, b.dept, b.attendees, b.status, b.notes || ''];
+            });
+            downloadCSV(`tempahan_bilik_${getTodayStr()}.csv`, headers, rows);
+            showToast('Fail CSV tempahan sedang dimuat turun.', 'success');
+        }
+
+        function exportAuditToCSV() {
+            const headers = ['Timestamp', 'Actor', 'Action', 'Booking ID', 'Detail'];
+            const rows = auditLogs.map(l => [l.timestamp, l.actor, l.action, l.booking_id || '-', l.detail || '']);
+            downloadCSV(`audit_log_${getTodayStr()}.csv`, headers, rows);
+            showToast('Fail CSV log audit sedang dimuat turun.', 'success');
+        }
+
+        // ==========================================
+        // MODAL PENGESAHAN & TOAST NOTIFIKASI
+        // ==========================================
+        function openConfirmModal(title, message, onConfirm) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            confirmCallback = onConfirm;
+            const btn = document.getElementById('confirm-action-btn');
+            btn.onclick = () => {
+                if (confirmCallback) confirmCallback();
+                closeConfirmModal();
+            };
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeConfirmModal() {
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            confirmCallback = null;
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                info: 'bg-slate-800 text-white'
+            };
+            const icons = {
+                success: 'check-circle-2',
+                error: 'alert-circle',
+                info: 'info'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto rounded-xl px-4 py-3 text-xs sm:text-sm font-medium shadow-lg flex items-center gap-2.5 transition-all ${colors[type] || colors.info}`;
+            toast.innerHTML = `<i data-lucide="${icons[type] || 'info'}" class="w-4 h-4 shrink-0"></i><span>${escapeHtml(message)}</span>`;
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // Pulihkan sambungan & sesi daripada IndexedDB jika storan biasa disekat selepas refresh
+        async function restoreFromIndexedDBFallback() {
+            let needsRender = false;
+
+            if (!gsheetUrl) {
+                const savedUrl = await idbGet('ebilik_gsheet_url');
+                if (savedUrl && String(savedUrl).startsWith('https://script.google.com/')) {
+                    gsheetUrl = String(savedUrl).trim();
+                    needsRender = true;
+                }
+            }
+
+            if (!currentUser) {
+                const savedAuth = await idbGet('ebilik_auth');
+                if (savedAuth && savedAuth.username) {
+                    currentUser = savedAuth;
+                    renderAuthUI();
+                    needsRender = true;
+                }
+            }
+
+            if (isStorageRestricted) {
+                const snap = await idbGet('ebilik_snapshot');
+                if (snap) {
+                    if (Array.isArray(snap.rooms) && snap.rooms.length > 0) rooms = snap.rooms;
+                    if (Array.isArray(snap.bookings)) bookings = snap.bookings.map(normalizeBookingRecord);
+                    if (Array.isArray(snap.users) && snap.users.length > 0) users = snap.users;
+                    if (Array.isArray(snap.admins) && snap.admins.length > 0) admins = snap.admins;
+                    if (Array.isArray(snap.auditLogs)) auditLogs = snap.auditLogs;
+                    needsRender = true;
+                }
+            }
+
+            if (needsRender) {
+                renderAll();
+            }
+
+            if (gsheetUrl) {
+                fetchFromGoogleSheet(true);
+            }
+        }
+
+        // ==========================================
+        // INISIALISASI APLIKASI
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            loadAuth();
+            renderAuthUI();
+            renderAll();
+            lucide.createIcons();
+            restoreFromIndexedDBFallback();
+        });
+    </script>
+</body>
+</html>
