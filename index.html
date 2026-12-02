@@ -542,6 +542,112 @@
     </footer>
 
     <!-- ========================================== -->
+    <!-- MODAL 1: BORANG TEMPAHAN BILIK             -->
+    <!-- ========================================== -->
+    <div id="booking-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-lg w-full shadow-xl border border-slate-200 overflow-hidden my-auto">
+            <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+                <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                    <i data-lucide="calendar-plus" class="w-5 h-5 text-primary-600"></i>
+                    Tempahan Bilik Mesyuarat
+                </h3>
+                <button type="button" onclick="closeBookingModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-200/50">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="booking-form" onsubmit="handleBookingSubmit(event)" class="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
+                <!-- Pilihan Bilik -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Pilih Bilik Mesyuarat *</label>
+                    <select id="book-room" required onchange="checkLiveConflict()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none"></select>
+                </div>
+
+                <!-- Tarikh & Masa -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Tarikh *</label>
+                        <input type="date" id="book-date" required onchange="checkLiveConflict()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Masa Mula *</label>
+                        <select id="book-start" required onchange="checkLiveConflict()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Masa Tamat *</label>
+                        <select id="book-end" required onchange="checkLiveConflict()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none"></select>
+                    </div>
+                </div>
+
+                <!-- Banner Status Pertindihan & Kapasiti Masa Nyata -->
+                <div id="conflict-banner" class="hidden rounded-xl p-3.5 text-xs border flex items-start gap-2.5 leading-relaxed">
+                    <i id="conflict-icon" data-lucide="info" class="w-4 h-4 shrink-0 mt-0.5"></i>
+                    <div id="conflict-message">Menyemak ketersediaan slot...</div>
+                </div>
+
+                <!-- Tajuk Mesyuarat -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Tajuk / Tujuan Mesyuarat *</label>
+                    <input type="text" id="book-title" required placeholder="cth: Mesyuarat Penyelarasan Projek" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none">
+                </div>
+
+                <!-- Penganjur, Jabatan & Peserta -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Penganjur *</label>
+                        <input type="text" id="book-organizer" required placeholder="Nama penuh" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Jabatan / Unit *</label>
+                        <input type="text" id="book-dept" required placeholder="cth: Operasi" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none">
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label class="block text-xs font-semibold text-slate-700">Bil. Peserta *</label>
+                            <span id="book-capacity-hint" class="text-[11px] font-medium text-slate-500">Maks: -</span>
+                        </div>
+                        <input type="number" id="book-attendees" required min="1" max="200" value="6" oninput="checkLiveConflict()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none">
+                    </div>
+                </div>
+
+                <!-- Catatan Tambahan -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Catatan / Keperluan Tambahan</label>
+                    <textarea id="book-notes" rows="2" placeholder="cth: Perlukan sambungan Zoom atau penyediaan minuman..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none"></textarea>
+                </div>
+
+                <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
+                    <button type="button" onclick="closeBookingModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Batal</button>
+                    <button type="submit" id="book-submit-btn" class="px-5 py-2 rounded-xl text-sm font-semibold bg-primary-600 hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed text-white shadow-sm flex items-center gap-1.5">
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                        Hantar Tempahan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 2: BUTIRAN TEMPAHAN                  -->
+    <!-- ========================================== -->
+    <div id="detail-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-xl border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+                <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                    <i data-lucide="calendar-check" class="w-5 h-5 text-primary-600"></i>
+                    Butiran Tempahan Bilik
+                </h3>
+                <button type="button" onclick="closeDetailModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-200/50">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div id="detail-modal-body" class="p-6 space-y-4">
+                <!-- Kandungan butiran dijana oleh JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
     <!-- MODAL 3: TAMBAH / KEMASKINI BILIK          -->
     <!-- ========================================== -->
     <div id="room-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
@@ -2453,6 +2559,277 @@
         }
 
         // ==========================================
+        // BORANG TEMPAHAN & BUTIRAN TEMPAHAN
+        // ==========================================
+        function populateTimeSelects() {
+            const startSelect = document.getElementById('book-start');
+            const endSelect = document.getElementById('book-end');
+            if (!startSelect || !endSelect) return;
+
+            const times = [];
+            for (let h = START_HOUR; h <= END_HOUR; h++) {
+                times.push(`${String(h).padStart(2, '0')}:00`);
+                if (h < END_HOUR) {
+                    times.push(`${String(h).padStart(2, '0')}:30`);
+                }
+            }
+
+            startSelect.innerHTML = times.slice(0, -1).map(t => `<option value="${t}">${t}</option>`).join('');
+            endSelect.innerHTML = times.slice(1).map(t => `<option value="${t}">${t}</option>`).join('');
+        }
+
+        function openBookingModal(preRoomId = null, preDate = null, preStart = null, preEnd = null) {
+            const roomSelect = document.getElementById('book-room');
+            if (!roomSelect) return;
+
+            if (rooms.length === 0) {
+                showToast('Tiada bilik mesyuarat tersedia untuk ditempah.', 'error');
+                return;
+            }
+
+            populateTimeSelects();
+
+            roomSelect.innerHTML = rooms.map(r => {
+                const suffix = r.status !== 'active' ? ' — [Penyelenggaraan]' : ` (${r.capacity} org)`;
+                return `<option value="${r.id}">${escapeHtml(r.name)}${suffix}</option>`;
+            }).join('');
+
+            const firstActive = rooms.find(r => r.status === 'active') || rooms[0];
+            const chosenRoomId = preRoomId && rooms.some(r => r.id === preRoomId) ? preRoomId : firstActive.id;
+            roomSelect.value = chosenRoomId;
+
+            const today = getTodayStr();
+            const dateInput = document.getElementById('book-date');
+            dateInput.min = today;
+            const candidateDate = preDate || selectedDate || today;
+            dateInput.value = candidateDate >= today ? candidateDate : today;
+
+            document.getElementById('book-start').value = preStart || '09:00';
+            document.getElementById('book-end').value = preEnd || '10:00';
+            document.getElementById('book-title').value = '';
+            document.getElementById('book-notes').value = '';
+
+            if (currentUser) {
+                document.getElementById('book-organizer').value = currentUser.name || '';
+                document.getElementById('book-dept').value = currentUser.dept || '';
+            } else {
+                document.getElementById('book-organizer').value = '';
+                document.getElementById('book-dept').value = '';
+            }
+
+            const selectedRoomObj = rooms.find(r => r.id === chosenRoomId);
+            const defaultAttendees = selectedRoomObj ? Math.min(6, selectedRoomObj.capacity) : 6;
+            document.getElementById('book-attendees').value = defaultAttendees;
+
+            checkLiveConflict();
+
+            const modal = document.getElementById('booking-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeBookingModal() {
+            const modal = document.getElementById('booking-modal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handleBookingSubmit(event) {
+            event.preventDefault();
+
+            const roomId = document.getElementById('book-room').value;
+            const date = normalizeDateStr(document.getElementById('book-date').value);
+            const startTime = normalizeTimeStr(document.getElementById('book-start').value);
+            const endTime = normalizeTimeStr(document.getElementById('book-end').value);
+            const title = document.getElementById('book-title').value.trim();
+            const organizer = document.getElementById('book-organizer').value.trim();
+            const dept = document.getElementById('book-dept').value.trim();
+            const attendees = parseInt(document.getElementById('book-attendees').value, 10) || 1;
+            const notes = document.getElementById('book-notes').value.trim();
+
+            const room = rooms.find(r => r.id === roomId);
+            if (!room || room.status !== 'active') {
+                showToast('Bilik ini sedang dalam penyelenggaraan dan tidak boleh ditempah.', 'error');
+                return;
+            }
+
+            if (date < getTodayStr()) {
+                showToast('Tarikh lampau tidak dibenarkan untuk tempahan baharu.', 'error');
+                return;
+            }
+
+            if (timeToMinutes(endTime) <= timeToMinutes(startTime)) {
+                showToast('Masa tamat mestilah selepas masa mula.', 'error');
+                return;
+            }
+
+            if (attendees > room.capacity) {
+                showToast(`Bilangan peserta melebihi kapasiti maksimum bilik (${room.capacity} orang).`, 'error');
+                return;
+            }
+
+            const conflict = findConflictingBooking(roomId, date, startTime, endTime);
+            if (conflict) {
+                showToast(`Slot bertindih dengan "${conflict.title}" (${conflict.startTime}–${conflict.endTime}).`, 'error');
+                return;
+            }
+
+            const initialStatus = isAdmin() ? 'confirmed' : 'pending';
+            const newBooking = {
+                id: 'bk-' + Date.now(),
+                roomId,
+                date,
+                startTime,
+                endTime,
+                title,
+                organizer,
+                dept,
+                attendees,
+                notes,
+                status: initialStatus,
+                createdAt: new Date().toISOString()
+            };
+
+            bookings.push(newBooking);
+            logAudit(
+                'CREATE_BOOKING',
+                newBooking.id,
+                `${title} di ${room.name} pada ${date} (${startTime}–${endTime}) oleh ${organizer}`
+            );
+
+            selectedDate = date;
+            saveData();
+            closeBookingModal();
+            renderAll();
+
+            showToast(
+                initialStatus === 'confirmed'
+                    ? 'Tempahan bilik berjaya direkod dan disahkan!'
+                    : 'Tempahan dihantar! Menunggu kelulusan pentadbir.',
+                'success'
+            );
+        }
+
+        function openDetailModal(bookingId) {
+            const b = bookings.find(item => item.id === bookingId);
+            if (!b) return;
+
+            const room = rooms.find(r => r.id === b.roomId);
+            let statusBadge = '';
+            if (b.status === 'confirmed') {
+                statusBadge = '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">Disahkan</span>';
+            } else if (b.status === 'pending') {
+                statusBadge = '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-700">Menunggu Kelulusan</span>';
+            } else {
+                statusBadge = '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700">Dibatalkan</span>';
+            }
+
+            const adminControls = isAdmin() ? `
+                <div class="pt-3 border-t border-slate-100 flex flex-wrap justify-between items-center gap-2">
+                    <button type="button" onclick="requestDeleteBooking('${b.id}')" class="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 text-rose-600 hover:bg-rose-100 flex items-center gap-1.5">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Padam
+                    </button>
+                    <div class="flex items-center gap-2">
+                        ${b.status !== 'rejected' ? `<button type="button" onclick="updateBookingStatus('${b.id}', 'rejected')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-50 text-amber-700 hover:bg-amber-100">Batalkan</button>` : ''}
+                        ${b.status !== 'confirmed' ? `<button type="button" onclick="updateBookingStatus('${b.id}', 'confirmed')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700">Luluskan</button>` : ''}
+                    </div>
+                </div>
+            ` : `
+                <div class="pt-3 border-t border-slate-100 flex justify-end">
+                    <button type="button" onclick="closeDetailModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">Tutup</button>
+                </div>
+            `;
+
+            document.getElementById('detail-modal-body').innerHTML = `
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <p class="text-[11px] font-mono text-slate-400">${escapeHtml(b.id)}</p>
+                        <h4 class="font-bold text-slate-900 text-base mt-0.5">${escapeHtml(b.title)}</h4>
+                    </div>
+                    ${statusBadge}
+                </div>
+
+                <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-100 space-y-2 text-xs text-slate-700">
+                    <p class="flex items-center gap-2"><i data-lucide="door-open" class="w-4 h-4 text-primary-600 shrink-0"></i> <span><strong>Bilik:</strong> ${escapeHtml(room ? room.name : 'Bilik Dipadam')}</span></p>
+                    <p class="flex items-center gap-2"><i data-lucide="calendar" class="w-4 h-4 text-primary-600 shrink-0"></i> <span><strong>Tarikh:</strong> ${escapeHtml(formatDateMalay(b.date))}</span></p>
+                    <p class="flex items-center gap-2"><i data-lucide="clock" class="w-4 h-4 text-primary-600 shrink-0"></i> <span><strong>Masa:</strong> ${escapeHtml(b.startTime)} – ${escapeHtml(b.endTime)}</span></p>
+                    <p class="flex items-center gap-2"><i data-lucide="user" class="w-4 h-4 text-primary-600 shrink-0"></i> <span><strong>Penganjur:</strong> ${escapeHtml(b.organizer)} (${escapeHtml(b.dept)})</span></p>
+                    <p class="flex items-center gap-2"><i data-lucide="users" class="w-4 h-4 text-primary-600 shrink-0"></i> <span><strong>Peserta:</strong> ${b.attendees} orang</span></p>
+                    ${b.notes ? `<p class="flex items-start gap-2 pt-1 border-t border-slate-200/70"><i data-lucide="sticky-note" class="w-4 h-4 text-primary-600 shrink-0 mt-0.5"></i> <span><strong>Catatan:</strong> ${escapeHtml(b.notes)}</span></p>` : ''}
+                </div>
+
+                ${adminControls}
+            `;
+
+            const modal = document.getElementById('detail-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeDetailModal() {
+            const modal = document.getElementById('detail-modal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function updateBookingStatus(bookingId, newStatus) {
+            if (!isAdmin()) {
+                showToast('Hanya Pentadbir dibenarkan mengemas kini status tempahan.', 'error');
+                return;
+            }
+
+            const b = bookings.find(item => item.id === bookingId);
+            if (!b) return;
+
+            if (newStatus === 'confirmed') {
+                const conflict = findConflictingBooking(b.roomId, b.date, b.startTime, b.endTime, b.id);
+                if (conflict) {
+                    showToast(`Tidak dapat diluluskan: Bertindih dengan "${conflict.title}" (${conflict.startTime}–${conflict.endTime}).`, 'error');
+                    return;
+                }
+            }
+
+            b.status = newStatus;
+            const room = rooms.find(r => r.id === b.roomId);
+            logAudit(
+                newStatus === 'confirmed' ? 'APPROVE_BOOKING' : 'REJECT_BOOKING',
+                b.id,
+                `Tempahan "${b.title}" (${room ? room.name : b.roomId}, ${b.date} ${b.startTime}–${b.endTime}) ditukar kepada ${newStatus}`
+            );
+
+            saveData();
+            closeDetailModal();
+            renderAll();
+            showToast(
+                newStatus === 'confirmed' ? 'Tempahan telah diluluskan!' : 'Tempahan telah dibatalkan.',
+                newStatus === 'confirmed' ? 'success' : 'info'
+            );
+        }
+
+        function requestDeleteBooking(bookingId) {
+            if (!isAdmin()) return;
+            const b = bookings.find(item => item.id === bookingId);
+            if (!b) return;
+
+            openConfirmModal(
+                'Padam Rekod Tempahan?',
+                `Adakah anda pasti ingin memadam tempahan "${b.title}" oleh ${b.organizer}?`,
+                () => {
+                    bookings = bookings.filter(item => item.id !== bookingId);
+                    logAudit('DELETE_BOOKING', bookingId, `Tempahan "${b.title}" (${b.date} ${b.startTime}–${b.endTime}) dipadam`);
+                    saveData();
+                    closeDetailModal();
+                    renderAll();
+                    showToast('Rekod tempahan telah dipadam.', 'info');
+                }
+            );
+        }
+
+        // ==========================================
         // PENGURUSAN BILIK (PENTADBIR & SUPER ADMIN)
         // ==========================================
         function openRoomModal(roomId = null) {
@@ -3136,6 +3513,7 @@
         window.addEventListener('DOMContentLoaded', () => {
             loadData();
             loadAuth();
+            populateTimeSelects();
             renderAuthUI();
             renderAll();
             lucide.createIcons();
