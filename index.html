@@ -8,7 +8,8 @@
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Lucide Icons CDN -->
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
     <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -77,10 +78,6 @@
 
                 <!-- Butang Tindakan Utama & Kawalan Peranan -->
                 <div class="flex items-center gap-2">
-                    <button type="button" id="header-cloud-badge" onclick="handleCloudBadgeClick()" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-[11px] font-semibold text-slate-600 hover:bg-slate-100 transition-colors" title="Status Sambungan Storan">
-                        <span id="header-cloud-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
-                        <span id="header-cloud-text">Lokal</span>
-                    </button>
                     <div id="auth-controls" class="flex items-center gap-2">
                         <!-- Status pengguna & butang log masuk/keluar dijana oleh JS -->
                     </div>
@@ -115,6 +112,7 @@
     <!-- KANDUNGAN UTAMA                            -->
     <!-- ========================================== -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <p id="app-notice" role="status" class="hidden mb-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-sm p-4"></p>
 
         <!-- ====================================== -->
         <!-- SEKSYEN 1: JADUAL PENGGUNAAN BILIK     -->
@@ -233,11 +231,6 @@
                     <p class="text-sm text-slate-300 mt-0.5">Urus kelulusan tempahan, pantau kadar penggunaan, dan selenggara bilik mesyuarat.</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2 self-start sm:self-center">
-                    <button onclick="openGSheetModal()" class="bg-emerald-500 hover:bg-emerald-600 text-white px-4 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition-colors flex items-center gap-2">
-                        <i data-lucide="sheet" class="w-4 h-4"></i>
-                        <span>Google Sheets</span>
-                        <span id="gsheet-header-dot" class="w-2 h-2 rounded-full bg-white/40"></span>
-                    </button>
                     <button onclick="openRoomModal()" class="bg-white text-slate-900 hover:bg-indigo-50 px-4 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition-colors flex items-center gap-2">
                         <i data-lucide="plus" class="w-4 h-4"></i>
                         Tambah Bilik Baharu
@@ -319,7 +312,7 @@
 
                 <!-- Carta Penggunaan & Pengurusan Bilik -->
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    <!-- Kadar Penggunaan Bilik -->
+                    <!-- Bilangan Tempahan Mengikut Bilik -->
                     <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
                         <h3 class="font-bold text-slate-900 flex items-center gap-2 mb-4">
                             <i data-lucide="bar-chart-3" class="w-4 h-4 text-primary-600"></i>
@@ -359,7 +352,8 @@
                                 <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
                                 <input type="text" id="admin-search" oninput="renderAdminDashboard()" placeholder="Cari tajuk / penganjur..." class="pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-primary-500 outline-none w-48 sm:w-56">
                             </div>
-                            <select id="admin-status-filter" onchange="renderAdminDashboard()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 focus:ring-2 focus:ring-primary-500 outline-none">
+                            <button type="button" onclick="exportBookingsToCSV()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold">Eksport (.csv)</button>
+<select id="admin-status-filter" onchange="renderAdminDashboard()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 focus:ring-2 focus:ring-primary-500 outline-none">
                                 <option value="all">Semua Status</option>
                                 <option value="pending">Menunggu</option>
                                 <option value="confirmed">Disahkan</option>
@@ -403,18 +397,15 @@
                                 <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
                                 <input type="text" id="user-search" oninput="renderUsersTable()" placeholder="Cari nama / ID / jabatan..." class="pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-primary-500 outline-none w-48 sm:w-56">
                             </div>
-                            <button onclick="openAccountModal('user')" class="px-3.5 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs sm:text-sm font-semibold shadow-sm flex items-center gap-1.5">
-                                <i data-lucide="user-plus" class="w-4 h-4"></i>
-                                Tambah User
-                            </button>
+                            <button type="button" onclick="openAccountModal()" class="px-3.5 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs sm:text-sm font-semibold">Tambah User</button>
                         </div>
                     </div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse">
                             <thead>
                                 <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
-                                    <th class="px-5 py-3.5">Nama &amp; E-mel</th>
-                                    <th class="px-5 py-3.5">ID Pengguna</th>
+                                    <th class="px-5 py-3.5">Nama</th>
+                                    <th class="px-5 py-3.5">E-mel</th>
                                     <th class="px-5 py-3.5">Jabatan / Unit</th>
                                     <th class="px-5 py-3.5">Status</th>
                                     <th class="px-5 py-3.5 text-right">Tindakan</th>
@@ -439,17 +430,13 @@
                             </h3>
                             <p class="text-xs text-slate-500 mt-0.5">Urus senarai pentadbir yang mempunyai akses kelulusan, pengurusan bilik, dan audit.</p>
                         </div>
-                        <button onclick="openAccountModal('admin')" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm flex items-center gap-1.5 self-start sm:self-center">
-                            <i data-lucide="shield-plus" class="w-4 h-4"></i>
-                            Tambah Admin
-                        </button>
                     </div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse">
                             <thead>
                                 <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
-                                    <th class="px-5 py-3.5">Nama &amp; E-mel</th>
-                                    <th class="px-5 py-3.5">ID Admin</th>
+                                    <th class="px-5 py-3.5">Nama</th>
+                                    <th class="px-5 py-3.5">E-mel</th>
                                     <th class="px-5 py-3.5">Jabatan &amp; Tahap</th>
                                     <th class="px-5 py-3.5">Status</th>
                                     <th class="px-5 py-3.5 text-right">Tindakan</th>
@@ -499,11 +486,6 @@
                                     <option value="ADD_ADMIN">ADD_ADMIN</option>
                                     <option value="UPDATE_ADMIN">UPDATE_ADMIN</option>
                                     <option value="DELETE_ADMIN">DELETE_ADMIN</option>
-                                </optgroup>
-                                <optgroup label="Sesi &amp; Integrasi">
-                                    <option value="LOGIN">LOGIN</option>
-                                    <option value="LOGOUT">LOGOUT</option>
-                                    <option value="SYNC_GSHEET">SYNC_GSHEET</option>
                                 </optgroup>
                             </select>
                             <button onclick="exportAuditToCSV()" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold flex items-center gap-1.5">
@@ -738,192 +720,52 @@
                     <span id="login-error-msg">ID pengguna atau kata laluan tidak sah.</span>
                 </div>
 
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">ID Pengguna</label>
-                    <input type="text" id="login-username" required autocomplete="username" placeholder="Masukkan ID pengguna" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none">
+                <div id="signup-fields" class="hidden space-y-4">
+                    <label class="block text-xs font-semibold text-slate-700">Nama Penuh<input id="signup-name" maxlength="100" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm"></label>
+                    <label class="block text-xs font-semibold text-slate-700">Jabatan / Organisasi<input id="signup-dept" maxlength="100" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm"></label>
                 </div>
+                <label class="block text-xs font-semibold text-slate-700">E-mel<input type="email" id="login-email" required autocomplete="email" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm"></label>
 
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1.5">Kata Laluan</label>
                     <input type="password" id="login-password" required autocomplete="current-password" placeholder="Masukkan kata laluan" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none">
                 </div>
 
-                <!-- Akaun Demo Pantas -->
-                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2">
-                    <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Akaun Demo (Klik untuk isi pantas)</p>
-                    <div class="grid grid-cols-2 gap-2">
-                        <button type="button" onclick="fillDemoCredentials('admin')" class="text-left p-2.5 rounded-lg bg-white border border-slate-200 hover:border-primary-400 hover:bg-primary-50/40 transition-colors">
-                            <div class="text-xs font-bold text-slate-800 flex items-center gap-1">
-                                <i data-lucide="shield-check" class="w-3.5 h-3.5 text-primary-600"></i> Pentadbir
-                            </div>
-                            <div class="text-[11px] text-slate-500 mt-0.5">admin / admin123</div>
-                        </button>
-                        <button type="button" onclick="fillDemoCredentials('user')" class="text-left p-2.5 rounded-lg bg-white border border-slate-200 hover:border-primary-400 hover:bg-primary-50/40 transition-colors">
-                            <div class="text-xs font-bold text-slate-800 flex items-center gap-1">
-                                <i data-lucide="user" class="w-3.5 h-3.5 text-emerald-600"></i> Pengguna
-                            </div>
-                            <div class="text-[11px] text-slate-500 mt-0.5">staf / staf123</div>
-                        </button>
-                    </div>
+                <div class="flex justify-between text-xs font-semibold text-primary-600">
+                    <button type="button" id="auth-toggle" onclick="setAuthMode(authMode === 'login' ? 'signup' : 'login')">Daftar</button>
+                    <button type="button" onclick="forgotPassword()">Lupa kata laluan?</button>
                 </div>
 
                 <div class="pt-2 flex justify-end gap-2">
                     <button type="button" onclick="closeLoginModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Batal</button>
-                    <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-primary-600 hover:bg-primary-700 text-white shadow-sm flex items-center gap-2">
-                        <i data-lucide="log-in" class="w-4 h-4"></i>
-                        Log Masuk
-                    </button>
+                    <button type="submit" id="auth-submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-primary-600 text-white">Log Masuk</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- ========================================== -->
-    <!-- MODAL 6: INTEGRASI GOOGLE SHEETS           -->
-    <!-- ========================================== -->
-    <div id="gsheet-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[60] hidden items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-white rounded-2xl max-w-2xl w-full shadow-xl border border-slate-200 overflow-hidden my-auto">
-            <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
-                <h3 class="font-bold text-slate-900 flex items-center gap-2">
-                    <i data-lucide="sheet" class="w-5 h-5 text-emerald-600"></i>
-                    Integrasi &amp; Simpanan Google Sheets
-                </h3>
-                <button onclick="closeGSheetModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-200/50">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
+    <div id="password-modal" class="fixed inset-0 bg-slate-900/50 z-[60] hidden items-center justify-center p-4">
+        <form id="password-form" onsubmit="handlePasswordSubmit(event)" class="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4">
+            <label class="block text-sm font-semibold">Kata laluan baharu (min. 8 aksara)<input type="password" id="new-password" required minlength="8" autocomplete="new-password" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm"></label>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="showModal('password-modal', false)" class="px-4 py-2 text-sm">Batal</button>
+                <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-primary-600 text-white">Simpan</button>
             </div>
-
-            <div class="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
-                <!-- Status Sambungan -->
-                <div id="gsheet-status-banner" class="rounded-xl p-3.5 text-xs border bg-slate-50 border-slate-200 text-slate-600 flex items-center justify-between gap-3">
-                    <div class="flex items-center gap-2">
-                        <span id="gsheet-status-dot" class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
-                        <span id="gsheet-status-label" class="font-medium">Belum disambungkan ke Google Sheets (Mod Storan Pelayar).</span>
-                    </div>
-                    <button type="button" id="gsheet-sync-now-btn" onclick="manualSyncGoogleSheet()" class="hidden px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs items-center gap-1.5 shrink-0">
-                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Segerak Sekarang
-                    </button>
-                </div>
-
-                <!-- Input URL Web App -->
-                <div class="space-y-2">
-                    <label class="block text-xs font-semibold text-slate-700">URL Web App Google Apps Script</label>
-                    <div class="flex flex-col sm:flex-row gap-2">
-                        <input type="url" id="gsheet-url-input" placeholder="https://script.google.com/macros/s/....../exec" class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
-                        <button type="button" onclick="saveGSheetConfig()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm shrink-0">
-                            Simpan &amp; Sambung
-                        </button>
-                    </div>
-                    <div class="flex items-center justify-between gap-2 flex-wrap">
-                        <p class="text-[11px] text-slate-500">Semua tab (Bilik, Tempahan, User, Admin, Audit) akan disegerakkan ke Google Sheet ini.</p>
-                        <div class="flex items-center gap-3">
-                            <button type="button" id="gsheet-download-html-btn" onclick="downloadConnectedHtml()" class="hidden text-[11px] font-semibold text-emerald-700 hover:underline flex items-center gap-1">
-                                <i data-lucide="file-down" class="w-3.5 h-3.5"></i> Muat Turun HTML Kekal
-                            </button>
-                            <button type="button" id="gsheet-copy-link-btn" onclick="copyAutoConnectLink()" class="hidden text-[11px] font-semibold text-primary-600 hover:underline">Salin Pautan Auto-Sambung</button>
-                            <button type="button" id="gsheet-disconnect-btn" onclick="disconnectGSheet()" class="hidden text-[11px] font-semibold text-rose-600 hover:underline">Putuskan Sambungan</button>
-                        </div>
-                    </div>
-                    <div id="gsheet-storage-warning" class="rounded-xl bg-amber-50 border border-amber-200 p-3 text-[11px] text-amber-900 space-y-1 leading-relaxed">
-                        <p><strong>Penting jika menguji di tetingkap Preview:</strong> Apabila anda menekan <em>Refresh</em> pada pelayar, tetingkap <em>Preview</em> membina semula <code>iframe</code> daripada kod asal dan memadam storan sementara.</p>
-                        <p>Untuk kekal tersambung selepas <em>refresh</em>: klik <strong>Muat Turun HTML Kekal</strong> selepas menyambung, atau tampal URL Web App anda pada baris <code>const DEFAULT_GSHEET_URL = '...';</code> di dalam kod editor.</p>
-                    </div>
-                </div>
-
-                <!-- Panduan Persediaan -->
-                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
-                    <div class="flex items-center justify-between gap-2">
-                        <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
-                            <i data-lucide="book-open" class="w-4 h-4 text-primary-600"></i>
-                            Panduan Persediaan (4 Langkah Mudah)
-                        </h4>
-                        <button type="button" onclick="copyAppsScriptCode()" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold flex items-center gap-1.5">
-                            <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin Kod Script
-                        </button>
-                    </div>
-                    <ol class="text-xs text-slate-600 space-y-1.5 list-decimal list-inside">
-                        <li>Buka <strong>Google Sheets</strong> baharu dan klik menu <strong>Extensions &rarr; Apps Script</strong>.</li>
-                        <li>Padam kod asal, tampal kod di bawah, kemudian klik ikon <strong>Save</strong>.</li>
-                        <li>Klik <strong>Deploy &rarr; New deployment</strong>, pilih jenis <strong>Web app</strong>, tetapkan <em>Execute as: Me</em> dan <em>Who has access: Anyone</em>.</li>
-                        <li>Salin <strong>Web app URL</strong> yang diberikan dan tampal di ruangan di atas.</li>
-                    </ol>
-                    <textarea id="apps-script-code" readonly rows="8" class="w-full font-mono text-[11px] bg-slate-900 text-emerald-300 rounded-xl p-3 border border-slate-700 outline-none select-all"></textarea>
-                </div>
-
-                <!-- Eksport Pantas CSV -->
-                <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div>
-                        <p class="text-xs font-bold text-slate-800">Eksport Pantas ke Fail CSV</p>
-                        <p class="text-[11px] text-slate-500">Muat turun rekod untuk dibuka terus dalam Google Sheets atau Excel.</p>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <button type="button" onclick="exportBookingsToCSV()" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5">
-                            <i data-lucide="download" class="w-3.5 h-3.5 text-emerald-600"></i>
-                            Eksport Tempahan (.csv)
-                        </button>
-                        <button type="button" onclick="exportAuditToCSV()" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5">
-                            <i data-lucide="file-clock" class="w-3.5 h-3.5 text-amber-600"></i>
-                            Eksport Audit (.csv)
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
+        </form>
     </div>
 
-    <!-- ========================================== -->
-    <!-- MODAL 7: TAMBAH AKAUN (USER / ADMIN)       -->
-    <!-- ========================================== -->
-    <div id="account-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[60] hidden items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full shadow-xl border border-slate-200 overflow-hidden">
-            <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
-                <h3 id="account-modal-title" class="font-bold text-slate-900 flex items-center gap-2">
-                    <i data-lucide="user-plus" class="w-5 h-5 text-primary-600"></i>
-                    Tambah Akaun Baharu
-                </h3>
-                <button onclick="closeAccountModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-200/50">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
+    <div id="account-modal" class="fixed inset-0 bg-slate-900/50 z-[60] hidden items-center justify-center p-4">
+        <form id="account-form" onsubmit="handleAddAccount(event)" class="bg-white rounded-2xl max-w-sm w-full p-6 space-y-3 text-xs font-semibold text-slate-700">
+            <h3 class="text-base font-bold text-slate-900">Tambah User</h3>
+            <label class="block">Nama Penuh<input id="acc-name" required maxlength="100" class="w-full mt-1 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm"></label>
+            <label class="block">E-mel (digunakan untuk log masuk)<input type="email" id="acc-email" required autocomplete="off" class="w-full mt-1 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm"></label>
+            <label class="block">Jabatan / Organisasi<input id="acc-dept" required maxlength="100" class="w-full mt-1 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm"></label>
+            <label class="block">Kata Laluan Sementara (min. 8 aksara)<input type="password" id="acc-password" required minlength="8" autocomplete="new-password" class="w-full mt-1 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm"></label>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="showModal('account-modal', false)" class="px-4 py-2 text-sm">Batal</button>
+                <button type="submit" class="px-4 py-2 rounded-xl text-sm bg-primary-600 text-white">Cipta</button>
             </div>
-            <form id="account-form" onsubmit="handleAddAccount(event)" class="p-6 space-y-4">
-                <input type="hidden" id="acc-role" value="user">
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Penuh *</label>
-                    <input type="text" id="acc-name" required placeholder="cth: Muhammad Farhan" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none">
-                </div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">ID Pengguna *</label>
-                        <input type="text" id="acc-username" required placeholder="cth: farhan" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Kata Laluan *</label>
-                        <input type="password" id="acc-password" required placeholder="Min. 4 aksara" minlength="4" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none">
-                    </div>
-                </div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">E-mel *</label>
-                        <input type="email" id="acc-email" required placeholder="cth: farhan@syarikat.my" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Jabatan / Unit *</label>
-                        <input type="text" id="acc-dept" required placeholder="cth: Kewangan" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none">
-                    </div>
-                </div>
-                <div id="acc-level-group" class="hidden">
-                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Tahap Pentadbir</label>
-                    <select id="acc-level" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none">
-                        <option value="Pentadbir">Pentadbir</option>
-                        <option value="Super Admin">Super Admin</option>
-                    </select>
-                </div>
-                <div class="pt-2 flex justify-end gap-2">
-                    <button type="button" onclick="closeAccountModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Batal</button>
-                    <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-primary-600 hover:bg-primary-700 text-white shadow-sm">Simpan Akaun</button>
-                </div>
-            </form>
-        </div>
+        </form>
     </div>
 
     <!-- Container Notifikasi Toast -->
@@ -936,14 +778,13 @@
         // ==========================================
         // TETAPAN & UTILITI TARIKH / MASA / TEKS
         // ==========================================
-        // TETAPAN KEKAL: Tampal URL Web App Google Apps Script anda di bawah supaya
-        // sambungan Google Sheets sentiasa aktif walaupun selepas refresh atau pada peranti lain.
-        const DEFAULT_GSHEET_URL = 'https://script.google.com/macros/s/AKfycbz0gV-5KVGHkjH4CroC8qfMvQ0zPB60hKClYsqi87smXC3KqwWkR5C74i6ZqprMdO-IbA/exec';
+        // Isi dua nilai ini (Supabase: Project Settings > API). Kunci "anon" memang untuk umum.
+        // JANGAN sekali-kali letak kunci "service_role" di sini.
+        const SUPABASE_URL = 'https://YOUR-PROJECT.supabase.co';
+        const SUPABASE_ANON_KEY = 'YOUR-ANON-KEY';
 
         const START_HOUR = 8;
         const END_HOUR = 18;
-        const IDB_NAME = 'ebilik_persistent_db';
-        const IDB_STORE = 'kv_store';
 
         function getTodayStr() {
             const now = new Date();
@@ -1070,784 +911,254 @@
         let currentAdminSubTab = 'overview';
         let confirmCallback = null;
         let currentUser = null;
-        let gsheetUrl = '';
-        let isSyncing = false;
-        let isStorageRestricted = false;
 
-        const DEFAULT_ROOMS = [
-            {
-                id: 'rm-1',
-                name: 'Bilik Mesyuarat Utama (Merdeka)',
-                location: 'Aras 3, Blok A',
-                capacity: 20,
-                facilities: ['Projektor 4K', 'Sidang Video', 'Wi-Fi', 'Sistem Audio'],
-                status: 'active'
-            },
-            {
-                id: 'rm-2',
-                name: 'Bilik Perbincangan Melati',
-                location: 'Aras 2, Blok A',
-                capacity: 8,
-                facilities: ['TV Pintar 65"', 'Papan Putih', 'Wi-Fi'],
-                status: 'active'
-            },
-            {
-                id: 'rm-3',
-                name: 'Bilik Eksekutif Kenanga',
-                location: 'Aras 5, Blok B',
-                capacity: 12,
-                facilities: ['Projektor', 'Sidang Video', 'Mesin Kopi', 'Wi-Fi'],
-                status: 'active'
-            },
-            {
-                id: 'rm-4',
-                name: 'Bilik Latihan & Seminar Rafflesia',
-                location: 'Aras 1, Blok C',
-                capacity: 35,
-                facilities: ['Dual Projektor', 'Mikrofon Tanpa Wayar', 'Papan Putih', 'Wi-Fi'],
-                status: 'active'
-            },
-            {
-                id: 'rm-5',
-                name: 'Bilik Kreatif Teratai',
-                location: 'Aras 2, Blok B',
-                capacity: 6,
-                facilities: ['Papan Putih Magnetik', 'Wi-Fi'],
-                status: 'maintenance'
+        const db = (SUPABASE_URL.startsWith('https://') && !SUPABASE_URL.includes('YOUR-'))
+            ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+        // Data hanya datang daripada pelayan; tiada salinan disimpan atau dimuat naik semula
+        async function refreshData() {
+            if (!db) return;
+            const { data: { session } } = await db.auth.getSession();
+            let profile = null, failed = false;
+            const get = async query => {
+                const { data, error } = await query;
+                if (error) { failed = true; console.error(error); }
+                return data || [];
+            };
+            if (session) {
+                profile = (await get(db.from('profiles').select('*').eq('id', session.user.id)))[0] || null;
             }
-        ];
-
-        const DEFAULT_USERS = [
-            {
-                id: 'usr-1',
-                username: 'staf',
-                password: 'staf123',
-                name: 'Nurul Aina',
-                email: 'aina@syarikat.my',
-                dept: 'Bahagian Operasi',
-                status: 'active',
-                createdAt: new Date().toISOString()
-            },
-            {
-                id: 'usr-2',
-                username: 'hafiz',
-                password: 'staf123',
-                name: 'Mohd Hafiz',
-                email: 'hafiz@syarikat.my',
-                dept: 'Teknologi Maklumat',
-                status: 'active',
-                createdAt: new Date().toISOString()
-            },
-            {
-                id: 'usr-3',
-                username: 'siti',
-                password: 'staf123',
-                name: 'Siti Rahmah',
-                email: 'siti@syarikat.my',
-                dept: 'Sumber Manusia',
-                status: 'active',
-                createdAt: new Date().toISOString()
-            }
-        ];
-
-        const DEFAULT_ADMINS = [
-            {
-                id: 'adm-1',
-                username: 'admin',
-                password: 'admin123',
-                name: 'Pentadbir Sistem',
-                email: 'admin@syarikat.my',
-                dept: 'Pengurusan Fasiliti',
-                level: 'Super Admin',
-                status: 'active',
-                createdAt: new Date().toISOString()
-            }
-        ];
-
-        function getDefaultBookings() {
-            const today = getTodayStr();
-            return [
-                {
-                    id: 'bk-101',
-                    roomId: 'rm-1',
-                    date: today,
-                    startTime: '09:00',
-                    endTime: '11:00',
-                    title: 'Mesyuarat Pengurusan Mingguan',
-                    organizer: 'Nurul Aina',
-                    dept: 'Bahagian Operasi',
-                    attendees: 14,
-                    notes: 'Perlukan sambungan sidang video Zoom',
-                    status: 'confirmed',
-                    createdAt: new Date().toISOString()
-                },
-                {
-                    id: 'bk-102',
-                    roomId: 'rm-2',
-                    date: today,
-                    startTime: '10:00',
-                    endTime: '11:30',
-                    title: 'Semakan Reka Bentuk Sistem',
-                    organizer: 'Mohd Hafiz',
-                    dept: 'Teknologi Maklumat',
-                    attendees: 6,
-                    notes: 'Bawa pen marker papan putih',
-                    status: 'confirmed',
-                    createdAt: new Date().toISOString()
-                },
-                {
-                    id: 'bk-103',
-                    roomId: 'rm-3',
-                    date: today,
-                    startTime: '14:00',
-                    endTime: '16:00',
-                    title: 'Sesi Temuduga Calon Eksekutif',
-                    organizer: 'Siti Rahmah',
-                    dept: 'Sumber Manusia',
-                    attendees: 5,
-                    notes: 'Sediakan air mineral',
-                    status: 'pending',
-                    createdAt: new Date().toISOString()
-                },
-                {
-                    id: 'bk-104',
-                    roomId: 'rm-1',
-                    date: today,
-                    startTime: '15:00',
-                    endTime: '17:00',
-                    title: 'Taklimat Belanjawan Suku Keempat',
-                    organizer: 'Ahmad Faizal',
-                    dept: 'Kewangan',
-                    attendees: 18,
-                    notes: '',
-                    status: 'pending',
-                    createdAt: new Date().toISOString()
-                }
-            ];
+            const active = profile && profile.status === 'active';
+            currentUser = active ? Object.assign({}, profile, { role: profile.role === 'user' ? 'user' : 'admin', level: profile.role }) : null;
+            const admin = isAdmin();
+            const [r, b, p, a] = await Promise.all([
+                active ? get(db.from('rooms').select('*').order('name')) : [],
+                active ? get(db.rpc('get_bookings')) : [],
+                admin ? get(db.from('profiles').select('*').order('name')) : [],
+                admin ? get(db.from('audit_log').select('*').order('id', { ascending: false }).limit(500)) : []
+            ]);
+            rooms = r;
+            bookings = b.map(x => ({
+                id: x.id, roomId: x.room_id, date: x.date, startTime: x.start_time.slice(0, 5), endTime: x.end_time.slice(0, 5),
+                title: x.title, organizer: x.organizer, dept: x.dept, attendees: x.attendees, notes: x.notes, status: x.status, mine: x.mine
+            }));
+            users = p.filter(x => x.role === 'user');
+            admins = p.filter(x => x.role !== 'user');
+            auditLogs = a;
+            renderAuthUI(profile);
+            renderAll();
+            setStatus(failed ? 'Gagal memuatkan data. Cuba muat semula.' : !session ? 'Sila log masuk untuk melihat jadual.'
+                : !active ? (profile && profile.status === 'inactive' ? 'Akaun anda telah dinyahaktifkan.' : 'Akaun anda menunggu kelulusan pentadbir.')
+                : '', failed);
         }
 
-        function getDefaultAuditLogs() {
-            const now = new Date().toISOString();
-            return [
-                {
-                    id: 'aud-1',
-                    timestamp: now,
-                    actor: 'Sistem (Auto)',
-                    action: 'CREATE_BOOKING',
-                    booking_id: 'bk-101',
-                    detail: 'Tempahan awal: Mesyuarat Pengurusan Mingguan (09:00 - 11:00)'
-                },
-                {
-                    id: 'aud-2',
-                    timestamp: now,
-                    actor: 'Pentadbir Sistem (admin)',
-                    action: 'APPROVE_BOOKING',
-                    booking_id: 'bk-101',
-                    detail: 'Tempahan disahkan untuk Bilik Mesyuarat Utama (Merdeka)'
-                }
-            ];
+        function setStatus(message, isError = false) {
+            const el = document.getElementById('app-notice');
+            el.textContent = message;
+            el.classList.toggle('hidden', !message);
+            document.getElementById('storage-status-text').textContent = isError ? 'Tidak dapat berhubung dengan pelayan.' : 'Data disimpan di pelayan.';
         }
 
-        // Skrip Google Apps Script Fasa 1: Dilengkapi LockService, getDisplayValues() & format teks "@"
-        const APPS_SCRIPT_TEMPLATE = [
-            'function doGet(e) {',
-            '  var ss = SpreadsheetApp.getActiveSpreadsheet();',
-            '  var rooms = readSheetAsObjects(ss, "Bilik");',
-            '  var bookings = readSheetAsObjects(ss, "Tempahan");',
-            '  var users = readSheetAsObjects(ss, "User");',
-            '  var admins = readSheetAsObjects(ss, "Admin");',
-            '  var auditLogs = readSheetAsObjects(ss, "Audit");',
-            '  rooms = rooms.map(function(r) {',
-            '    r.capacity = Number(r.capacity) || 10;',
-            '    r.facilities = r.facilities ? String(r.facilities).split(",").map(function(s){ return s.trim(); }).filter(Boolean) : [];',
-            '    return r;',
-            '  });',
-            '  bookings = bookings.map(function(b) {',
-            '    b.attendees = Number(b.attendees) || 1;',
-            '    return b;',
-            '  });',
-            '  return ContentService.createTextOutput(JSON.stringify({',
-            '    status: "ok",',
-            '    rooms: rooms,',
-            '    bookings: bookings,',
-            '    users: users,',
-            '    admins: admins,',
-            '    auditLogs: auditLogs',
-            '  })).setMimeType(ContentService.MimeType.JSON);',
-            '}',
-            '',
-            'function doPost(e) {',
-            '  var lock = LockService.getScriptLock();',
-            '  try {',
-            '    lock.waitLock(15000);',
-            '  } catch (lockErr) {',
-            '    return ContentService.createTextOutput(JSON.stringify({',
-            '      status: "error",',
-            '      message: "Pelayan sedang sibuk memproses simpanan pengguna lain. Sila cuba sebentar lagi."',
-            '    })).setMimeType(ContentService.MimeType.JSON);',
-            '  }',
-            '  try {',
-            '    var payload = JSON.parse(e.postData.contents);',
-            '    var ss = SpreadsheetApp.getActiveSpreadsheet();',
-            '    if (payload.rooms) {',
-            '      writeObjectsToSheet(ss, "Bilik", ["id","name","location","capacity","facilities","status"], payload.rooms.map(function(r) {',
-            '        return [r.id, r.name, r.location, Number(r.capacity) || 10, (r.facilities || []).join(", "), r.status];',
-            '      }));',
-            '    }',
-            '    if (payload.bookings) {',
-            '      writeObjectsToSheet(ss, "Tempahan", ["id","roomId","date","startTime","endTime","title","organizer","dept","attendees","notes","status","createdAt"], payload.bookings.map(function(b) {',
-            '        return [b.id, b.roomId, String(b.date || ""), String(b.startTime || ""), String(b.endTime || ""), b.title, b.organizer, b.dept, Number(b.attendees) || 1, b.notes || "", b.status, b.createdAt || ""];',
-            '      }));',
-            '    }',
-            '    if (payload.users) {',
-            '      writeObjectsToSheet(ss, "User", ["id","username","password","name","email","dept","status","createdAt"], payload.users.map(function(u) {',
-            '        return [u.id, u.username, String(u.password || ""), u.name, u.email, u.dept, u.status, u.createdAt || ""];',
-            '      }));',
-            '    }',
-            '    if (payload.admins) {',
-            '      writeObjectsToSheet(ss, "Admin", ["id","username","password","name","email","dept","level","status","createdAt"], payload.admins.map(function(a) {',
-            '        return [a.id, a.username, String(a.password || ""), a.name, a.email, a.dept, a.level || "Pentadbir", a.status, a.createdAt || ""];',
-            '      }));',
-            '    }',
-            '    if (payload.auditLogs) {',
-            '      writeObjectsToSheet(ss, "Audit", ["id","timestamp","actor","action","booking_id","detail"], payload.auditLogs.map(function(l) {',
-            '        return [l.id, String(l.timestamp || ""), l.actor, l.action, l.booking_id || "-", l.detail || ""];',
-            '      }));',
-            '    }',
-            '    SpreadsheetApp.flush();',
-            '    return ContentService.createTextOutput(JSON.stringify({ status: "ok", updatedAt: new Date().toISOString() })).setMimeType(ContentService.MimeType.JSON);',
-            '  } catch (err) {',
-            '    return ContentService.createTextOutput(JSON.stringify({ status: "error", message: err.toString() })).setMimeType(ContentService.MimeType.JSON);',
-            '  } finally {',
-            '    lock.releaseLock();',
-            '  }',
-            '}',
-            '',
-            'function readSheetAsObjects(ss, name) {',
-            '  var sheet = ss.getSheetByName(name);',
-            '  if (!sheet) return [];',
-            '  var data = sheet.getDataRange().getDisplayValues();',
-            '  if (data.length < 2) return [];',
-            '  var headers = data[0];',
-            '  var rows = [];',
-            '  for (var i = 1; i < data.length; i++) {',
-            '    var isEmptyRow = data[i].every(function(cell) { return String(cell).trim() === ""; });',
-            '    if (isEmptyRow) continue;',
-            '    var obj = {};',
-            '    for (var j = 0; j < headers.length; j++) {',
-            '      obj[headers[j]] = data[i][j];',
-            '    }',
-            '    rows.push(obj);',
-            '  }',
-            '  return rows;',
-            '}',
-            '',
-            'function writeObjectsToSheet(ss, name, headers, rows) {',
-            '  var sheet = ss.getSheetByName(name) || ss.insertSheet(name);',
-            '  sheet.clearContents();',
-            '  sheet.getRange(1, 1, 1, headers.length).setValues([headers]);',
-            '  sheet.setFrozenRows(1);',
-            '  if (rows.length > 0) {',
-            '    var dataRange = sheet.getRange(2, 1, rows.length, headers.length);',
-            '    dataRange.setNumberFormat("@");',
-            '    dataRange.setValues(rows);',
-            '  }',
-            '}'
-        ].join('\n');
+        // Satu tindakan = satu permintaan; pelayan menyemak kebenaran dan pertindihan
+        let busy = false;
+        async function act(query, successMessage) {
+            if (!db || busy) return false;
+            busy = true;
+            try {
+                const { error } = await query;
+                if (error) {
+                    const known = { '23P01': 'Slot ini baru sahaja ditempah atau bertindih.', '23503': 'Bilik ini mempunyai rekod tempahan. Tukar kepada Penyelenggaraan.', '42501': 'Akses ditolak.' };
+                    showToast(known[error.code] || error.message, 'error');
+                } else if (successMessage) {
+                    showToast(successMessage, 'success');
+                }
+                await refreshData();
+                return !error;
+            } finally {
+                busy = false;
+            }
+        }
 
-        // ==========================================
-        // STORAN DATA (MULTI-LAYER + INDEXEDDB)
-        // ==========================================
-        function openEbilikIDB() {
-            return new Promise((resolve, reject) => {
-                if (!window.indexedDB) {
-                    reject(new Error('IndexedDB tidak disokong'));
-                    return;
-                }
-                try {
-                    const req = window.indexedDB.open(IDB_NAME, 1);
-                    req.onupgradeneeded = e => {
-                        const db = e.target.result;
-                        if (!db.objectStoreNames.contains(IDB_STORE)) {
-                            db.createObjectStore(IDB_STORE);
-                        }
-                    };
-                    req.onsuccess = e => resolve(e.target.result);
-                    req.onerror = e => reject(e.target.error);
-                } catch (err) {
-                    reject(err);
-                }
+        // ---------- Akaun ----------
+        function isAdmin() { return !!currentUser && currentUser.role === 'admin'; }
+        function canManageRooms() { return isAdmin(); }
+
+        function renderAuthUI(profile) {
+            ['nav-admin', 'mob-nav-admin'].forEach(id => {
+                const el = document.getElementById(id);
+                el.classList.toggle('hidden', !isAdmin());
+                el.classList.toggle('flex', isAdmin());
             });
-        }
-
-        async function idbSet(key, value) {
-            try {
-                const db = await openEbilikIDB();
-                return new Promise((resolve, reject) => {
-                    const tx = db.transaction(IDB_STORE, 'readwrite');
-                    tx.objectStore(IDB_STORE).put(value, key);
-                    tx.oncomplete = () => { db.close(); resolve(true); };
-                    tx.onerror = e => { db.close(); reject(e.target.error); };
-                });
-            } catch (e) {
-                return false;
-            }
-        }
-
-        async function idbGet(key) {
-            try {
-                const db = await openEbilikIDB();
-                return new Promise(resolve => {
-                    const tx = db.transaction(IDB_STORE, 'readonly');
-                    const req = tx.objectStore(IDB_STORE).get(key);
-                    req.onsuccess = () => { db.close(); resolve(req.result); };
-                    req.onerror = () => { db.close(); resolve(null); };
-                });
-            } catch (e) {
-                return null;
-            }
-        }
-
-        async function idbDelete(key) {
-            try {
-                const db = await openEbilikIDB();
-                return new Promise(resolve => {
-                    const tx = db.transaction(IDB_STORE, 'readwrite');
-                    tx.objectStore(IDB_STORE).delete(key);
-                    tx.oncomplete = () => { db.close(); resolve(true); };
-                    tx.onerror = () => { db.close(); resolve(false); };
-                });
-            } catch (e) {
-                return false;
-            }
-        }
-
-        function readWindowNameState() {
-            try {
-                if (window.name && window.name.startsWith('{')) {
-                    return JSON.parse(window.name) || {};
-                }
-            } catch (e) {}
-            return {};
-        }
-
-        function writeWindowNameKey(key, value) {
-            try {
-                const stateObj = readWindowNameState();
-                if (value === null || value === undefined || value === '') {
-                    delete stateObj[key];
-                } else {
-                    stateObj[key] = value;
-                }
-                window.name = JSON.stringify(stateObj);
-            } catch (e) {}
-        }
-
-        function readCookie(name) {
-            try {
-                const prefix = name + '=';
-                const parts = (document.cookie || '').split(';');
-                for (let i = 0; i < parts.length; i++) {
-                    const c = parts[i].trim();
-                    if (c.indexOf(prefix) === 0) {
-                        return decodeURIComponent(c.substring(prefix.length));
-                    }
-                }
-            } catch (e) {}
-            return '';
-        }
-
-        function writeCookie(name, value, days = 365) {
-            try {
-                if (!value) {
-                    document.cookie = `${name}=; path=/; max-age=0; SameSite=Lax`;
-                    return;
-                }
-                const maxAge = days * 24 * 60 * 60;
-                document.cookie = `${name}=${encodeURIComponent(value)}; path=/; max-age=${maxAge}; SameSite=Lax`;
-            } catch (e) {}
-        }
-
-        function loadPersistedGSheetUrl() {
-            // 1. Semak DEFAULT_GSHEET_URL jika telah ditetapkan dalam kod
-            if (DEFAULT_GSHEET_URL && DEFAULT_GSHEET_URL.trim().startsWith('https://script.google.com/')) {
-                return DEFAULT_GSHEET_URL.trim();
-            }
-
-            // 2. Semak parameter URL (?sheet=... atau #sheet=...)
-            try {
-                const searchParams = new URLSearchParams(window.location.search);
-                const fromQuery = searchParams.get('sheet');
-                if (fromQuery && fromQuery.startsWith('https://script.google.com/')) {
-                    return fromQuery.trim();
-                }
-                if (window.location.hash && window.location.hash.includes('sheet=')) {
-                    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
-                    const fromHash = hashParams.get('sheet');
-                    if (fromHash && fromHash.startsWith('https://script.google.com/')) {
-                        return fromHash.trim();
-                    }
-                }
-            } catch (e) {
-                console.warn('Tidak dapat membaca URL parameter:', e);
-            }
-
-            // 3. Semak localStorage
-            try {
-                const fromLocal = localStorage.getItem('ebilik_gsheet_url');
-                if (fromLocal) return fromLocal.trim();
-            } catch (e) {
-                isStorageRestricted = true;
-            }
-
-            // 4. Semak sessionStorage
-            try {
-                const fromSession = sessionStorage.getItem('ebilik_gsheet_url');
-                if (fromSession) return fromSession.trim();
-            } catch (e) {
-                isStorageRestricted = true;
-            }
-
-            // 5. Semak kuki pelayar
-            const fromCookie = readCookie('ebilik_gsheet_url');
-            if (fromCookie && fromCookie.startsWith('https://script.google.com/')) {
-                return fromCookie.trim();
-            }
-
-            // 6. Semak window.name
-            const stateObj = readWindowNameState();
-            if (stateObj.ebilik_gsheet_url) {
-                return String(stateObj.ebilik_gsheet_url).trim();
-            }
-
-            return '';
-        }
-
-        function persistGSheetUrl(url) {
-            let savedToLocal = false;
-            try {
-                localStorage.setItem('ebilik_gsheet_url', url);
-                savedToLocal = true;
-            } catch (e) {
-                isStorageRestricted = true;
-            }
-
-            try { sessionStorage.setItem('ebilik_gsheet_url', url); } catch (e) {}
-            writeCookie('ebilik_gsheet_url', url, 365);
-            writeWindowNameKey('ebilik_gsheet_url', url);
-            idbSet('ebilik_gsheet_url', url);
-
-            try {
-                const newHash = '#sheet=' + encodeURIComponent(url);
-                window.history.replaceState(null, '', newHash);
-            } catch (e) {}
-
-            return savedToLocal;
-        }
-
-        function clearPersistedGSheetUrl() {
-            try { localStorage.removeItem('ebilik_gsheet_url'); } catch (e) {}
-            try { sessionStorage.removeItem('ebilik_gsheet_url'); } catch (e) {}
-            writeCookie('ebilik_gsheet_url', '', 0);
-            writeWindowNameKey('ebilik_gsheet_url', null);
-            idbDelete('ebilik_gsheet_url');
-            try {
-                if (window.location.hash.includes('sheet=')) {
-                    window.history.replaceState(null, '', window.location.pathname + window.location.search);
-                }
-            } catch (e) {}
-        }
-
-        function readStoredItem(key) {
-            try {
-                const v = localStorage.getItem(key);
-                if (v !== null) return v;
-            } catch (e) {
-                isStorageRestricted = true;
-            }
-            try {
-                const s = sessionStorage.getItem(key);
-                if (s !== null) return s;
-            } catch (e) {
-                isStorageRestricted = true;
-            }
-            return null;
-        }
-
-        function loadData() {
-            gsheetUrl = loadPersistedGSheetUrl();
-
-            try {
-                const savedRooms = readStoredItem('ebilik_rooms');
-                const savedBookings = readStoredItem('ebilik_bookings');
-                const savedUsers = readStoredItem('ebilik_users');
-                const savedAdmins = readStoredItem('ebilik_admins');
-                const savedAudit = readStoredItem('ebilik_audit');
-
-                rooms = savedRooms ? JSON.parse(savedRooms) : JSON.parse(JSON.stringify(DEFAULT_ROOMS));
-                bookings = (savedBookings ? JSON.parse(savedBookings) : getDefaultBookings()).map(normalizeBookingRecord);
-                users = savedUsers ? JSON.parse(savedUsers) : JSON.parse(JSON.stringify(DEFAULT_USERS));
-                admins = savedAdmins ? JSON.parse(savedAdmins) : JSON.parse(JSON.stringify(DEFAULT_ADMINS));
-                auditLogs = savedAudit ? JSON.parse(savedAudit) : getDefaultAuditLogs();
-            } catch (error) {
-                console.error('Ralat memuatkan data:', error);
-                isStorageRestricted = true;
-                rooms = JSON.parse(JSON.stringify(DEFAULT_ROOMS));
-                bookings = getDefaultBookings().map(normalizeBookingRecord);
-                users = JSON.parse(JSON.stringify(DEFAULT_USERS));
-                admins = JSON.parse(JSON.stringify(DEFAULT_ADMINS));
-                auditLogs = getDefaultAuditLogs();
-            }
-        }
-
-        function saveData(skipRemoteSync = false) {
-            const snapshot = { rooms, bookings, users, admins, auditLogs };
-            try {
-                localStorage.setItem('ebilik_rooms', JSON.stringify(rooms));
-                localStorage.setItem('ebilik_bookings', JSON.stringify(bookings));
-                localStorage.setItem('ebilik_users', JSON.stringify(users));
-                localStorage.setItem('ebilik_admins', JSON.stringify(admins));
-                localStorage.setItem('ebilik_audit', JSON.stringify(auditLogs));
-            } catch (error) {
-                isStorageRestricted = true;
-            }
-
-            try {
-                sessionStorage.setItem('ebilik_rooms', JSON.stringify(rooms));
-                sessionStorage.setItem('ebilik_bookings', JSON.stringify(bookings));
-                sessionStorage.setItem('ebilik_users', JSON.stringify(users));
-                sessionStorage.setItem('ebilik_admins', JSON.stringify(admins));
-                sessionStorage.setItem('ebilik_audit', JSON.stringify(auditLogs));
-            } catch (e) {}
-
-            idbSet('ebilik_snapshot', snapshot);
-
-            if (!skipRemoteSync && gsheetUrl) {
-                syncToGoogleSheet(true);
-            }
-        }
-
-        function getActorLabel() {
-            if (currentUser) {
-                return `${currentUser.name} (${currentUser.username})`;
-            }
-            return 'Tetamu';
-        }
-
-        function logAudit(action, bookingId, detail) {
-            auditLogs.unshift({
-                id: 'aud-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
-                timestamp: new Date().toISOString(),
-                actor: getActorLabel(),
-                action: action,
-                booking_id: bookingId || '-',
-                detail: detail || ''
-            });
-            if (auditLogs.length > 500) {
-                auditLogs = auditLogs.slice(0, 500);
-            }
-        }
-
-        // ==========================================
-        // PENGESAHAN & PERANAN (USER VS ADMIN)
-        // ==========================================
-        function isAdmin() {
-            return currentUser && currentUser.role === 'admin';
-        }
-
-        // Semak kebenaran khusus untuk akaun Admin (Pentadbir) dan Super Admin sahaja
-        function canManageRooms() {
-            if (!currentUser || currentUser.role !== 'admin') return false;
-            const matchedAdmin = admins.find(a =>
-                a.id === currentUser.id ||
-                a.username.toLowerCase() === String(currentUser.username || '').toLowerCase()
-            );
-            if (matchedAdmin && matchedAdmin.status !== 'active') return false;
-            const level = (matchedAdmin && matchedAdmin.level) || currentUser.level || 'Pentadbir';
-            return level === 'Pentadbir' || level === 'Admin' || level === 'Super Admin';
-        }
-
-        function getAdminRoleLabel() {
-            if (!isAdmin()) return 'USER';
-            const matchedAdmin = admins.find(a =>
-                a.id === currentUser.id ||
-                a.username.toLowerCase() === String(currentUser.username || '').toLowerCase()
-            );
-            const level = (matchedAdmin && matchedAdmin.level) || currentUser.level || 'Pentadbir';
-            return level === 'Super Admin' ? 'SUPER ADMIN' : 'ADMIN';
-        }
-
-        function loadAuth() {
-            const raw = readStoredItem('ebilik_auth');
-            if (raw) {
-                try {
-                    currentUser = JSON.parse(raw);
-                    return;
-                } catch (e) {}
-            }
-
-            const stateObj = readWindowNameState();
-            if (stateObj.ebilik_auth) {
-                currentUser = stateObj.ebilik_auth;
-                return;
-            }
-            currentUser = null;
-        }
-
-        function saveAuth() {
-            try {
-                if (currentUser) {
-                    localStorage.setItem('ebilik_auth', JSON.stringify(currentUser));
-                } else {
-                    localStorage.removeItem('ebilik_auth');
-                }
-            } catch (e) {
-                isStorageRestricted = true;
-            }
-
-            try {
-                if (currentUser) {
-                    sessionStorage.setItem('ebilik_auth', JSON.stringify(currentUser));
-                } else {
-                    sessionStorage.removeItem('ebilik_auth');
-                }
-            } catch (e) {}
-
-            writeWindowNameKey('ebilik_auth', currentUser || null);
-            if (currentUser) {
-                idbSet('ebilik_auth', currentUser);
-            } else {
-                idbDelete('ebilik_auth');
-            }
-        }
-
-        function renderAuthUI() {
+            if (!isAdmin() && currentTab === 'admin') switchTab('schedule');
             const controls = document.getElementById('auth-controls');
-            const navAdmin = document.getElementById('nav-admin');
-            const mobNavAdmin = document.getElementById('mob-nav-admin');
-
-            if (isAdmin()) {
-                navAdmin.classList.remove('hidden');
-                navAdmin.classList.add('flex');
-                mobNavAdmin.classList.remove('hidden');
-                mobNavAdmin.classList.add('flex');
-            } else {
-                navAdmin.classList.add('hidden');
-                navAdmin.classList.remove('flex');
-                mobNavAdmin.classList.add('hidden');
-                mobNavAdmin.classList.remove('flex');
-                if (currentTab === 'admin') {
-                    switchTab('schedule');
-                }
-            }
-
-            if (currentUser) {
-                const roleBadge = isAdmin()
-                    ? `<span class="px-1.5 py-0.5 rounded-md bg-indigo-100 text-indigo-700 text-[10px] font-bold">${escapeHtml(getAdminRoleLabel())}</span>`
-                    : '<span class="px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-700 text-[10px] font-bold">USER</span>';
-
-                controls.innerHTML = `
-                    <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs">
-                        <span class="font-semibold text-slate-800 max-w-[110px] truncate">${escapeHtml(currentUser.name)}</span>
-                        ${roleBadge}
-                    </div>
-                    <button onclick="handleLogout()" class="p-2 sm:px-3 sm:py-2 rounded-xl border border-slate-200 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 text-slate-600 text-xs font-semibold transition-colors flex items-center gap-1.5" title="Log Keluar">
-                        <i data-lucide="log-out" class="w-4 h-4"></i>
-                        <span class="hidden lg:inline">Keluar</span>
-                    </button>
-                `;
-            } else {
-                controls.innerHTML = `
-                    <button onclick="openLoginModal()" class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition-colors flex items-center gap-1.5">
-                        <i data-lucide="log-in" class="w-4 h-4 text-primary-600"></i>
-                        <span>Log Masuk</span>
-                    </button>
-                `;
-            }
-
-            lucide.createIcons();
+            const button = 'px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold';
+            controls.innerHTML = profile ? `
+                <span class="hidden sm:inline text-xs font-semibold text-slate-800 max-w-[140px] truncate">${escapeHtml(profile.name)}</span>
+                <button onclick="openPasswordModal()" class="${button}">Kata Laluan</button>
+                <button onclick="handleLogout()" class="${button}">Keluar</button>
+            ` : `<button onclick="openLoginModal()" class="${button}">Log Masuk</button>`;
         }
 
+        function showModal(id, show) {
+            const modal = document.getElementById(id);
+            modal.classList.toggle('hidden', !show);
+            modal.classList.toggle('flex', show);
+        }
         function openLoginModal() {
             document.getElementById('login-form').reset();
-            document.getElementById('login-error').classList.add('hidden');
-            const modal = document.getElementById('login-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            lucide.createIcons();
+            setAuthMode('login');
+            showModal('login-modal', true);
         }
+        function closeLoginModal() { showModal('login-modal', false); }
 
-        function closeLoginModal() {
-            const modal = document.getElementById('login-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function fillDemoCredentials(type) {
-            if (type === 'admin') {
-                document.getElementById('login-username').value = 'admin';
-                document.getElementById('login-password').value = 'admin123';
-            } else {
-                document.getElementById('login-username').value = 'staf';
-                document.getElementById('login-password').value = 'staf123';
-            }
+        let authMode = 'login';
+        function setAuthMode(mode) {
+            authMode = mode;
+            const signup = mode === 'signup';
+            document.getElementById('signup-fields').classList.toggle('hidden', !signup);
+            ['signup-name', 'signup-dept'].forEach(id => document.getElementById(id).required = signup);
+            document.getElementById('login-password').minLength = signup ? 8 : 0;
+            document.getElementById('auth-submit').textContent = signup ? 'Daftar' : 'Log Masuk';
+            document.getElementById('auth-toggle').textContent = signup ? 'Sudah ada akaun? Log masuk' : 'Belum ada akaun? Daftar';
             document.getElementById('login-error').classList.add('hidden');
         }
 
-        function handleLoginSubmit(event) {
+        function showAuthError(message) {
+            document.getElementById('login-error-msg').textContent = message;
+            document.getElementById('login-error').classList.remove('hidden');
+        }
+
+        async function handleLoginSubmit(event) {
             event.preventDefault();
-            const username = document.getElementById('login-username').value.trim().toLowerCase();
+            if (!db) return showAuthError('Supabase belum ditetapkan. Lihat README.');
+            const email = document.getElementById('login-email').value.trim();
             const password = document.getElementById('login-password').value;
-
-            const foundAdmin = admins.find(a => a.username.toLowerCase() === username && a.password === password);
-            const foundUser = users.find(u => u.username.toLowerCase() === username && u.password === password);
-            const account = foundAdmin || foundUser;
-
-            if (!account) {
-                document.getElementById('login-error-msg').textContent = 'ID pengguna atau kata laluan tidak sah.';
-                document.getElementById('login-error').classList.remove('hidden');
-                return;
-            }
-
-            if (account.status !== 'active') {
-                document.getElementById('login-error-msg').textContent = 'Akaun ini telah dinyahaktifkan oleh pentadbir.';
-                document.getElementById('login-error').classList.remove('hidden');
-                return;
-            }
-
-            const role = foundAdmin ? 'admin' : 'user';
-            currentUser = {
-                id: account.id,
-                username: account.username,
-                name: account.name,
-                dept: account.dept,
-                email: account.email,
-                level: foundAdmin ? (account.level || 'Pentadbir') : null,
-                role: role
-            };
-
-            saveAuth();
-            logAudit('LOGIN', '-', `Log masuk sebagai ${role.toUpperCase()} (${account.username})`);
-            saveData();
+            const result = authMode === 'signup'
+                ? await db.auth.signUp({ email, password, options: {
+                    emailRedirectTo: location.origin + location.pathname,
+                    data: { name: document.getElementById('signup-name').value.trim(), dept: document.getElementById('signup-dept').value.trim() } } })
+                : await db.auth.signInWithPassword({ email, password });
+            if (result.error) return showAuthError(result.error.message);
             closeLoginModal();
-            renderAuthUI();
-            renderAll();
+            if (authMode === 'signup') showToast('Akaun didaftarkan. Sila tunggu kelulusan pentadbir.', 'success');
+            await refreshData();
+        }
 
-            showToast(`Selamat datang, ${currentUser.name}!`, 'success');
-            if (isAdmin()) {
-                switchTab('admin');
+        async function forgotPassword() {
+            const email = document.getElementById('login-email').value.trim();
+            if (!db || !email) return showAuthError('Masukkan e-mel anda dahulu.');
+            const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+            if (error) return showAuthError(error.message);
+            closeLoginModal();
+            showToast('Jika e-mel itu berdaftar, pautan tetapan semula telah dihantar.', 'info');
+        }
+
+        function openPasswordModal() {
+            document.getElementById('password-form').reset();
+            showModal('password-modal', true);
+        }
+        async function handlePasswordSubmit(event) {
+            event.preventDefault();
+            const { error } = await db.auth.updateUser({ password: document.getElementById('new-password').value });
+            if (error) return showToast(error.message, 'error');
+            showModal('password-modal', false);
+            showToast('Kata laluan telah ditukar.', 'success');
+        }
+
+        async function handleLogout() {
+            await db.auth.signOut();
+            await refreshData();
+        }
+
+        // ---------- Pengurusan akaun ----------
+        function openAccountModal() {
+            document.getElementById('account-form').reset();
+            showModal('account-modal', true);
+        }
+
+        async function handleAddAccount(event) {
+            event.preventDefault();
+            if (!isAdmin() || busy) return;
+            const value = id => document.getElementById(id).value.trim();
+            // Klien berasingan supaya sesi pentadbir tidak diganti oleh akaun baharu
+            const temp = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY,
+                { auth: { persistSession: false, autoRefreshToken: false, storageKey: 'ebilik-create-user' } });
+            const { data, error } = await temp.auth.signUp({
+                email: value('acc-email'),
+                password: document.getElementById('acc-password').value,
+                options: { data: { name: value('acc-name'), dept: value('acc-dept') } }
+            });
+            if (error) return showToast(error.message, 'error');
+            if (!data.session) return showToast('Matikan "Confirm email" dalam Supabase dahulu (lihat README).', 'error');
+            // Akaun yang dicipta pentadbir terus aktif
+            if (await act(db.rpc('set_account', { p_id: data.user.id, p_role: 'user', p_status: 'active' }), 'User berjaya dicipta dan diaktifkan.')) {
+                showModal('account-modal', false);
             }
         }
 
-        function handleLogout() {
-            const oldName = currentUser ? currentUser.name : '';
-            logAudit('LOGOUT', '-', `Log keluar dari sistem (${oldName})`);
-            currentUser = null;
-            saveAuth();
-            saveData();
-            renderAuthUI();
-            renderAll();
-            showToast('Anda telah berjaya log keluar.', 'info');
+        function accountRow(a) {
+            const me = currentUser && a.id === currentUser.id;
+            const superAdmin = currentUser && currentUser.level === 'super_admin';
+            const editable = !me && (superAdmin || a.role === 'user');
+            const statusLabel = { active: 'Aktif', pending: 'Menunggu', inactive: 'Nyahaktif' }[a.status];
+            const next = a.status === 'active' ? 'inactive' : 'active';
+            const button = 'px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-200 hover:bg-slate-100 text-slate-700';
+            const roleSelect = superAdmin && !me
+                ? `<select onchange="setAccount('${a.id}', this.value, '${a.status}')" class="border border-slate-200 rounded-lg text-xs px-2 py-1">
+                    ${['user', 'admin', 'super_admin'].map(r => `<option value="${r}" ${r === a.role ? 'selected' : ''}>${r}</option>`).join('')}</select>` : '';
+            return `<tr class="hover:bg-slate-50/70">
+                <td class="px-5 py-3.5"><div class="font-bold text-slate-900">${escapeHtml(a.name)}${me ? ' (Anda)' : ''}</div></td>
+                <td class="px-5 py-3.5 text-xs text-slate-700">${escapeHtml(a.email)}</td>
+                <td class="px-5 py-3.5 text-xs text-slate-600">${escapeHtml(a.dept)}<div class="font-semibold text-indigo-600">${escapeHtml(a.role)}</div></td>
+                <td class="px-5 py-3.5 text-xs font-bold">${statusLabel}</td>
+                <td class="px-5 py-3.5 text-right"><div class="inline-flex gap-1.5">${roleSelect}
+                    ${editable ? `<button onclick="setAccount('${a.id}', '${a.role}', '${next}')" class="${button}">${next === 'active' ? (a.status === 'pending' ? 'Luluskan' : 'Aktifkan') : 'Nyahaktif'}</button>` : ''}
+                </div></td></tr>`;
+        }
+        function setAccount(id, role, status) {
+            return act(db.rpc('set_account', { p_id: id, p_role: role, p_status: status }), 'Akaun dikemas kini.');
+        }
+        function renderUsersTable() {
+            const q = document.getElementById('user-search').value.toLowerCase();
+            const list = users.filter(u => [u.name, u.email, u.dept].join(' ').toLowerCase().includes(q));
+            document.getElementById('admin-users-tbody').innerHTML = list.map(accountRow).join('')
+                || '<tr><td colspan="5" class="px-5 py-8 text-center text-slate-400 text-xs">Tiada rekod pengguna ditemui.</td></tr>';
+        }
+        function renderAdminsTable() {
+            document.getElementById('admin-admins-tbody').innerHTML = admins.map(accountRow).join('');
+        }
+
+        // ---------- Tempahan ----------
+        async function updateBookingStatus(id, status) {
+            if (await act(db.rpc('set_booking_status', { p_id: id, p_status: status }), 'Status tempahan dikemas kini.')) closeDetailModal();
+        }
+        function requestDeleteBooking(id) {
+            openConfirmModal('Padam Rekod Tempahan?', 'Rekod ini akan dipadam terus.', async () => {
+                if (await act(db.from('bookings').delete().eq('id', id), 'Rekod tempahan telah dipadam.')) closeDetailModal();
+            });
+        }
+        function cancelMyBooking(id) {
+            openConfirmModal('Batalkan Tempahan?', 'Slot ini akan dibuka semula kepada orang lain.', async () => {
+                if (await act(db.rpc('cancel_my_booking', { p_id: id }), 'Tempahan anda telah dibatalkan.')) closeDetailModal();
+            });
+        }
+
+        // ---------- Bilik ----------
+        function upcomingCount(roomId) {
+            return bookings.filter(b => b.roomId === roomId && b.date >= getTodayStr() && b.status !== 'rejected').length;
+        }
+        function warnUpcoming(roomId) {
+            const n = upcomingCount(roomId);
+            if (n) showToast(`Perhatian: ${n} tempahan akan datang bagi bilik ini masih aktif. Sila semak.`, 'error');
+        }
+        async function toggleRoomStatus(id) {
+            const room = rooms.find(r => r.id === id);
+            const status = room.status === 'active' ? 'maintenance' : 'active';
+            if (await act(db.from('rooms').update({ status }).eq('id', id), 'Status bilik dikemas kini.') && status === 'maintenance') warnUpcoming(id);
+        }
+        function requestDeleteRoom(id) {
+            openConfirmModal('Padam Bilik Mesyuarat?', 'Bilik yang mempunyai rekod tempahan tidak boleh dipadam.', () =>
+                act(db.from('rooms').delete().eq('id', id), 'Bilik telah dipadam.'));
         }
 
         // ==========================================
@@ -2088,7 +1399,7 @@
 
             let rowsHtml = `
                 <div class="flex border-b border-slate-200 bg-slate-50/90 sticky top-0">
-                    <div class="w-56 shrink-0 px-4 py-3 text-xs font-bold text-slate-600 uppercase tracking-wider">Bilik Mesyuarat</div>
+                    <div class="w-36 sm:w-56 sticky left-0 z-20 bg-slate-50 shrink-0 px-4 py-3 text-xs font-bold text-slate-600 uppercase tracking-wider">Bilik Mesyuarat</div>
                     <div class="flex-1 flex">${headerCols}</div>
                 </div>
             `;
@@ -2136,7 +1447,7 @@
 
                 rowsHtml += `
                     <div class="flex border-b border-slate-100 last:border-b-0 items-stretch">
-                        <div class="w-56 shrink-0 px-4 py-2.5 flex flex-col justify-center bg-white">
+                        <div class="w-36 sm:w-56 sticky left-0 z-20 min-w-0 shrink-0 px-4 py-2.5 flex flex-col justify-center bg-white">
                             <div class="flex items-center gap-1.5">
                                 <span class="w-2 h-2 rounded-full shrink-0 ${isMaintenance ? 'bg-slate-300' : 'bg-emerald-500'}"></span>
                                 <span class="text-xs font-bold text-slate-800 truncate">${escapeHtml(room.name)}</span>
@@ -2425,80 +1736,7 @@
             lucide.createIcons();
         }
 
-        function renderUsersTable() {
-            const tbody = document.getElementById('admin-users-tbody');
-            const q = (document.getElementById('user-search')?.value || '').toLowerCase();
-            const list = users.filter(u =>
-                !q ||
-                u.name.toLowerCase().includes(q) ||
-                u.username.toLowerCase().includes(q) ||
-                (u.dept || '').toLowerCase().includes(q) ||
-                (u.email || '').toLowerCase().includes(q)
-            );
 
-            if (list.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="5" class="px-5 py-8 text-center text-slate-400 text-xs">Tiada rekod pengguna ditemui.</td></tr>';
-                return;
-            }
-
-            tbody.innerHTML = list.map(u => {
-                const isActive = u.status === 'active';
-                return `
-                    <tr class="hover:bg-slate-50/70">
-                        <td class="px-5 py-3.5">
-                            <div class="font-bold text-slate-900">${escapeHtml(u.name)}</div>
-                            <div class="text-xs text-slate-500">${escapeHtml(u.email)}</div>
-                        </td>
-                        <td class="px-5 py-3.5 font-mono text-xs text-slate-700">${escapeHtml(u.username)}</td>
-                        <td class="px-5 py-3.5 text-xs text-slate-600">${escapeHtml(u.dept)}</td>
-                        <td class="px-5 py-3.5">
-                            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${isActive ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">${isActive ? 'Aktif' : 'Nyahaktif'}</span>
-                        </td>
-                        <td class="px-5 py-3.5 text-right">
-                            <div class="inline-flex items-center gap-1.5">
-                                <button onclick="toggleAccountStatus('user', '${u.id}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-200 hover:bg-slate-100 text-slate-700">${isActive ? 'Nyahaktif' : 'Aktifkan'}</button>
-                                <button onclick="requestDeleteAccount('user', '${u.id}')" class="p-1.5 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100" title="Padam User"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-                            </div>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
-            lucide.createIcons();
-        }
-
-        function renderAdminsTable() {
-            const tbody = document.getElementById('admin-admins-tbody');
-            tbody.innerHTML = admins.map(a => {
-                const isActive = a.status === 'active';
-                const isSelf = currentUser && currentUser.id === a.id;
-                return `
-                    <tr class="hover:bg-slate-50/70">
-                        <td class="px-5 py-3.5">
-                            <div class="font-bold text-slate-900 flex items-center gap-1.5">
-                                ${escapeHtml(a.name)}
-                                ${isSelf ? '<span class="px-1.5 py-0.5 rounded bg-primary-100 text-primary-700 text-[10px]">Anda</span>' : ''}
-                            </div>
-                            <div class="text-xs text-slate-500">${escapeHtml(a.email)}</div>
-                        </td>
-                        <td class="px-5 py-3.5 font-mono text-xs text-slate-700">${escapeHtml(a.username)}</td>
-                        <td class="px-5 py-3.5 text-xs text-slate-600">
-                            <div>${escapeHtml(a.dept)}</div>
-                            <div class="text-[11px] font-semibold text-indigo-600">${escapeHtml(a.level || 'Pentadbir')}</div>
-                        </td>
-                        <td class="px-5 py-3.5">
-                            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${isActive ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">${isActive ? 'Aktif' : 'Nyahaktif'}</span>
-                        </td>
-                        <td class="px-5 py-3.5 text-right">
-                            <div class="inline-flex items-center gap-1.5">
-                                <button onclick="toggleAccountStatus('admin', '${a.id}')" ${isSelf ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-200 ${isSelf ? 'opacity-40 cursor-not-allowed text-slate-400' : 'hover:bg-slate-100 text-slate-700'}">${isActive ? 'Nyahaktif' : 'Aktifkan'}</button>
-                                <button onclick="requestDeleteAccount('admin', '${a.id}')" ${isSelf || admins.length <= 1 ? 'disabled' : ''} class="p-1.5 rounded-lg ${isSelf || admins.length <= 1 ? 'bg-slate-100 text-slate-300 cursor-not-allowed' : 'bg-rose-50 text-rose-600 hover:bg-rose-100'}" title="Padam Admin"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-                            </div>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
-            lucide.createIcons();
-        }
 
         // Menentukan warna lencana tindakan log audit mengikut kategori
         function getAuditBadgeClass(action) {
@@ -2512,7 +1750,7 @@
             if (act.startsWith('DELETE_')) {
                 return 'bg-rose-100 text-rose-700';
             }
-            if (act === 'LOGIN' || act === 'LOGOUT' || act === 'SYNC_GSHEET') {
+            if (act.endsWith('_USER')) {
                 return 'bg-indigo-100 text-indigo-700';
             }
             return 'bg-slate-100 text-slate-700';
@@ -2555,7 +1793,6 @@
             renderSchedule();
             renderRooms();
             renderAdminDashboard();
-            updateStorageStatusUI();
         }
 
         // ==========================================
@@ -2581,6 +1818,7 @@
         function openBookingModal(preRoomId = null, preDate = null, preStart = null, preEnd = null) {
             const roomSelect = document.getElementById('book-room');
             if (!roomSelect) return;
+            if (!currentUser) return openLoginModal();
 
             if (rooms.length === 0) {
                 showToast('Tiada bilik mesyuarat tersedia untuk ditempah.', 'error');
@@ -2636,7 +1874,7 @@
             modal.classList.remove('flex');
         }
 
-        function handleBookingSubmit(event) {
+        async function handleBookingSubmit(event) {
             event.preventDefault();
 
             const roomId = document.getElementById('book-room').value;
@@ -2670,46 +1908,25 @@
                 return;
             }
 
+            if (date === getTodayStr() && timeToMinutes(startTime) < new Date().getHours() * 60 + new Date().getMinutes()) {
+                showToast('Masa yang dipilih telah berlalu.', 'error');
+                return;
+            }
+
             const conflict = findConflictingBooking(roomId, date, startTime, endTime);
             if (conflict) {
                 showToast(`Slot bertindih dengan "${conflict.title}" (${conflict.startTime}–${conflict.endTime}).`, 'error');
                 return;
             }
 
-            const initialStatus = isAdmin() ? 'confirmed' : 'pending';
-            const newBooking = {
-                id: 'bk-' + Date.now(),
-                roomId,
-                date,
-                startTime,
-                endTime,
-                title,
-                organizer,
-                dept,
-                attendees,
-                notes,
-                status: initialStatus,
-                createdAt: new Date().toISOString()
-            };
-
-            bookings.push(newBooking);
-            logAudit(
-                'CREATE_BOOKING',
-                newBooking.id,
-                `${title} di ${room.name} pada ${date} (${startTime}–${endTime}) oleh ${organizer}`
-            );
-
-            selectedDate = date;
-            saveData();
-            closeBookingModal();
-            renderAll();
-
-            showToast(
-                initialStatus === 'confirmed'
-                    ? 'Tempahan bilik berjaya direkod dan disahkan!'
-                    : 'Tempahan dihantar! Menunggu kelulusan pentadbir.',
-                'success'
-            );
+            const ok = await act(db.from('bookings').insert({
+                room_id: roomId, date, start_time: startTime, end_time: endTime, title, organizer, dept, attendees, notes
+            }), isAdmin() ? 'Tempahan direkod dan disahkan!' : 'Tempahan dihantar! Menunggu kelulusan pentadbir.');
+            if (ok) {
+                selectedDate = date;
+                closeBookingModal();
+                renderAll();
+            }
         }
 
         function openDetailModal(bookingId) {
@@ -2737,7 +1954,8 @@
                     </div>
                 </div>
             ` : `
-                <div class="pt-3 border-t border-slate-100 flex justify-end">
+                <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
+                    ${b.mine && b.status !== 'rejected' ? `<button type="button" onclick="cancelMyBooking('${b.id}')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-amber-50 text-amber-700">Batalkan Tempahan Saya</button>` : ''}
                     <button type="button" onclick="closeDetailModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">Tutup</button>
                 </div>
             `;
@@ -2756,7 +1974,7 @@
                     <p class="flex items-center gap-2"><i data-lucide="calendar" class="w-4 h-4 text-primary-600 shrink-0"></i> <span><strong>Tarikh:</strong> ${escapeHtml(formatDateMalay(b.date))}</span></p>
                     <p class="flex items-center gap-2"><i data-lucide="clock" class="w-4 h-4 text-primary-600 shrink-0"></i> <span><strong>Masa:</strong> ${escapeHtml(b.startTime)} – ${escapeHtml(b.endTime)}</span></p>
                     <p class="flex items-center gap-2"><i data-lucide="user" class="w-4 h-4 text-primary-600 shrink-0"></i> <span><strong>Penganjur:</strong> ${escapeHtml(b.organizer)} (${escapeHtml(b.dept)})</span></p>
-                    <p class="flex items-center gap-2"><i data-lucide="users" class="w-4 h-4 text-primary-600 shrink-0"></i> <span><strong>Peserta:</strong> ${b.attendees} orang</span></p>
+                    <p class="flex items-center gap-2"><i data-lucide="users" class="w-4 h-4 text-primary-600 shrink-0"></i> <span><strong>Peserta:</strong> ${b.attendees ? b.attendees + ' orang' : '-'}</span></p>
                     ${b.notes ? `<p class="flex items-start gap-2 pt-1 border-t border-slate-200/70"><i data-lucide="sticky-note" class="w-4 h-4 text-primary-600 shrink-0 mt-0.5"></i> <span><strong>Catatan:</strong> ${escapeHtml(b.notes)}</span></p>` : ''}
                 </div>
 
@@ -2776,58 +1994,7 @@
             modal.classList.remove('flex');
         }
 
-        function updateBookingStatus(bookingId, newStatus) {
-            if (!isAdmin()) {
-                showToast('Hanya Pentadbir dibenarkan mengemas kini status tempahan.', 'error');
-                return;
-            }
 
-            const b = bookings.find(item => item.id === bookingId);
-            if (!b) return;
-
-            if (newStatus === 'confirmed') {
-                const conflict = findConflictingBooking(b.roomId, b.date, b.startTime, b.endTime, b.id);
-                if (conflict) {
-                    showToast(`Tidak dapat diluluskan: Bertindih dengan "${conflict.title}" (${conflict.startTime}–${conflict.endTime}).`, 'error');
-                    return;
-                }
-            }
-
-            b.status = newStatus;
-            const room = rooms.find(r => r.id === b.roomId);
-            logAudit(
-                newStatus === 'confirmed' ? 'APPROVE_BOOKING' : 'REJECT_BOOKING',
-                b.id,
-                `Tempahan "${b.title}" (${room ? room.name : b.roomId}, ${b.date} ${b.startTime}–${b.endTime}) ditukar kepada ${newStatus}`
-            );
-
-            saveData();
-            closeDetailModal();
-            renderAll();
-            showToast(
-                newStatus === 'confirmed' ? 'Tempahan telah diluluskan!' : 'Tempahan telah dibatalkan.',
-                newStatus === 'confirmed' ? 'success' : 'info'
-            );
-        }
-
-        function requestDeleteBooking(bookingId) {
-            if (!isAdmin()) return;
-            const b = bookings.find(item => item.id === bookingId);
-            if (!b) return;
-
-            openConfirmModal(
-                'Padam Rekod Tempahan?',
-                `Adakah anda pasti ingin memadam tempahan "${b.title}" oleh ${b.organizer}?`,
-                () => {
-                    bookings = bookings.filter(item => item.id !== bookingId);
-                    logAudit('DELETE_BOOKING', bookingId, `Tempahan "${b.title}" (${b.date} ${b.startTime}–${b.endTime}) dipadam`);
-                    saveData();
-                    closeDetailModal();
-                    renderAll();
-                    showToast('Rekod tempahan telah dipadam.', 'info');
-                }
-            );
-        }
 
         // ==========================================
         // PENGURUSAN BILIK (PENTADBIR & SUPER ADMIN)
@@ -2877,7 +2044,7 @@
             modal.classList.remove('flex');
         }
 
-        function handleSaveRoom(event) {
+        async function handleSaveRoom(event) {
             event.preventDefault();
             if (!canManageRooms()) {
                 showToast('Akses ditolak: Hanya Admin dan Super Admin dibenarkan mengubah maklumat bilik.', 'error');
@@ -2892,500 +2059,26 @@
             const facStr = document.getElementById('new-room-facilities').value.trim();
             const facilities = facStr ? facStr.split(',').map(s => s.trim()).filter(Boolean) : [];
 
-            if (editRoomId) {
-                const room = rooms.find(r => r.id === editRoomId);
-                if (!room) {
-                    showToast('Rekod bilik tidak ditemui.', 'error');
-                    return;
-                }
-
-                const prevName = room.name;
-                room.name = name;
-                room.location = location;
-                room.capacity = capacity;
-                room.status = status;
-                room.facilities = facilities;
-
-                logAudit('UPDATE_ROOM', '-', `Bilik "${prevName}" dikemaskini kepada "${name}" (${location}, ${capacity} org, status: ${status})`);
-                saveData();
+            const values = { name, location, capacity, status, facilities };
+            const query = editRoomId ? db.from('rooms').update(values).eq('id', editRoomId) : db.from('rooms').insert(values);
+            if (await act(query, `Bilik "${name}" disimpan.`)) {
                 closeRoomModal();
-                renderAll();
-                showToast(`Maklumat "${name}" berjaya dikemaskini.`, 'success');
-            } else {
-                const newRoom = {
-                    id: 'rm-' + Date.now(),
-                    name,
-                    location,
-                    capacity,
-                    facilities,
-                    status
-                };
-
-                rooms.push(newRoom);
-                logAudit('ADD_ROOM', '-', `Bilik baharu ditambah: ${name} (${location}, ${capacity} org, status: ${status})`);
-                saveData();
-                closeRoomModal();
-                renderAll();
-                showToast(`Bilik "${name}" berjaya ditambah.`, 'success');
+                if (editRoomId && status === 'maintenance') warnUpcoming(editRoomId);
             }
         }
 
-        function toggleRoomStatus(roomId) {
-            if (!canManageRooms()) return;
-            const room = rooms.find(r => r.id === roomId);
-            if (!room) return;
-            room.status = room.status === 'active' ? 'maintenance' : 'active';
-            logAudit('UPDATE_ROOM', '-', `Status bilik "${room.name}" ditukar kepada ${room.status}`);
-            saveData();
-            renderAll();
-            showToast(`Status "${room.name}" dikemas kini.`, 'info');
-        }
 
-        function requestDeleteRoom(roomId) {
-            if (!canManageRooms()) return;
-            const room = rooms.find(r => r.id === roomId);
-            if (!room) return;
-            openConfirmModal(
-                'Padam Bilik Mesyuarat?',
-                `Memadam "${room.name}" tidak akan memadam rekod sejarah tetapi bilik ini tidak lagi boleh ditempah.`,
-                () => {
-                    rooms = rooms.filter(r => r.id !== roomId);
-                    logAudit('DELETE_ROOM', '-', `Bilik "${room.name}" dipadam`);
-                    saveData();
-                    renderAll();
-                    showToast('Bilik telah dipadam.', 'info');
-                }
-            );
-        }
 
         // ==========================================
         // PENGURUSAN AKAUN USER & ADMIN
         // ==========================================
-        function openAccountModal(role) {
-            if (!isAdmin()) return;
-            document.getElementById('account-form').reset();
-            document.getElementById('acc-role').value = role;
-            const titleEl = document.getElementById('account-modal-title');
-            const levelGroup = document.getElementById('acc-level-group');
 
-            if (role === 'admin') {
-                titleEl.innerHTML = '<i data-lucide="shield-plus" class="w-5 h-5 text-indigo-600"></i> Tambah Pentadbir (Admin)';
-                levelGroup.classList.remove('hidden');
-            } else {
-                titleEl.innerHTML = '<i data-lucide="user-plus" class="w-5 h-5 text-primary-600"></i> Tambah Pengguna (User)';
-                levelGroup.classList.add('hidden');
-            }
 
-            const modal = document.getElementById('account-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            lucide.createIcons();
-        }
 
-        function closeAccountModal() {
-            const modal = document.getElementById('account-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
 
-        function handleAddAccount(event) {
-            event.preventDefault();
-            if (!isAdmin()) return;
-
-            const role = document.getElementById('acc-role').value;
-            const name = document.getElementById('acc-name').value.trim();
-            const username = document.getElementById('acc-username').value.trim().toLowerCase();
-            const password = document.getElementById('acc-password').value;
-            const email = document.getElementById('acc-email').value.trim();
-            const dept = document.getElementById('acc-dept').value.trim();
-            const level = document.getElementById('acc-level').value;
-
-            const exists = users.some(u => u.username.toLowerCase() === username) ||
-                admins.some(a => a.username.toLowerCase() === username);
-            if (exists) {
-                showToast(`ID pengguna "${username}" sudah wujud.`, 'error');
-                return;
-            }
-
-            if (role === 'admin') {
-                admins.push({
-                    id: 'adm-' + Date.now(),
-                    username,
-                    password,
-                    name,
-                    email,
-                    dept,
-                    level,
-                    status: 'active',
-                    createdAt: new Date().toISOString()
-                });
-                logAudit('ADD_ADMIN', '-', `Admin baharu ditambah: ${name} (${username})`);
-            } else {
-                users.push({
-                    id: 'usr-' + Date.now(),
-                    username,
-                    password,
-                    name,
-                    email,
-                    dept,
-                    status: 'active',
-                    createdAt: new Date().toISOString()
-                });
-                logAudit('ADD_USER', '-', `User baharu ditambah: ${name} (${username})`);
-            }
-
-            saveData();
-            closeAccountModal();
-            renderAll();
-            showToast(`Akaun ${role === 'admin' ? 'Admin' : 'User'} "${name}" berjaya ditambah.`, 'success');
-        }
-
-        function toggleAccountStatus(role, id) {
-            if (!isAdmin()) return;
-            const list = role === 'admin' ? admins : users;
-            const acc = list.find(item => item.id === id);
-            if (!acc) return;
-
-            if (role === 'admin' && currentUser && currentUser.id === id) {
-                showToast('Anda tidak boleh menyahaktifkan akaun sendiri.', 'error');
-                return;
-            }
-
-            acc.status = acc.status === 'active' ? 'inactive' : 'active';
-            logAudit(role === 'admin' ? 'UPDATE_ADMIN' : 'UPDATE_USER', '-', `Status ${acc.username} ditukar kepada ${acc.status}`);
-            saveData();
-            renderAll();
-            showToast(`Status akaun "${acc.name}" dikemas kini.`, 'info');
-        }
-
-        function requestDeleteAccount(role, id) {
-            if (!isAdmin()) return;
-            const list = role === 'admin' ? admins : users;
-            const acc = list.find(item => item.id === id);
-            if (!acc) return;
-
-            if (role === 'admin') {
-                if (currentUser && currentUser.id === id) {
-                    showToast('Anda tidak boleh memadam akaun sendiri.', 'error');
-                    return;
-                }
-                if (admins.length <= 1) {
-                    showToast('Sekurang-kurangnya satu akaun pentadbir mesti dikekalkan.', 'error');
-                    return;
-                }
-            }
-
-            openConfirmModal(
-                `Padam Akaun ${role === 'admin' ? 'Admin' : 'User'}?`,
-                `Adakah anda pasti ingin memadam akaun "${acc.name}" (${acc.username})?`,
-                () => {
-                    if (role === 'admin') {
-                        admins = admins.filter(a => a.id !== id);
-                        logAudit('DELETE_ADMIN', '-', `Admin "${acc.username}" dipadam`);
-                    } else {
-                        users = users.filter(u => u.id !== id);
-                        logAudit('DELETE_USER', '-', `User "${acc.username}" dipadam`);
-                    }
-                    saveData();
-                    renderAll();
-                    showToast('Akaun telah dipadam.', 'info');
-                }
-            );
-        }
-
-        // ==========================================
-        // INTEGRASI GOOGLE SHEETS & EKSPORT CSV
-        // ==========================================
-        function openGSheetModal() {
-            if (!isAdmin()) return;
-            document.getElementById('gsheet-url-input').value = gsheetUrl || '';
-            document.getElementById('apps-script-code').value = APPS_SCRIPT_TEMPLATE;
-            updateStorageStatusUI();
-            const modal = document.getElementById('gsheet-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            lucide.createIcons();
-        }
-
-        function closeGSheetModal() {
-            const modal = document.getElementById('gsheet-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function updateStorageStatusUI(state = 'idle') {
-            const footerText = document.getElementById('storage-status-text');
-            const headerDot = document.getElementById('gsheet-header-dot');
-            const topBadge = document.getElementById('header-cloud-badge');
-            const topDot = document.getElementById('header-cloud-dot');
-            const topText = document.getElementById('header-cloud-text');
-            const dot = document.getElementById('gsheet-status-dot');
-            const label = document.getElementById('gsheet-status-label');
-            const syncBtn = document.getElementById('gsheet-sync-now-btn');
-            const discBtn = document.getElementById('gsheet-disconnect-btn');
-            const copyLinkBtn = document.getElementById('gsheet-copy-link-btn');
-            const downloadHtmlBtn = document.getElementById('gsheet-download-html-btn');
-            const storageWarn = document.getElementById('gsheet-storage-warning');
-
-            if (storageWarn) {
-                if (DEFAULT_GSHEET_URL) storageWarn.classList.add('hidden');
-                else storageWarn.classList.remove('hidden');
-            }
-
-            if (gsheetUrl) {
-                if (headerDot) headerDot.className = 'w-2 h-2 rounded-full bg-white animate-pulse';
-                if (syncBtn) {
-                    syncBtn.classList.remove('hidden');
-                    syncBtn.classList.add('inline-flex');
-                }
-                if (discBtn && !DEFAULT_GSHEET_URL) discBtn.classList.remove('hidden');
-                if (copyLinkBtn) copyLinkBtn.classList.remove('hidden');
-                if (downloadHtmlBtn) downloadHtmlBtn.classList.remove('hidden');
-
-                if (state === 'syncing') {
-                    if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse';
-                    if (label) label.textContent = 'Sedang menyegerakkan data dengan Google Sheets...';
-                    if (footerText) footerText.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span> Menyegerak dengan Google Sheets...';
-                    if (topBadge) topBadge.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-amber-200 bg-amber-50 text-[11px] font-semibold text-amber-700 transition-colors';
-                    if (topDot) topDot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-pulse';
-                    if (topText) topText.textContent = 'Menyegerak...';
-                } else if (state === 'error') {
-                    if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
-                    if (label) label.textContent = 'Ralat sambungan Google Sheets. Semak URL & tetapan deployment.';
-                    if (footerText) footerText.innerHTML = '<span class="w-2 h-2 rounded-full bg-rose-500 inline-block"></span> Ralat segerak Google Sheets (data disimpan secara lokal).';
-                    if (topBadge) topBadge.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-rose-200 bg-rose-50 text-[11px] font-semibold text-rose-700 transition-colors';
-                    if (topDot) topDot.className = 'w-2 h-2 rounded-full bg-rose-500';
-                    if (topText) topText.textContent = 'Ralat Sheet';
-                } else {
-                    if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
-                    if (label) label.textContent = 'Disambungkan ke Google Sheets (Segerak Automatik Aktif).';
-                    if (footerText) footerText.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span> Disegerakkan secara automatik dengan Google Sheets.';
-                    if (topBadge) topBadge.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-emerald-200 bg-emerald-50 text-[11px] font-semibold text-emerald-700 hover:bg-emerald-100 transition-colors';
-                    if (topDot) topDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-                    if (topText) topText.textContent = 'Google Sheets Aktif';
-                }
-            } else {
-                if (headerDot) headerDot.className = 'w-2 h-2 rounded-full bg-white/40';
-                if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-400';
-                if (label) label.textContent = 'Belum disambungkan ke Google Sheets (Mod Storan Pelayar).';
-                if (footerText) footerText.textContent = 'Data disimpan secara automatik dalam storan pelayar anda.';
-                if (topBadge) topBadge.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-[11px] font-semibold text-slate-500 hover:bg-slate-100 transition-colors';
-                if (topDot) topDot.className = 'w-2 h-2 rounded-full bg-slate-400';
-                if (topText) topText.textContent = 'Storan Lokal';
-                if (syncBtn) {
-                    syncBtn.classList.add('hidden');
-                    syncBtn.classList.remove('inline-flex');
-                }
-                if (discBtn) discBtn.classList.add('hidden');
-                if (copyLinkBtn) copyLinkBtn.classList.add('hidden');
-                if (downloadHtmlBtn) downloadHtmlBtn.classList.add('hidden');
-            }
-        }
-
-        function handleCloudBadgeClick() {
-            if (isAdmin()) {
-                openGSheetModal();
-            } else if (gsheetUrl) {
-                fetchFromGoogleSheet(false);
-            } else {
-                showToast('Log masuk sebagai Pentadbir untuk menetapkan sambungan Google Sheets.', 'info');
-            }
-        }
-
-        // Muat turun salinan fail HTML lengkap dengan URL Google Sheets siap tertanam secara kekal
-        function downloadConnectedHtml() {
-            if (!gsheetUrl) {
-                showToast('Sila simpan URL Google Sheets terlebih dahulu.', 'error');
-                return;
-            }
-            try {
-                const clone = document.documentElement.cloneNode(true);
-                ['booking-modal', 'detail-modal', 'room-modal', 'confirm-modal', 'login-modal', 'gsheet-modal', 'account-modal'].forEach(id => {
-                    const el = clone.querySelector('#' + id);
-                    if (el) {
-                        el.classList.add('hidden');
-                        el.classList.remove('flex');
-                    }
-                });
-                const toastBox = clone.querySelector('#toast-container');
-                if (toastBox) toastBox.innerHTML = '';
-
-                const scripts = clone.querySelectorAll('script');
-                const mainScript = scripts[scripts.length - 1];
-                if (mainScript) {
-                    const safeUrl = gsheetUrl.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-                    mainScript.textContent = mainScript.textContent.replace(
-                        /const DEFAULT_GSHEET_URL\s*=\s*['"][^'"]*['"];/,
-                        `const DEFAULT_GSHEET_URL = '${safeUrl}';`
-                    );
-                }
-
-                const htmlContent = '<!DOCTYPE html>\n' + clone.outerHTML;
-                const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
-                const dlUrl = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = dlUrl;
-                a.download = 'sistem_tempahan_bilik_tersambung.html';
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                URL.revokeObjectURL(dlUrl);
-                showToast('Fail HTML siap tersambung berjaya dimuat turun!', 'success');
-            } catch (e) {
-                console.error('Gagal menjana fail HTML kekal:', e);
-                showToast('Gagal menjana fail HTML secara automatik.', 'error');
-            }
-        }
-
-        async function syncToGoogleSheet(silent = false) {
-            if (!gsheetUrl || isSyncing) return false;
-            isSyncing = true;
-            updateStorageStatusUI('syncing');
-
-            const bodyPayload = JSON.stringify({
-                rooms,
-                bookings,
-                users,
-                admins,
-                auditLogs
-            });
-
-            try {
-                const res = await fetch(gsheetUrl, {
-                    method: 'POST',
-                    redirect: 'follow',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: bodyPayload
-                });
-
-                const result = await res.json();
-                if (result && result.status === 'error') {
-                    throw new Error(result.message || 'Ralat daripada Google Apps Script.');
-                }
-
-                isSyncing = false;
-                updateStorageStatusUI('idle');
-                return true;
-            } catch (err) {
-                console.error('Ralat hantar ke Google Sheets:', err);
-                isSyncing = false;
-                updateStorageStatusUI('error');
-                if (!silent) {
-                    const detailMsg = err && err.message && !err.message.includes('Failed to fetch')
-                        ? err.message
-                        : 'Gagal menyegerak ke Google Sheets. Pastikan URL betul & akses ditetapkan kepada "Anyone".';
-                    showToast(detailMsg, 'error');
-                }
-                return false;
-            }
-        }
-
-        async function fetchFromGoogleSheet(silent = true) {
-            if (!gsheetUrl) return false;
-            updateStorageStatusUI('syncing');
-            try {
-                const res = await fetch(gsheetUrl);
-                const data = await res.json();
-                if (data && data.status === 'ok') {
-                    const isSheetEmpty = (!Array.isArray(data.rooms) || data.rooms.length === 0) &&
-                        (!Array.isArray(data.admins) || data.admins.length === 0);
-                    if (isSheetEmpty) {
-                        updateStorageStatusUI('idle');
-                        await syncToGoogleSheet(true);
-                        return true;
-                    }
-                    if (Array.isArray(data.rooms) && data.rooms.length > 0) rooms = data.rooms;
-                    if (Array.isArray(data.bookings)) bookings = data.bookings.map(normalizeBookingRecord);
-                    if (Array.isArray(data.users) && data.users.length > 0) users = data.users;
-                    if (Array.isArray(data.admins) && data.admins.length > 0) admins = data.admins;
-                    if (Array.isArray(data.auditLogs) && data.auditLogs.length > 0) auditLogs = data.auditLogs;
-                    saveData(true);
-                    renderAll();
-                    updateStorageStatusUI('idle');
-                    if (!silent) showToast('Data berjaya dimuat turun daripada Google Sheets.', 'success');
-                    return true;
-                }
-                updateStorageStatusUI('idle');
-                return false;
-            } catch (err) {
-                console.warn('Tidak dapat membaca data Google Sheets secara terus:', err);
-                updateStorageStatusUI('idle');
-                return false;
-            }
-        }
-
-        async function saveGSheetConfig() {
-            const inputUrl = document.getElementById('gsheet-url-input').value.trim();
-            if (!inputUrl || !inputUrl.startsWith('https://script.google.com/')) {
-                showToast('Sila masukkan URL Web App Google Apps Script yang sah.', 'error');
-                return;
-            }
-
-            gsheetUrl = inputUrl;
-            persistGSheetUrl(gsheetUrl);
-            logAudit('SYNC_GSHEET', '-', 'Sambungan Google Sheets dikemas kini & disegerakkan');
-            saveData(true);
-
-            const ok = await syncToGoogleSheet(false);
-            if (ok) {
-                renderAll();
-                showToast('Berjaya disambungkan! Semua data telah disimpan ke Google Sheets.', 'success');
-            }
-        }
-
-        async function manualSyncGoogleSheet() {
-            const ok = await syncToGoogleSheet(false);
-            if (ok) {
-                showToast('Segerak Google Sheets selesai.', 'success');
-            }
-        }
-
-        function copyAppsScriptCode() {
-            const textarea = document.getElementById('apps-script-code');
-            textarea.select();
-            try {
-                document.execCommand('copy');
-                showToast('Kod Google Apps Script berjaya disalin!', 'success');
-            } catch (e) {
-                showToast('Gagal menyalin kod secara automatik. Sila salin secara manual.', 'error');
-            }
-        }
-
-        function copyAutoConnectLink() {
-            if (!gsheetUrl) return;
-            const baseUrl = window.location.href.split('#')[0].split('?')[0];
-            const fullLink = `${baseUrl}#sheet=${encodeURIComponent(gsheetUrl)}`;
-
-            const tempInput = document.createElement('input');
-            tempInput.value = fullLink;
-            document.body.appendChild(tempInput);
-            tempInput.select();
-            try {
-                document.execCommand('copy');
-                showToast('Pautan auto-sambung berjaya disalin!', 'success');
-            } catch (e) {
-                showToast('Gagal menyalin pautan secara automatik.', 'error');
-            }
-            document.body.removeChild(tempInput);
-        }
-
-        function disconnectGSheet() {
-            if (DEFAULT_GSHEET_URL) {
-                showToast('DEFAULT_GSHEET_URL sedang ditetapkan di dalam kod HTML.', 'info');
-                return;
-            }
-            gsheetUrl = '';
-            clearPersistedGSheetUrl();
-            document.getElementById('gsheet-url-input').value = '';
-            logAudit('SYNC_GSHEET', '-', 'Sambungan Google Sheets diputuskan');
-            saveData(true);
-            renderAll();
-            updateStorageStatusUI();
-            showToast('Sambungan Google Sheets telah diputuskan.', 'info');
-        }
 
         function downloadCSV(filename, headers, rows) {
-            const csvEscape = val => `"${String(val ?? '').replace(/"/g, '""')}"`;
+            const csvEscape = val => `"${String(val ?? '').replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""')}"`;
             const lines = [headers.map(csvEscape).join(',')];
             rows.forEach(r => lines.push(r.map(csvEscape).join(',')));
             const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
@@ -3465,59 +2158,18 @@
             }, 3500);
         }
 
-        // Pulihkan sambungan & sesi daripada IndexedDB jika storan biasa disekat selepas refresh
-        async function restoreFromIndexedDBFallback() {
-            let needsRender = false;
-
-            if (!gsheetUrl) {
-                const savedUrl = await idbGet('ebilik_gsheet_url');
-                if (savedUrl && String(savedUrl).startsWith('https://script.google.com/')) {
-                    gsheetUrl = String(savedUrl).trim();
-                    needsRender = true;
-                }
-            }
-
-            if (!currentUser) {
-                const savedAuth = await idbGet('ebilik_auth');
-                if (savedAuth && savedAuth.username) {
-                    currentUser = savedAuth;
-                    renderAuthUI();
-                    needsRender = true;
-                }
-            }
-
-            if (isStorageRestricted) {
-                const snap = await idbGet('ebilik_snapshot');
-                if (snap) {
-                    if (Array.isArray(snap.rooms) && snap.rooms.length > 0) rooms = snap.rooms;
-                    if (Array.isArray(snap.bookings)) bookings = snap.bookings.map(normalizeBookingRecord);
-                    if (Array.isArray(snap.users) && snap.users.length > 0) users = snap.users;
-                    if (Array.isArray(snap.admins) && snap.admins.length > 0) admins = snap.admins;
-                    if (Array.isArray(snap.auditLogs)) auditLogs = snap.auditLogs;
-                    needsRender = true;
-                }
-            }
-
-            if (needsRender) {
-                renderAll();
-            }
-
-            if (gsheetUrl) {
-                fetchFromGoogleSheet(true);
-            }
-        }
-
-        // ==========================================
-        // INISIALISASI APLIKASI
-        // ==========================================
         window.addEventListener('DOMContentLoaded', () => {
-            loadData();
-            loadAuth();
             populateTimeSelects();
             renderAuthUI();
             renderAll();
             lucide.createIcons();
-            restoreFromIndexedDBFallback();
+            if (!db) return setStatus('Supabase belum ditetapkan. Lihat README.', true);
+            db.auth.onAuthStateChange(event => {
+                if (event === 'PASSWORD_RECOVERY') setTimeout(openPasswordModal, 0);
+            });
+            refreshData();
+            window.addEventListener('focus', refreshData);
+            setInterval(() => { if (!document.hidden) refreshData(); }, 60000);
         });
     </script>
 </body>
