@@ -1,5 +1,7 @@
 # e-Bilik dengan Supabase
 
+Tempahan Bilik Mesyuarat PKD Papar
+
 ## Pemasangan
 1. Cipta projek baharu di supabase.com (pilih kawasan Singapore).
 2. SQL Editor: tampal seluruh `schema.sql` dan Run (sekali sahaja).
