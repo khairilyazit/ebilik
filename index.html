@@ -60,15 +60,20 @@
 
                 <!-- Navigasi Tab (Desktop) -->
                 <nav class="hidden md:flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
-                    <button onclick="switchTab('schedule')" id="nav-schedule" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 bg-white text-primary-600 shadow-sm">
+                    <button onclick="switchTab('schedule')" id="nav-schedule" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 bg-white text-primary-600 shadow-sm">
                         <i data-lucide="calendar-days" class="w-4 h-4"></i>
                         Jadual Bilik
                     </button>
-                    <button onclick="switchTab('rooms')" id="nav-rooms" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 text-slate-600 hover:text-slate-900">
+                    <button onclick="switchTab('rooms')" id="nav-rooms" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 text-slate-600 hover:text-slate-900">
                         <i data-lucide="door-open" class="w-4 h-4"></i>
                         Senarai Bilik
                     </button>
-                    <button onclick="switchTab('admin')" id="nav-admin" class="nav-btn hidden px-4 py-2 rounded-lg text-sm font-medium transition-all items-center gap-2 text-slate-600 hover:text-slate-900">
+                    <button onclick="switchTab('mybookings')" id="nav-mybookings" class="nav-btn hidden px-3.5 py-2 rounded-lg text-sm font-medium transition-all items-center gap-2 text-slate-600 hover:text-slate-900">
+                        <i data-lucide="bookmark-check" class="w-4 h-4"></i>
+                        Tempahan Semasa Saya
+                        <span id="mybookings-badge" class="hidden bg-primary-600 text-white text-xs font-bold px-1.5 py-0.5 rounded-full">0</span>
+                    </button>
+                    <button onclick="switchTab('admin')" id="nav-admin" class="nav-btn hidden px-3.5 py-2 rounded-lg text-sm font-medium transition-all items-center gap-2 text-slate-600 hover:text-slate-900">
                         <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
                         Dashboard Pentadbir
                         <span id="pending-badge" class="hidden bg-amber-500 text-white text-xs font-bold px-1.5 py-0.5 rounded-full">0</span>
@@ -103,10 +108,15 @@
                 <i data-lucide="door-open" class="w-4 h-4"></i>
                 Bilik
             </button>
+            <button onclick="switchTab('mybookings')" id="mob-nav-mybookings" class="mob-nav-btn hidden flex-1 py-2 rounded-lg text-xs font-medium flex-col items-center gap-1 text-slate-500 relative">
+                <i data-lucide="bookmark-check" class="w-4 h-4"></i>
+                Tempahan Saya
+                <span id="mob-mybookings-badge" class="hidden absolute top-1 right-3 bg-primary-600 text-white text-[10px] font-bold px-1.5 rounded-full">0</span>
+            </button>
             <button onclick="switchTab('admin')" id="mob-nav-admin" class="mob-nav-btn hidden flex-1 py-2 rounded-lg text-xs font-medium flex-col items-center gap-1 text-slate-500 relative">
                 <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
                 Pentadbir
-                <span id="mob-pending-badge" class="hidden absolute top-1 right-4 bg-amber-500 text-white text-[10px] font-bold px-1.5 rounded-full">0</span>
+                <span id="mob-pending-badge" class="hidden absolute top-1 right-3 bg-amber-500 text-white text-[10px] font-bold px-1.5 rounded-full">0</span>
             </button>
         </div>
     </header>
@@ -226,7 +236,91 @@
         </section>
 
         <!-- ====================================== -->
-        <!-- SEKSYEN 3: DASHBOARD PENTADBIR         -->
+        <!-- SEKSYEN 3: TEMPAHAN SEMASA SAYA        -->
+        <!-- ====================================== -->
+        <section id="view-mybookings" class="hidden space-y-6">
+            <!-- Header Tempahan Saya -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2">
+                        <i data-lucide="bookmark-check" class="w-5 h-5 text-primary-600"></i>
+                        Tempahan Semasa Saya
+                    </h2>
+                    <p id="mybookings-user-subtitle" class="text-sm text-slate-500 mt-0.5">Semua rekod tempahan bilik mesyuarat di bawah akaun anda.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="refreshData(true)" class="px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition-colors">
+                        <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                        Muat Semula
+                    </button>
+                    <button type="button" onclick="openBookingModal()" class="px-4 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs sm:text-sm font-semibold shadow-sm flex items-center gap-1.5 transition-colors">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        Tempahan Baharu
+                    </button>
+                </div>
+            </div>
+
+            <!-- Kad Ringkasan Statistik Tempahan Saya -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                    <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Semasa &amp; Akan Datang</span>
+                    <p id="my-kpi-upcoming" class="text-2xl font-extrabold text-primary-600 mt-1.5">0</p>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Tempahan aktif mulai hari ini</p>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                    <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Menunggu Kelulusan</span>
+                    <p id="my-kpi-pending" class="text-2xl font-extrabold text-amber-600 mt-1.5">0</p>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Dalam semakan pentadbir</p>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                    <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Telah Disahkan</span>
+                    <p id="my-kpi-confirmed" class="text-2xl font-extrabold text-emerald-600 mt-1.5">0</p>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Jumlah keseluruhan lulus</p>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                    <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Jumlah Rekod Saya</span>
+                    <p id="my-kpi-total" class="text-2xl font-extrabold text-slate-900 mt-1.5">0</p>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Termasuk sejarah &amp; batal</p>
+                </div>
+            </div>
+
+            <!-- Bar Penapis & Senarai Tempahan Saya -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-5">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+                    <!-- Cip Penapis Kategori -->
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <button type="button" onclick="setMyBookingsFilter('upcoming')" id="myfilter-upcoming" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition-all bg-primary-600 text-white shadow-sm">
+                            Semasa &amp; Akan Datang
+                        </button>
+                        <button type="button" onclick="setMyBookingsFilter('pending')" id="myfilter-pending" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200">
+                            Menunggu Kelulusan
+                        </button>
+                        <button type="button" onclick="setMyBookingsFilter('confirmed')" id="myfilter-confirmed" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200">
+                            Disahkan
+                        </button>
+                        <button type="button" onclick="setMyBookingsFilter('history')" id="myfilter-history" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200">
+                            Lampau / Dibatalkan
+                        </button>
+                        <button type="button" onclick="setMyBookingsFilter('all')" id="myfilter-all" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200">
+                            Semua Tempahan Saya
+                        </button>
+                    </div>
+
+                    <!-- Kotak Carian -->
+                    <div class="relative w-full lg:w-64">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="mybookings-search" oninput="renderMyBookings()" placeholder="Cari tajuk mesyuarat / bilik..." class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-primary-500 outline-none">
+                    </div>
+                </div>
+
+                <div id="mybookings-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Kad tempahan pengguna dijana oleh JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ====================================== -->
+        <!-- SEKSYEN 4: DASHBOARD PENTADBIR         -->
         <!-- ====================================== -->
         <section id="view-admin" class="hidden space-y-6">
             <!-- Header Dashboard Pentadbir -->
@@ -1182,6 +1276,7 @@
         let selectedDate = getTodayStr();
         let currentTab = 'schedule';
         let currentAdminSubTab = 'overview';
+        let myBookingsFilter = 'upcoming';
         let confirmCallback = null;
         let currentUser = null;
         let authMode = 'login';
@@ -1365,12 +1460,25 @@
         }
 
         function renderAuthUI(profile) {
+            const loggedInActive = !!currentUser;
+
+            // Papar / sembunyi tab Tempahan Semasa Saya untuk pengguna aktif yang log masuk
+            ['nav-mybookings', 'mob-nav-mybookings'].forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.classList.toggle('hidden', !loggedInActive);
+                el.classList.toggle('flex', loggedInActive);
+            });
+
+            // Papar / sembunyi tab Dashboard Pentadbir
             ['nav-admin', 'mob-nav-admin'].forEach(id => {
                 const el = document.getElementById(id);
                 if (!el) return;
                 el.classList.toggle('hidden', !isAdmin());
                 el.classList.toggle('flex', isAdmin());
             });
+
+            if (!loggedInActive && currentTab === 'mybookings') switchTab('schedule');
             if (!isAdmin() && currentTab === 'admin') switchTab('schedule');
 
             const controls = document.getElementById('auth-controls');
@@ -1652,6 +1760,11 @@
         // NAVIGASI TAB, SUB-TAB & KAWALAN TARIKH
         // ==========================================
         function switchTab(tab) {
+            if (tab === 'mybookings' && !currentUser) {
+                showToast('Sila log masuk untuk melihat senarai tempahan anda.', 'info');
+                openLoginModal();
+                return;
+            }
             if (tab === 'admin' && !isAdmin()) {
                 showToast('Sila log masuk sebagai Pentadbir untuk mengakses Dashboard Pentadbir.', 'error');
                 openLoginModal();
@@ -1659,7 +1772,7 @@
             }
 
             currentTab = tab;
-            ['schedule', 'rooms', 'admin'].forEach(t => {
+            ['schedule', 'rooms', 'mybookings', 'admin'].forEach(t => {
                 const section = document.getElementById(`view-${t}`);
                 const btn = document.getElementById(`nav-${t}`);
                 const mobBtn = document.getElementById(`mob-nav-${t}`);
@@ -1745,6 +1858,202 @@
         function goToToday() {
             selectedDate = getTodayStr();
             renderSchedule();
+        }
+
+        function jumpToScheduleDate(dateStr) {
+            selectedDate = normalizeDateStr(dateStr);
+            switchTab('schedule');
+        }
+
+        // ==========================================
+        // PAPARAN TAB TEMPAHAN SEMASA SAYA
+        // ==========================================
+        function setMyBookingsFilter(filterKey) {
+            myBookingsFilter = filterKey;
+            ['upcoming', 'pending', 'confirmed', 'history', 'all'].forEach(k => {
+                const btn = document.getElementById(`myfilter-${k}`);
+                if (!btn) return;
+                if (k === filterKey) {
+                    btn.className = 'px-3.5 py-2 rounded-xl text-xs font-semibold transition-all bg-primary-600 text-white shadow-sm';
+                } else {
+                    btn.className = 'px-3.5 py-2 rounded-xl text-xs font-semibold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200';
+                }
+            });
+            renderMyBookings();
+        }
+
+        function renderMyBookings() {
+            const listEl = document.getElementById('mybookings-list');
+            if (!listEl) return;
+
+            const todayStr = getTodayStr();
+            const myAll = bookings.filter(b => b.mine);
+
+            const myUpcoming = myAll.filter(b => b.date >= todayStr && b.status !== 'rejected');
+            const myPending = myAll.filter(b => b.status === 'pending');
+            const myConfirmed = myAll.filter(b => b.status === 'confirmed');
+
+            const subtitleEl = document.getElementById('mybookings-user-subtitle');
+            if (subtitleEl && currentUser) {
+                subtitleEl.textContent = `Senarai semua tempahan oleh ${currentUser.name} (${currentUser.dept || currentUser.email}).`;
+            }
+
+            const kpiUpcoming = document.getElementById('my-kpi-upcoming');
+            const kpiPending = document.getElementById('my-kpi-pending');
+            const kpiConfirmed = document.getElementById('my-kpi-confirmed');
+            const kpiTotal = document.getElementById('my-kpi-total');
+            if (kpiUpcoming) kpiUpcoming.textContent = myUpcoming.length;
+            if (kpiPending) kpiPending.textContent = myPending.length;
+            if (kpiConfirmed) kpiConfirmed.textContent = myConfirmed.length;
+            if (kpiTotal) kpiTotal.textContent = myAll.length;
+
+            if (!currentUser) {
+                listEl.innerHTML = `
+                    <div class="col-span-full py-10 text-center text-sm text-slate-400">
+                        Sila log masuk untuk melihat rekod tempahan anda.
+                    </div>
+                `;
+                return;
+            }
+
+            const q = (document.getElementById('mybookings-search')?.value || '').toLowerCase();
+
+            const filtered = myAll
+                .filter(b => {
+                    if (myBookingsFilter === 'upcoming') {
+                        if (!(b.date >= todayStr && b.status !== 'rejected')) return false;
+                    } else if (myBookingsFilter === 'pending') {
+                        if (b.status !== 'pending') return false;
+                    } else if (myBookingsFilter === 'confirmed') {
+                        if (b.status !== 'confirmed') return false;
+                    } else if (myBookingsFilter === 'history') {
+                        if (!(b.date < todayStr || b.status === 'rejected')) return false;
+                    }
+
+                    if (!q) return true;
+                    const room = rooms.find(r => sameId(r.id, b.roomId));
+                    const hay = [b.id, b.title, b.organizer, b.dept, b.date, b.notes, room ? room.name : ''].join(' ').toLowerCase();
+                    return hay.includes(q);
+                })
+                .sort((a, b) => {
+                    // Susun tarikh terdekat di atas bagi tab Semasa/Menunggu, dan terkini di atas bagi sejarah/semua
+                    if (myBookingsFilter === 'upcoming' || myBookingsFilter === 'pending') {
+                        return (a.date + a.startTime).localeCompare(b.date + b.startTime);
+                    }
+                    return (b.date + b.startTime).localeCompare(a.date + a.startTime);
+                });
+
+            if (filtered.length === 0) {
+                const emptyLabel = {
+                    upcoming: 'Tiada tempahan semasa atau akan datang ditemui.',
+                    pending: 'Tiada tempahan anda yang sedang menunggu kelulusan.',
+                    confirmed: 'Tiada tempahan anda yang berstatus disahkan.',
+                    history: 'Tiada rekod tempahan lampau atau dibatalkan.',
+                    all: 'Anda belum membuat sebarang tempahan bilik mesyuarat.'
+                }[myBookingsFilter] || 'Tiada rekod ditemui.';
+
+                listEl.innerHTML = `
+                    <div class="col-span-full py-12 px-4 text-center rounded-2xl bg-slate-50 border border-dashed border-slate-200 space-y-3">
+                        <div class="w-11 h-11 rounded-2xl bg-primary-50 text-primary-600 flex items-center justify-center mx-auto">
+                            <i data-lucide="calendar-x" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-bold text-slate-700">${escapeHtml(emptyLabel)}</p>
+                            <p class="text-xs text-slate-500 mt-1">Klik butang <strong>Tempahan Baharu</strong> untuk menempah slot bilik mesyuarat.</p>
+                        </div>
+                    </div>
+                `;
+                renderIcons();
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(b => {
+                const room = rooms.find(r => sameId(r.id, b.roomId));
+                const isToday = b.date === todayStr;
+                const isPast = b.date < todayStr;
+                const canCancel = b.status !== 'rejected' && !isPast;
+
+                let statusBadge = '';
+                let cardBorder = 'border-slate-200 bg-slate-50/40';
+                if (b.status === 'confirmed') {
+                    statusBadge = '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700 shrink-0">Disahkan</span>';
+                    if (!isPast) cardBorder = 'border-emerald-200/80 bg-white';
+                } else if (b.status === 'pending') {
+                    statusBadge = '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700 shrink-0">Menunggu Kelulusan</span>';
+                    cardBorder = 'border-amber-200 bg-amber-50/30';
+                } else {
+                    statusBadge = '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700 shrink-0">Dibatalkan</span>';
+                }
+
+                const todayPill = isToday
+                    ? '<span class="px-2 py-0.5 rounded-md bg-primary-100 text-primary-700 text-[10px] font-bold">Hari Ini</span>'
+                    : (isPast ? '<span class="px-2 py-0.5 rounded-md bg-slate-200 text-slate-600 text-[10px] font-semibold">Lampau</span>' : '');
+                const seriesPill = b.seriesId
+                    ? '<span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-700 text-[10px] font-bold">↻ Siri Berulang</span>'
+                    : '';
+
+                return `
+                    <div class="rounded-2xl border ${cardBorder} p-4 sm:p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-4">
+                        <div class="space-y-3">
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="min-w-0">
+                                    <div class="flex items-center flex-wrap gap-1.5 mb-1">
+                                        <span class="text-[11px] font-mono text-slate-400">${escapeHtml(b.id)}</span>
+                                        ${todayPill}
+                                        ${seriesPill}
+                                    </div>
+                                    <h4 class="font-bold text-slate-900 text-base leading-snug">${escapeHtml(b.title)}</h4>
+                                </div>
+                                ${statusBadge}
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-600 bg-slate-50 rounded-xl p-3 border border-slate-100">
+                                <p class="flex items-center gap-2 font-semibold text-slate-800">
+                                    <i data-lucide="calendar" class="w-4 h-4 text-primary-600 shrink-0"></i>
+                                    <span>${escapeHtml(formatDateMalay(b.date))}</span>
+                                </p>
+                                <p class="flex items-center gap-2 font-semibold text-slate-800">
+                                    <i data-lucide="clock" class="w-4 h-4 text-primary-600 shrink-0"></i>
+                                    <span>${escapeHtml(b.startTime)} – ${escapeHtml(b.endTime)}</span>
+                                </p>
+                                <p class="flex items-center gap-2">
+                                    <i data-lucide="door-open" class="w-4 h-4 text-primary-600 shrink-0"></i>
+                                    <span class="truncate">${escapeHtml(room ? room.name : 'Bilik Mesyuarat')}</span>
+                                </p>
+                                <p class="flex items-center gap-2">
+                                    <i data-lucide="users" class="w-4 h-4 text-primary-600 shrink-0"></i>
+                                    <span>${b.attendees || '-'} orang · ${escapeHtml(b.dept)}</span>
+                                </p>
+                            </div>
+
+                            ${b.notes ? `
+                            <p class="text-xs text-slate-500 flex items-start gap-1.5 px-1">
+                                <i data-lucide="sticky-note" class="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5"></i>
+                                <span class="line-clamp-2">${escapeHtml(b.notes)}</span>
+                            </p>` : ''}
+                        </div>
+
+                        <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                            <button type="button" onclick="jumpToScheduleDate('${escapeHtml(b.date)}')" class="text-xs font-semibold text-primary-600 hover:text-primary-700 flex items-center gap-1">
+                                <i data-lucide="calendar-search" class="w-3.5 h-3.5"></i>
+                                Lihat Pada Jadual
+                            </button>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="openDetailModal('${escapeHtml(b.id)}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition-colors">
+                                    Butiran
+                                </button>
+                                ${canCancel ? `
+                                <button type="button" onclick="cancelMyBooking('${escapeHtml(b.id)}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 transition-colors flex items-center gap-1">
+                                    <i data-lucide="x-circle" class="w-3.5 h-3.5"></i>
+                                    Batalkan
+                                </button>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            renderIcons();
         }
 
         // ==========================================
@@ -2333,6 +2642,9 @@
                 const seriesBadge = b.seriesId
                     ? '<span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700 text-[10px] font-bold">Siri Berulang</span>'
                     : '';
+                const mineBadge = b.mine
+                    ? '<span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">Milik Saya</span>'
+                    : '';
 
                 return `
                     <div onclick="openDetailModal('${escapeHtml(b.id)}')" class="p-4 rounded-xl border border-slate-200 hover:border-primary-300 hover:shadow-sm transition-all cursor-pointer bg-slate-50/50 space-y-2">
@@ -2346,6 +2658,7 @@
                                 <span>${escapeHtml(formatDateMalay(b.date))}</span>
                                 ${todayBadge}
                                 ${seriesBadge}
+                                ${mineBadge}
                             </p>
                             <p class="flex items-center gap-1.5"><i data-lucide="clock" class="w-3.5 h-3.5 text-primary-500 shrink-0"></i> ${escapeHtml(b.startTime)} – ${escapeHtml(b.endTime)}</p>
                             <p class="flex items-center gap-1.5"><i data-lucide="door-open" class="w-3.5 h-3.5 text-primary-500 shrink-0"></i> ${escapeHtml(room ? room.name : 'Bilik Mesyuarat')}</p>
@@ -2440,9 +2753,27 @@
         }
 
         // ==========================================
-        // DASHBOARD PENTADBIR
+        // DASHBOARD PENTADBIR & LENCANA NAVIGASI
         // ==========================================
         function updateBadges() {
+            const todayStr = getTodayStr();
+            const myActiveUpcomingCount = bookings.filter(b => b.mine && b.status !== 'rejected' && b.date >= todayStr).length;
+            const myBadge = document.getElementById('mybookings-badge');
+            const mobMyBadge = document.getElementById('mob-mybookings-badge');
+            if (currentUser && myActiveUpcomingCount > 0) {
+                if (myBadge) {
+                    myBadge.textContent = myActiveUpcomingCount;
+                    myBadge.classList.remove('hidden');
+                }
+                if (mobMyBadge) {
+                    mobMyBadge.textContent = myActiveUpcomingCount;
+                    mobMyBadge.classList.remove('hidden');
+                }
+            } else {
+                if (myBadge) myBadge.classList.add('hidden');
+                if (mobMyBadge) mobMyBadge.classList.add('hidden');
+            }
+
             const pendingCount = bookings.filter(b => b.status === 'pending').length;
             const badge = document.getElementById('pending-badge');
             const mobBadge = document.getElementById('mob-pending-badge');
@@ -2688,6 +3019,7 @@
         function renderAll() {
             renderSchedule();
             renderRooms();
+            renderMyBookings();
             renderAdminDashboard();
         }
 
@@ -2962,7 +3294,7 @@
                 </div>
             ` : `
                 <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
-                    ${b.mine && b.status !== 'rejected' ? `<button type="button" onclick="cancelMyBooking('${escapeHtml(b.id)}')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-amber-50 text-amber-700">Batalkan Tempahan Saya</button>` : ''}
+                    ${b.mine && b.status !== 'rejected' && b.date >= getTodayStr() ? `<button type="button" onclick="cancelMyBooking('${escapeHtml(b.id)}')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-amber-50 text-amber-700 hover:bg-amber-100">Batalkan Tempahan Saya</button>` : ''}
                     <button type="button" onclick="closeDetailModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">Tutup</button>
                 </div>
             `;
