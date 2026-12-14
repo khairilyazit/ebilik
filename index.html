@@ -1,15 +1,14 @@
 <!DOCTYPE html>
-<!-- e-Bilik: Sistem Tempahan Bilik Mesyuarat -->
+<!-- e-Bilik: Sistem Tempahan Bilik Mesyuarat (Google Sheets Edition) -->
 <html lang="ms">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>e-Bilik — Sistem Tempahan Bilik Mesyuarat</title>
+    <title>e-Bilik — Sistem Tempahan Bilik Mesyuarat (Google Sheets)</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Lucide Icons CDN -->
     <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
     <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -78,6 +77,10 @@
 
                 <!-- Butang Tindakan Utama & Kawalan Peranan -->
                 <div class="flex items-center gap-2">
+                    <button type="button" id="gs-setup-nav-btn" onclick="openGsConfigModal()" title="Tetapan Sambungan Google Sheet" class="hidden p-2 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold items-center gap-1.5">
+                        <i data-lucide="sheet" class="w-4 h-4"></i>
+                        <span class="hidden lg:inline">Sambung Sheet</span>
+                    </button>
                     <div id="auth-controls" class="flex items-center gap-2">
                         <!-- Status pengguna & butang log masuk/keluar dijana oleh JS -->
                     </div>
@@ -140,6 +143,9 @@
                     <button onclick="goToToday()" class="px-3.5 py-2 rounded-xl bg-primary-50 text-primary-700 hover:bg-primary-100 text-sm font-semibold transition-colors">
                         Hari Ini
                     </button>
+                    <button onclick="refreshData(true)" class="p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 transition-colors" title="Muat Semula Data Google Sheet">
+                        <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                    </button>
                 </div>
             </div>
 
@@ -171,17 +177,20 @@
                 </div>
             </div>
 
-            <!-- Senarai Tempahan Hari Ini -->
+            <!-- Ringkasan Tempahan Semasa (30 Hari Dari Tarikh Semasa) -->
             <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-                <div class="flex items-center justify-between mb-4">
-                    <h3 class="font-bold text-slate-900 flex items-center gap-2">
-                        <i data-lucide="list-checks" class="w-4 h-4 text-primary-600"></i>
-                        Ringkasan Tempahan Tarikh Dipilih
-                    </h3>
-                    <span id="daily-booking-count" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">0 tempahan</span>
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                            <i data-lucide="list-checks" class="w-4 h-4 text-primary-600"></i>
+                            Ringkasan Tempahan Semasa
+                        </h3>
+                        <p id="upcoming-range-label" class="text-xs text-slate-500 mt-0.5">Senarai tempahan dalam tempoh 30 hari ke hadapan dari tarikh semasa.</p>
+                    </div>
+                    <span id="daily-booking-count" class="self-start sm:self-center text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">0 tempahan</span>
                 </div>
                 <div id="daily-bookings-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                    <!-- Kad tempahan harian dijana oleh JS -->
+                    <!-- Kad tempahan 30 hari dijana oleh JS -->
                 </div>
             </div>
         </section>
@@ -225,12 +234,16 @@
                 <div>
                     <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 text-indigo-200 text-xs font-semibold mb-2">
                         <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
-                        Akses Pentadbir Disahkan
+                        Akses Pentadbir Disahkan (Google Sheets)
                     </div>
                     <h2 class="text-xl sm:text-2xl font-bold">Dashboard Pentadbir</h2>
-                    <p class="text-sm text-slate-300 mt-0.5">Urus kelulusan tempahan, pantau kadar penggunaan, dan selenggara bilik mesyuarat.</p>
+                    <p class="text-sm text-slate-300 mt-0.5">Urus kelulusan tempahan baharu, pantau rekod, dan selenggara bilik mesyuarat.</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2 self-start sm:self-center">
+                    <button type="button" onclick="openGsConfigModal()" class="bg-white/10 hover:bg-white/20 text-white border border-white/20 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors flex items-center gap-2">
+                        <i data-lucide="sheet" class="w-4 h-4 text-emerald-300"></i>
+                        Tetapan Google Sheet
+                    </button>
                     <button onclick="openRoomModal()" class="bg-white text-slate-900 hover:bg-indigo-50 px-4 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition-colors flex items-center gap-2">
                         <i data-lucide="plus" class="w-4 h-4"></i>
                         Tambah Bilik Baharu
@@ -261,7 +274,7 @@
                 </button>
             </div>
 
-            <!-- SUB-PANEL 1: RINGKASAN, BILIK & TEMPAHAN -->
+            <!-- SUB-PANEL 1: RINGKASAN, KELULUSAN, BILIK & TEMPAHAN -->
             <div id="admin-panel-overview" class="space-y-6">
                 <!-- Kad Statistik KPI -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -310,16 +323,21 @@
                     </div>
                 </div>
 
-                <!-- Carta Penggunaan & Pengurusan Bilik -->
+                <!-- Senarai Tempahan Pending & Pengurusan Bilik -->
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    <!-- Bilangan Tempahan Mengikut Bilik -->
+                    <!-- Kad Senarai Tempahan Menunggu Kelulusan (Pending) -->
                     <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-                        <h3 class="font-bold text-slate-900 flex items-center gap-2 mb-4">
-                            <i data-lucide="bar-chart-3" class="w-4 h-4 text-primary-600"></i>
-                            Kadar Penggunaan Mengikut Bilik
-                        </h3>
-                        <div id="admin-utilization-chart" class="space-y-4">
-                            <!-- Bar carta dijana oleh JS -->
+                        <div class="flex items-center justify-between gap-2 mb-4">
+                            <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                                <i data-lucide="hourglass" class="w-4 h-4 text-amber-500"></i>
+                                Tempahan Menunggu Kelulusan
+                            </h3>
+                            <span id="admin-pending-card-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">
+                                0 menunggu
+                            </span>
+                        </div>
+                        <div id="admin-pending-list" class="space-y-3 max-h-72 overflow-y-auto pr-1">
+                            <!-- Senarai tempahan pending dijana oleh JS -->
                         </div>
                     </div>
 
@@ -352,8 +370,11 @@
                                 <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
                                 <input type="text" id="admin-search" oninput="renderAdminDashboard()" placeholder="Cari tajuk / penganjur..." class="pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-primary-500 outline-none w-48 sm:w-56">
                             </div>
-                            <button type="button" onclick="exportBookingsToCSV()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold">Eksport (.csv)</button>
-<select id="admin-status-filter" onchange="renderAdminDashboard()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 focus:ring-2 focus:ring-primary-500 outline-none">
+                            <button type="button" onclick="exportBookingsToCSV()" class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold flex items-center gap-1.5">
+                                <i data-lucide="download" class="w-3.5 h-3.5 text-emerald-600"></i>
+                                Eksport (.csv)
+                            </button>
+                            <select id="admin-status-filter" onchange="renderAdminDashboard()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 focus:ring-2 focus:ring-primary-500 outline-none">
                                 <option value="all">Semua Status</option>
                                 <option value="pending">Menunggu</option>
                                 <option value="confirmed">Disahkan</option>
@@ -395,9 +416,12 @@
                         <div class="flex flex-wrap items-center gap-2">
                             <div class="relative">
                                 <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                                <input type="text" id="user-search" oninput="renderUsersTable()" placeholder="Cari nama / ID / jabatan..." class="pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-primary-500 outline-none w-48 sm:w-56">
+                                <input type="text" id="user-search" oninput="renderUsersTable()" placeholder="Cari nama / e-mel / jabatan..." class="pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-primary-500 outline-none w-48 sm:w-56">
                             </div>
-                            <button type="button" onclick="openAccountModal()" class="px-3.5 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs sm:text-sm font-semibold">Tambah User</button>
+                            <button type="button" onclick="openAccountModal()" class="px-3.5 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5">
+                                <i data-lucide="user-plus" class="w-4 h-4"></i>
+                                Tambah User
+                            </button>
                         </div>
                     </div>
                     <div class="overflow-x-auto">
@@ -459,7 +483,7 @@
                                 <i data-lucide="file-clock" class="w-4 h-4 text-amber-600"></i>
                                 Rekod Log Audit Sistem
                             </h3>
-                            <p class="text-xs text-slate-500 mt-0.5">Jejak setiap aktiviti sistem secara automatik (timestamp, actor, action, booking_id, detail).</p>
+                            <p class="text-xs text-slate-500 mt-0.5">Jejak setiap aktiviti sistem secara automatik di dalam tab AuditLog Google Sheets.</p>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
                             <div class="relative">
@@ -472,6 +496,7 @@
                                     <option value="CREATE_BOOKING">CREATE_BOOKING</option>
                                     <option value="APPROVE_BOOKING">APPROVE_BOOKING</option>
                                     <option value="REJECT_BOOKING">REJECT_BOOKING</option>
+                                    <option value="CANCEL_BOOKING">CANCEL_BOOKING</option>
                                     <option value="DELETE_BOOKING">DELETE_BOOKING</option>
                                 </optgroup>
                                 <optgroup label="Pengurusan Bilik">
@@ -479,13 +504,13 @@
                                     <option value="UPDATE_ROOM">UPDATE_ROOM</option>
                                     <option value="DELETE_ROOM">DELETE_ROOM</option>
                                 </optgroup>
-                                <optgroup label="Akaun Pengguna &amp; Pentadbir">
+                                <optgroup label="Akaun &amp; E-mel">
                                     <option value="ADD_USER">ADD_USER</option>
+                                    <option value="APPROVE_USER">APPROVE_USER</option>
                                     <option value="UPDATE_USER">UPDATE_USER</option>
-                                    <option value="DELETE_USER">DELETE_USER</option>
-                                    <option value="ADD_ADMIN">ADD_ADMIN</option>
                                     <option value="UPDATE_ADMIN">UPDATE_ADMIN</option>
-                                    <option value="DELETE_ADMIN">DELETE_ADMIN</option>
+                                    <option value="EMAIL_ERROR">EMAIL_ERROR</option>
+                                    <option value="EMAIL_SKIPPED">EMAIL_SKIPPED</option>
                                 </optgroup>
                             </select>
                             <button onclick="exportAuditToCSV()" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold flex items-center gap-1.5">
@@ -518,8 +543,8 @@
     <!-- Footer -->
     <footer class="border-t border-slate-200 bg-white mt-auto">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-            <p>&copy; 2026 e-Bilik — Sistem Tempahan Bilik Mesyuarat.</p>
-            <p id="storage-status-text" class="flex items-center gap-1.5">Data disimpan secara automatik dalam storan pelayar anda.</p>
+            <p>&copy; 2026 e-Bilik — Sistem Tempahan Bilik Mesyuarat (Google Sheets Edition).</p>
+            <p id="storage-status-text" class="flex items-center gap-1.5">Data disimpan di Google Sheets.</p>
         </div>
     </footer>
 
@@ -548,8 +573,8 @@
                 <!-- Tarikh & Masa -->
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Tarikh *</label>
-                        <input type="date" id="book-date" required onchange="checkLiveConflict()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none">
+                        <label id="book-date-label" class="block text-xs font-semibold text-slate-700 mb-1.5">Tarikh *</label>
+                        <input type="date" id="book-date" required onchange="onBookDateChange()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1.5">Masa Mula *</label>
@@ -558,6 +583,97 @@
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1.5">Masa Tamat *</label>
                         <select id="book-end" required onchange="checkLiveConflict()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none"></select>
+                    </div>
+                </div>
+
+                <!-- Tetapan Tempahan Berulang (Khas Admin & Super Admin Sahaja) -->
+                <div id="recurring-admin-section" class="hidden rounded-2xl border border-indigo-200 bg-indigo-50/50 p-4 space-y-3.5">
+                    <div class="flex items-center justify-between gap-3">
+                        <label for="rec-enabled" class="flex items-center gap-2.5 cursor-pointer select-none">
+                            <input type="checkbox" id="rec-enabled" onchange="onRecurringToggle()" class="w-4 h-4 rounded text-primary-600 focus:ring-primary-500 border-slate-300">
+                            <div>
+                                <span class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                                    <i data-lucide="repeat" class="w-3.5 h-3.5 text-indigo-600"></i>
+                                    Jadikan Tempahan Berulang
+                                </span>
+                                <span class="block text-[11px] text-slate-500">Khas untuk Admin &amp; Super Admin (Maks 52 sesi / 1 tahun)</span>
+                            </div>
+                        </label>
+                        <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-[10px] font-bold shrink-0">Admin Sahaja</span>
+                    </div>
+
+                    <div id="rec-options-body" class="hidden pt-3 border-t border-indigo-200/70 space-y-3.5">
+                        <!-- Corak Kekerapan & Tempoh Tamat -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Corak Ulangan *</label>
+                                <select id="rec-frequency" onchange="onRecFrequencyChange()" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-medium focus:ring-2 focus:ring-primary-500 outline-none">
+                                    <option value="weekly_days">Setiap Minggu (Pilih Hari)</option>
+                                    <option value="biweekly_days">Selang 2 Minggu (Pilih Hari)</option>
+                                    <option value="monthly_date">Bulanan (Tarikh Hari Bulan Sama)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Penamat Siri *</label>
+                                <select id="rec-end-mode" onchange="onRecEndModeChange()" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-medium focus:ring-2 focus:ring-primary-500 outline-none">
+                                    <option value="count">Mengikut Bilangan Sesi</option>
+                                    <option value="until">Sehingga Tarikh Akhir</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Pilihan Hari-Hari Tertentu -->
+                        <div id="rec-days-wrap" class="space-y-2">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <label class="text-[11px] font-semibold text-slate-700">Pilih Hari-Hari Tertentu *</label>
+                                <div class="flex items-center gap-1.5 text-[10px] font-semibold">
+                                    <button type="button" onclick="setRecDaysPreset([1,2,3,4,5])" class="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-600 hover:border-indigo-300 hover:text-indigo-700">Isn–Jum</button>
+                                    <button type="button" onclick="setRecDaysPreset([1,2,3,4,5,6,0])" class="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-600 hover:border-indigo-300 hover:text-indigo-700">Setiap Hari</button>
+                                    <button type="button" onclick="setRecDaysPreset('start_day')" class="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-600 hover:border-indigo-300 hover:text-indigo-700">Ikut Tarikh Mula</button>
+                                </div>
+                            </div>
+                            <div id="rec-days-buttons" class="grid grid-cols-7 gap-1.5">
+                                <!-- Butang hari Isn - Aha dijana oleh JS -->
+                            </div>
+                        </div>
+
+                        <!-- Input Bilangan Sesi / Tarikh Akhir -->
+                        <div id="rec-count-wrap">
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="text-[11px] font-semibold text-slate-700">Bilangan Sesi Tempahan *</label>
+                                <span class="text-[10px] text-slate-500">Min: 2 · Maks: 52 sesi</span>
+                            </div>
+                            <input type="number" id="rec-count" min="2" max="52" value="4" oninput="checkLiveConflict()" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold focus:ring-2 focus:ring-primary-500 outline-none">
+                        </div>
+
+                        <div id="rec-until-wrap" class="hidden">
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="text-[11px] font-semibold text-slate-700">Ulang Sehingga Tarikh Akhir *</label>
+                                <span class="text-[10px] text-slate-500">Maks: 1 tahun (52 sesi)</span>
+                            </div>
+                            <input type="date" id="rec-until" onchange="checkLiveConflict()" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold focus:ring-2 focus:ring-primary-500 outline-none">
+                        </div>
+
+                        <!-- Pratonton Senarai Tarikh Siri -->
+                        <div id="rec-preview-box" class="bg-white rounded-xl border border-slate-200 p-3 space-y-2">
+                            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                                <span class="font-bold text-slate-700">Pratonton Siri Tarikh:</span>
+                                <span id="rec-preview-summary" class="font-semibold text-slate-500">-</span>
+                            </div>
+                            <div id="rec-preview-list" class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto pr-1">
+                                <!-- Cip tarikh siri dijana oleh JS -->
+                            </div>
+                        </div>
+
+                        <!-- Pilihan Langkau Tarikh Bertindih -->
+                        <div id="rec-skip-wrap" class="hidden rounded-xl bg-amber-50 border border-amber-300 p-3">
+                            <label for="rec-skip-conflicts" class="flex items-start gap-2.5 cursor-pointer select-none text-xs text-amber-900">
+                                <input type="checkbox" id="rec-skip-conflicts" onchange="checkLiveConflict()" class="mt-0.5 w-4 h-4 rounded text-amber-600 focus:ring-amber-500 border-amber-400">
+                                <span id="rec-skip-label" class="leading-relaxed font-medium">
+                                    Langkau tarikh yang bertindih dan teruskan menempah slot yang kosong sahaja.
+                                </span>
+                            </label>
+                        </div>
                     </div>
                 </div>
 
@@ -602,7 +718,7 @@
                     <button type="button" onclick="closeBookingModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Batal</button>
                     <button type="submit" id="book-submit-btn" class="px-5 py-2 rounded-xl text-sm font-semibold bg-primary-600 hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed text-white shadow-sm flex items-center gap-1.5">
                         <i data-lucide="send" class="w-4 h-4"></i>
-                        Hantar Tempahan
+                        <span id="book-submit-label">Hantar Tempahan</span>
                     </button>
                 </div>
             </form>
@@ -639,7 +755,7 @@
                     <i data-lucide="door-open" class="w-5 h-5 text-primary-600"></i>
                     Tambah Bilik Mesyuarat
                 </h3>
-                <button onclick="closeRoomModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-200/50">
+                <button type="button" onclick="closeRoomModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-200/50">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
@@ -693,14 +809,14 @@
                 </div>
             </div>
             <div class="flex justify-end gap-2">
-                <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Batal</button>
-                <button id="confirm-action-btn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white">Ya, Teruskan</button>
+                <button type="button" onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Batal</button>
+                <button type="button" id="confirm-action-btn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white">Ya, Teruskan</button>
             </div>
         </div>
     </div>
 
     <!-- ========================================== -->
-    <!-- MODAL 5: LOG MASUK (PENGGUNA & PENTADBIR)  -->
+    <!-- MODAL 5: LOG MASUK & PENDAFTARAN           -->
     <!-- ========================================== -->
     <div id="login-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[60] hidden items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-md w-full shadow-xl border border-slate-200 overflow-hidden">
@@ -709,7 +825,7 @@
                     <i data-lucide="lock" class="w-5 h-5 text-primary-600"></i>
                     Log Masuk Sistem e-Bilik
                 </h3>
-                <button onclick="closeLoginModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-200/50">
+                <button type="button" onclick="closeLoginModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-200/50">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
@@ -717,14 +833,21 @@
             <form id="login-form" onsubmit="handleLoginSubmit(event)" class="p-6 space-y-4">
                 <div id="login-error" class="hidden rounded-xl p-3 text-xs bg-rose-50 border border-rose-200 text-rose-700 flex items-center gap-2">
                     <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
-                    <span id="login-error-msg">ID pengguna atau kata laluan tidak sah.</span>
+                    <span id="login-error-msg">E-mel atau kata laluan tidak sah.</span>
                 </div>
 
                 <div id="signup-fields" class="hidden space-y-4">
-                    <label class="block text-xs font-semibold text-slate-700">Nama Penuh<input id="signup-name" maxlength="100" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm"></label>
-                    <label class="block text-xs font-semibold text-slate-700">Jabatan / Organisasi<input id="signup-dept" maxlength="100" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm"></label>
+                    <label class="block text-xs font-semibold text-slate-700">Nama Penuh
+                        <input id="signup-name" maxlength="100" class="mt-1.5 w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none">
+                    </label>
+                    <label class="block text-xs font-semibold text-slate-700">Jabatan / Organisasi
+                        <input id="signup-dept" maxlength="100" class="mt-1.5 w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none">
+                    </label>
                 </div>
-                <label class="block text-xs font-semibold text-slate-700">E-mel<input type="email" id="login-email" required autocomplete="email" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm"></label>
+
+                <label class="block text-xs font-semibold text-slate-700">E-mel
+                    <input type="email" id="login-email" required autocomplete="email" placeholder="nama@moh.gov.my" class="mt-1.5 w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none">
+                </label>
 
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1.5">Kata Laluan</label>
@@ -732,40 +855,100 @@
                 </div>
 
                 <div class="flex justify-between text-xs font-semibold text-primary-600">
-                    <button type="button" id="auth-toggle" onclick="setAuthMode(authMode === 'login' ? 'signup' : 'login')">Daftar</button>
+                    <button type="button" id="auth-toggle" onclick="setAuthMode(authMode === 'login' ? 'signup' : 'login')">Belum ada akaun? Daftar</button>
                     <button type="button" onclick="forgotPassword()">Lupa kata laluan?</button>
                 </div>
 
                 <div class="pt-2 flex justify-end gap-2">
                     <button type="button" onclick="closeLoginModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Batal</button>
-                    <button type="submit" id="auth-submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-primary-600 text-white">Log Masuk</button>
+                    <button type="submit" id="auth-submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-primary-600 hover:bg-primary-700 text-white">Log Masuk</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <div id="password-modal" class="fixed inset-0 bg-slate-900/50 z-[60] hidden items-center justify-center p-4">
-        <form id="password-form" onsubmit="handlePasswordSubmit(event)" class="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4">
-            <label class="block text-sm font-semibold">Kata laluan baharu (min. 8 aksara)<input type="password" id="new-password" required minlength="8" autocomplete="new-password" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm"></label>
+    <!-- ========================================== -->
+    <!-- MODAL 6: TUKAR KATA LALUAN                 -->
+    <!-- ========================================== -->
+    <div id="password-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[60] hidden items-center justify-center p-4">
+        <form id="password-form" onsubmit="handlePasswordSubmit(event)" class="bg-white rounded-2xl max-w-sm w-full shadow-xl border border-slate-200 p-6 space-y-4">
+            <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="key-round" class="w-5 h-5 text-primary-600"></i>
+                Tukar Kata Laluan
+            </h3>
+            <label class="block text-xs font-semibold text-slate-700">Kata laluan baharu (min. 8 aksara)
+                <input type="password" id="new-password" required minlength="8" autocomplete="new-password" class="mt-1.5 w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none">
+            </label>
             <div class="flex justify-end gap-2">
-                <button type="button" onclick="showModal('password-modal', false)" class="px-4 py-2 text-sm">Batal</button>
-                <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-primary-600 text-white">Simpan</button>
+                <button type="button" onclick="showModal('password-modal', false)" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Batal</button>
+                <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-primary-600 hover:bg-primary-700 text-white">Simpan</button>
             </div>
         </form>
     </div>
 
-    <div id="account-modal" class="fixed inset-0 bg-slate-900/50 z-[60] hidden items-center justify-center p-4">
-        <form id="account-form" onsubmit="handleAddAccount(event)" class="bg-white rounded-2xl max-w-sm w-full p-6 space-y-3 text-xs font-semibold text-slate-700">
-            <h3 class="text-base font-bold text-slate-900">Tambah User</h3>
-            <label class="block">Nama Penuh<input id="acc-name" required maxlength="100" class="w-full mt-1 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm"></label>
-            <label class="block">E-mel (digunakan untuk log masuk)<input type="email" id="acc-email" required autocomplete="off" class="w-full mt-1 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm"></label>
-            <label class="block">Jabatan / Organisasi<input id="acc-dept" required maxlength="100" class="w-full mt-1 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm"></label>
-            <label class="block">Kata Laluan Sementara (min. 8 aksara)<input type="password" id="acc-password" required minlength="8" autocomplete="new-password" class="w-full mt-1 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm"></label>
+    <!-- ========================================== -->
+    <!-- MODAL 7: TAMBAH AKAUN USER                 -->
+    <!-- ========================================== -->
+    <div id="account-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[60] hidden items-center justify-center p-4">
+        <form id="account-form" onsubmit="handleAddAccount(event)" class="bg-white rounded-2xl max-w-sm w-full shadow-xl border border-slate-200 p-6 space-y-3 text-xs font-semibold text-slate-700">
+            <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="user-plus" class="w-5 h-5 text-primary-600"></i>
+                Tambah User Baharu
+            </h3>
+            <label class="block">Nama Penuh
+                <input id="acc-name" required maxlength="100" class="w-full mt-1 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none">
+            </label>
+            <label class="block">E-mel (digunakan untuk log masuk &amp; notifikasi)
+                <input type="email" id="acc-email" required autocomplete="off" class="w-full mt-1 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none">
+            </label>
+            <label class="block">Jabatan / Organisasi
+                <input id="acc-dept" required maxlength="100" class="w-full mt-1 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none">
+            </label>
+            <label class="block">Kata Laluan Sementara (min. 8 aksara)
+                <input type="password" id="acc-password" required minlength="8" autocomplete="new-password" class="w-full mt-1 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none">
+            </label>
             <div class="flex justify-end gap-2 pt-2">
-                <button type="button" onclick="showModal('account-modal', false)" class="px-4 py-2 text-sm">Batal</button>
-                <button type="submit" class="px-4 py-2 rounded-xl text-sm bg-primary-600 text-white">Cipta</button>
+                <button type="button" onclick="showModal('account-modal', false)" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Batal</button>
+                <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-primary-600 hover:bg-primary-700 text-white">Cipta</button>
             </div>
         </form>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 8: TETAPAN SAMBUNGAN GOOGLE SHEET    -->
+    <!-- ========================================== -->
+    <div id="gs-config-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[60] hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full shadow-xl border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+                <h3 class="font-bold text-slate-900 flex items-center gap-2 text-sm sm:text-base">
+                    <i data-lucide="sheet" class="w-5 h-5 text-emerald-600"></i>
+                    Tetapan Sambungan Google Sheets (Web App)
+                </h3>
+                <button type="button" onclick="showModal('gs-config-modal', false)" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-200/50">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="handleSaveGsUrl(event)" class="p-6 space-y-4">
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    Masukkan URL <strong>Google Apps Script Web App</strong> (berakhir dengan <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono">/exec</code>). Untuk kegunaan di Google Sites tanpa konfigurasi berulang, tetapkan juga nilai <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono">DEFAULT_GAS_URL</code> di dalam kod HTML.
+                </p>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Google Apps Script Web App URL *</label>
+                    <input type="url" id="gs-url-input" required placeholder="https://script.google.com/macros/s/.../exec" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-mono focus:ring-2 focus:ring-primary-500 outline-none">
+                </div>
+                <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-[11px] text-slate-600 space-y-1">
+                    <p class="font-bold text-slate-800">Akaun Super Admin Asal (Cetakan Pertama):</p>
+                    <p>E-mel: <code class="font-mono text-primary-700">admin@ebilik.my</code> · Kata Laluan: <code class="font-mono text-primary-700">Admin1234!</code></p>
+                </div>
+                <div class="flex justify-end gap-2 pt-1">
+                    <button type="button" onclick="showModal('gs-config-modal', false)" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100">Tutup</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-primary-600 hover:bg-primary-700 text-white flex items-center gap-1.5">
+                        <i data-lucide="save" class="w-4 h-4"></i>
+                        Simpan &amp; Sambung
+                    </button>
+                </div>
+            </form>
+        </div>
     </div>
 
     <!-- Container Notifikasi Toast -->
@@ -776,15 +959,91 @@
     <!-- ========================================== -->
     <script>
         // ==========================================
-        // TETAPAN & UTILITI TARIKH / MASA / TEKS
+        // TETAPAN GOOGLE SHEETS WEB APP URL
         // ==========================================
-        // Isi dua nilai ini (Supabase: Project Settings > API). Kunci "anon" memang untuk umum.
-        // JANGAN sekali-kali letak kunci "service_role" di sini.
-        const SUPABASE_URL = 'https://hwgsfeixtjwpddkxazgd.supabase.co';
-        const SUPABASE_ANON_KEY = 'sb_publishable_3hTBwySqIbFuMBcgQ2Ug8A_yI20Dgsr';
+        // Tampal URL Web App Google Apps Script anda di sini (https://script.google.com/macros/s/.../exec)
+        const DEFAULT_GAS_URL = 'PASTE_GOOGLE_APPS_SCRIPT_WEB_APP_URL_DI_SINI';
+
+        const LS_GAS_URL_KEY = 'ebilik_gas_webapp_url';
+        const LS_TOKEN_KEY = 'ebilik_gs_auth_token';
 
         const START_HOUR = 8;
         const END_HOUR = 18;
+        const MAX_RECURRING_SESSIONS = 52;
+        const MAX_RECURRING_DAYS_SPAN = 365;
+
+        const WEEKDAY_OPTIONS = [
+            { day: 1, short: 'Isn', full: 'Isnin' },
+            { day: 2, short: 'Sel', full: 'Selasa' },
+            { day: 3, short: 'Rab', full: 'Rabu' },
+            { day: 4, short: 'Kha', full: 'Khamis' },
+            { day: 5, short: 'Jum', full: 'Jumaat' },
+            { day: 6, short: 'Sab', full: 'Sabtu' },
+            { day: 0, short: 'Aha', full: 'Ahad' }
+        ];
+
+        function safeStorageGet(key) {
+            try { return localStorage.getItem(key) || ''; } catch (e) { return ''; }
+        }
+
+        function safeStorageSet(key, val) {
+            try {
+                if (val) localStorage.setItem(key, val);
+                else localStorage.removeItem(key);
+            } catch (e) {}
+        }
+
+        let memoryAuthToken = '';
+
+        function getGasUrl() {
+            const saved = safeStorageGet(LS_GAS_URL_KEY).trim();
+            if (saved && saved.startsWith('https://script.google.com/')) return saved;
+            if (DEFAULT_GAS_URL && DEFAULT_GAS_URL.startsWith('https://script.google.com/')) return DEFAULT_GAS_URL;
+            return '';
+        }
+
+        function getAuthToken() {
+            return safeStorageGet(LS_TOKEN_KEY) || memoryAuthToken;
+        }
+
+        function setAuthToken(token) {
+            memoryAuthToken = token || '';
+            safeStorageSet(LS_TOKEN_KEY, token || '');
+        }
+
+        function generateUUID() {
+            if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+                return window.crypto.randomUUID();
+            }
+            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+                const r = (Math.random() * 16) | 0;
+                const v = c === 'x' ? r : ((r & 0x3) | 0x8);
+                return v.toString(16);
+            });
+        }
+
+        function parseLocalDate(dateStr) {
+            const clean = normalizeDateStr(dateStr);
+            const [y, m, d] = clean.split('-').map(Number);
+            return new Date(y, (m || 1) - 1, d || 1);
+        }
+
+        function formatShortDateMalay(dateStr) {
+            try {
+                const d = parseLocalDate(dateStr);
+                return d.toLocaleDateString('ms-MY', {
+                    weekday: 'short',
+                    day: '2-digit',
+                    month: 'short'
+                });
+            } catch (e) {
+                return dateStr;
+            }
+        }
+
+        function sameId(a, b) {
+            return a !== null && a !== undefined && b !== null && b !== undefined && String(a) === String(b);
+        }
 
         function getTodayStr() {
             const now = new Date();
@@ -792,6 +1051,41 @@
             const mm = String(now.getMonth() + 1).padStart(2, '0');
             const dd = String(now.getDate()).padStart(2, '0');
             return `${yyyy}-${mm}-${dd}`;
+        }
+
+        function addDaysStr(dateStr, days) {
+            const clean = normalizeDateStr(dateStr);
+            const [y, m, d] = clean.split('-').map(Number);
+            const dateObj = new Date(y, (m || 1) - 1, d || 1);
+            dateObj.setDate(dateObj.getDate() + days);
+            const yyyy = dateObj.getFullYear();
+            const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const dd = String(dateObj.getDate()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}`;
+        }
+
+        function getCurrentMonthBounds() {
+            const now = new Date();
+            const yyyy = now.getFullYear();
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            const lastDay = new Date(yyyy, now.getMonth() + 1, 0).getDate();
+            return {
+                start: `${yyyy}-${mm}-01`,
+                end: `${yyyy}-${mm}-${String(lastDay).padStart(2, '0')}`
+            };
+        }
+
+        function getPublicDateBounds() {
+            const month = getCurrentMonthBounds();
+            const today = getTodayStr();
+            const plus30 = addDaysStr(today, 30);
+            return {
+                start: month.start < today ? month.start : today,
+                end: month.end > plus30 ? month.end : plus30,
+                monthStart: month.start,
+                monthEnd: month.end,
+                plus30
+            };
         }
 
         function formatDateMalay(dateStr) {
@@ -826,7 +1120,6 @@
             }
         }
 
-        // Menormalkan nilai tarikh (termasuk rentetan ISO daripada Google Sheets) kepada YYYY-MM-DD
         function normalizeDateStr(val) {
             if (!val) return getTodayStr();
             const str = String(val).trim();
@@ -843,13 +1136,10 @@
                     const dd = String(parsed.getDate()).padStart(2, '0');
                     return `${yyyy}-${mm}-${dd}`;
                 }
-            } catch (e) {
-                console.warn('Gagal menormalkan tarikh:', val, e);
-            }
+            } catch (e) {}
             return str;
         }
 
-        // Menormalkan nilai masa (termasuk rentetan ISO 1899-12-30 daripada Google Sheets) kepada HH:mm
         function normalizeTimeStr(val) {
             if (!val) return '09:00';
             const str = String(val).trim();
@@ -859,28 +1149,7 @@
                 const mm = String(Math.min(59, Math.max(0, Number(timeMatch[2])))).padStart(2, '0');
                 return `${hh}:${mm}`;
             }
-            try {
-                const parsed = new Date(str);
-                if (!isNaN(parsed.getTime())) {
-                    const hh = String(parsed.getHours()).padStart(2, '0');
-                    const mm = String(parsed.getMinutes()).padStart(2, '0');
-                    return `${hh}:${mm}`;
-                }
-            } catch (e) {
-                console.warn('Gagal menormalkan masa:', val, e);
-            }
             return '09:00';
-        }
-
-        // Memastikan setiap rekod tempahan mempunyai format tarikh, masa & kapasiti yang konsisten
-        function normalizeBookingRecord(b) {
-            if (!b || typeof b !== 'object') return b;
-            return Object.assign({}, b, {
-                date: normalizeDateStr(b.date),
-                startTime: normalizeTimeStr(b.startTime),
-                endTime: normalizeTimeStr(b.endTime),
-                attendees: Math.max(1, parseInt(b.attendees, 10) || 1)
-            });
         }
 
         function timeToMinutes(t) {
@@ -898,8 +1167,12 @@
                 .replace(/'/g, '&#39;');
         }
 
+        function renderIcons() {
+            if (window.lucide) window.lucide.createIcons();
+        }
+
         // ==========================================
-        // KEADAAN (STATE) & DATA AWAL
+        // KEADAAN (STATE) & KLIEN API GOOGLE SHEETS
         // ==========================================
         let rooms = [];
         let bookings = [];
@@ -911,112 +1184,232 @@
         let currentAdminSubTab = 'overview';
         let confirmCallback = null;
         let currentUser = null;
+        let authMode = 'login';
+        let selectedRecDays = [1];
+        let busy = false;
 
-        const db = (SUPABASE_URL.startsWith('https://') && !SUPABASE_URL.includes('YOUR-'))
-            ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
-
-        // Data hanya datang daripada pelayan; tiada salinan disimpan atau dimuat naik semula
-        async function refreshData() {
-            if (!db) return;
-            const { data: { session } } = await db.auth.getSession();
-            let profile = null, failed = false;
-            const get = async query => {
-                const { data, error } = await query;
-                if (error) { failed = true; console.error(error); }
-                return data || [];
-            };
-            if (session) {
-                profile = (await get(db.from('profiles').select('*').eq('id', session.user.id)))[0] || null;
+        async function gsCall(action, payload = {}) {
+            const url = getGasUrl();
+            if (!url) {
+                return { ok: false, error: 'URL Google Apps Script belum ditetapkan.' };
             }
-            const active = profile && profile.status === 'active';
-            currentUser = active ? Object.assign({}, profile, { role: profile.role === 'user' ? 'user' : 'admin', level: profile.role }) : null;
-            const admin = isAdmin();
-            const [r, b, p, a] = await Promise.all([
-                active ? get(db.from('rooms').select('*').order('name')) : [],
-                active ? get(db.rpc('get_bookings')) : [],
-                admin ? get(db.from('profiles').select('*').order('name')) : [],
-                admin ? get(db.from('audit_log').select('*').order('id', { ascending: false }).limit(500)) : []
-            ]);
-            rooms = r;
-            bookings = b.map(x => ({
-                id: x.id, roomId: x.room_id, date: x.date, startTime: x.start_time.slice(0, 5), endTime: x.end_time.slice(0, 5),
-                title: x.title, organizer: x.organizer, dept: x.dept, attendees: x.attendees, notes: x.notes, status: x.status, mine: x.mine
-            }));
-            users = p.filter(x => x.role === 'user');
-            admins = p.filter(x => x.role !== 'user');
-            auditLogs = a;
-            renderAuthUI(profile);
-            renderAll();
-            setStatus(failed ? 'Gagal memuatkan data. Cuba muat semula.' : !session ? 'Sila log masuk untuk melihat jadual.'
-                : !active ? (profile && profile.status === 'inactive' ? 'Akaun anda telah dinyahaktifkan.' : 'Akaun anda menunggu kelulusan pentadbir.')
-                : '', failed);
+            const res = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(Object.assign({}, payload, {
+                    action,
+                    token: getAuthToken()
+                }))
+            });
+            return await res.json();
+        }
+
+        async function refreshData(showFeedback = false) {
+            const url = getGasUrl();
+            const setupNavBtn = document.getElementById('gs-setup-nav-btn');
+            if (setupNavBtn) {
+                setupNavBtn.classList.toggle('hidden', !!url);
+                setupNavBtn.classList.toggle('inline-flex', !url);
+            }
+
+            if (!url) {
+                setStatus('Sambungan Google Sheets belum ditetapkan. Klik butang "Sambung Sheet" di penjuru kanan atas untuk memasukkan URL Web App Google Apps Script.', true);
+                renderAuthUI(null);
+                renderAll();
+                return;
+            }
+
+            try {
+                const res = await gsCall('getInitData');
+                if (!res || !res.ok) {
+                    setStatus((res && res.error) || 'Gagal memuatkan data dari Google Sheets.', true);
+                    return;
+                }
+
+                const profile = res.profile || null;
+                if (!profile && getAuthToken()) {
+                    setAuthToken('');
+                }
+
+                const active = !!(profile && profile.status === 'active');
+                currentUser = active
+                    ? Object.assign({}, profile, {
+                        role: profile.role === 'user' ? 'user' : 'admin',
+                        level: profile.role
+                    })
+                    : null;
+
+                rooms = Array.isArray(res.rooms) ? res.rooms : [];
+                bookings = (Array.isArray(res.bookings) ? res.bookings : []).map(x => ({
+                    id: x.id,
+                    roomId: x.room_id,
+                    date: normalizeDateStr(x.date),
+                    startTime: normalizeTimeStr(x.start_time),
+                    endTime: normalizeTimeStr(x.end_time),
+                    title: x.title,
+                    organizer: x.organizer,
+                    dept: x.dept,
+                    attendees: x.attendees,
+                    notes: x.notes || '',
+                    status: x.status,
+                    mine: !!x.mine,
+                    seriesId: x.series_id || null
+                }));
+
+                const profilesList = Array.isArray(res.profiles) ? res.profiles : [];
+                users = profilesList.filter(x => x.role === 'user');
+                admins = profilesList.filter(x => x.role !== 'user');
+                auditLogs = Array.isArray(res.auditLogs) ? res.auditLogs : [];
+
+                if (!active) {
+                    const publicBounds = getPublicDateBounds();
+                    if (selectedDate < publicBounds.start || selectedDate > publicBounds.end) {
+                        selectedDate = getTodayStr();
+                    }
+                }
+
+                renderAuthUI(profile);
+                renderAll();
+
+                if (!profile) {
+                    setStatus('Paparan awam aktif (Tempahan Disahkan — Bulan Semasa & 30 Hari Ke Hadapan). Sila log masuk untuk membuat tempahan.');
+                } else if (!active) {
+                    setStatus(profile.status === 'inactive'
+                        ? 'Akaun anda telah dinyahaktifkan.'
+                        : 'Akaun anda menunggu kelulusan pentadbir. Anda masih boleh melihat tempahan yang telah disahkan.');
+                } else {
+                    setStatus('');
+                }
+
+                if (showFeedback) showToast('Data Google Sheets berjaya dikemas kini.', 'info');
+            } catch (err) {
+                console.error(err);
+                setStatus('Gagal menghubungi Web App Google Sheets. Pastikan URL Web App betul dan akses ditetapkan kepada "Anyone".', true);
+            }
         }
 
         function setStatus(message, isError = false) {
             const el = document.getElementById('app-notice');
-            el.textContent = message;
-            el.classList.toggle('hidden', !message);
-            document.getElementById('storage-status-text').textContent = isError ? 'Tidak dapat berhubung dengan pelayan.' : 'Data disimpan di pelayan.';
+            if (el) {
+                el.textContent = message;
+                el.classList.toggle('hidden', !message);
+            }
+            const statusText = document.getElementById('storage-status-text');
+            if (statusText) {
+                statusText.textContent = isError ? 'Tidak dapat berhubung dengan Google Sheets.' : 'Data disimpan di Google Sheets.';
+            }
         }
 
-        // Satu tindakan = satu permintaan; pelayan menyemak kebenaran dan pertindihan
-        let busy = false;
-        async function act(query, successMessage) {
-            if (!db || busy) return false;
+        async function act(actionName, payload, successMessage) {
+            if (!getGasUrl()) {
+                openGsConfigModal();
+                return false;
+            }
+            if (busy) return false;
             busy = true;
             try {
-                const { error } = await query;
-                if (error) {
-                    const known = { '23P01': 'Slot ini baru sahaja ditempah atau bertindih.', '23503': 'Bilik ini mempunyai rekod tempahan. Tukar kepada Penyelenggaraan.', '42501': 'Akses ditolak.' };
-                    showToast(known[error.code] || error.message, 'error');
-                } else if (successMessage) {
-                    showToast(successMessage, 'success');
+                const res = await gsCall(actionName, payload);
+                if (!res || !res.ok) {
+                    const known = {
+                        '23P01': 'Slot ini baru sahaja ditempah atau bertindih.',
+                        '23503': 'Bilik ini mempunyai rekod tempahan. Tukar kepada Penyelenggaraan.',
+                        '42501': 'Akses ditolak.'
+                    };
+                    showToast((res && known[res.code]) || (res && res.error) || 'Ralat pemprosesan di Google Sheets.', 'error');
+                    await refreshData();
+                    return false;
                 }
+                if (successMessage) showToast(successMessage, 'success');
                 await refreshData();
-                return !error;
+                return true;
+            } catch (err) {
+                showToast('Ralat rangkaian semasa menghubungi Google Sheets.', 'error');
+                return false;
             } finally {
                 busy = false;
             }
         }
 
-        // ---------- Akaun ----------
-        function isAdmin() { return !!currentUser && currentUser.role === 'admin'; }
-        function canManageRooms() { return isAdmin(); }
+        // ==========================================
+        // TETAPAN URL WEB APP GOOGLE SHEETS
+        // ==========================================
+        function openGsConfigModal() {
+            const input = document.getElementById('gs-url-input');
+            if (input) input.value = getGasUrl();
+            showModal('gs-config-modal', true);
+            renderIcons();
+        }
+
+        async function handleSaveGsUrl(event) {
+            event.preventDefault();
+            const val = document.getElementById('gs-url-input').value.trim();
+            if (!val.startsWith('https://script.google.com/')) {
+                showToast('Sila masukkan URL Google Apps Script yang sah (https://script.google.com/...).', 'error');
+                return;
+            }
+            safeStorageSet(LS_GAS_URL_KEY, val);
+            showModal('gs-config-modal', false);
+            showToast('URL Google Sheets disimpan. Menyambung...', 'info');
+            await refreshData(true);
+        }
+
+        // ==========================================
+        // PENGESAHAN & KAWALAN PERANAN
+        // ==========================================
+        function isAdmin() {
+            return !!currentUser && currentUser.role === 'admin';
+        }
+
+        function canManageRooms() {
+            return isAdmin();
+        }
 
         function renderAuthUI(profile) {
             ['nav-admin', 'mob-nav-admin'].forEach(id => {
                 const el = document.getElementById(id);
+                if (!el) return;
                 el.classList.toggle('hidden', !isAdmin());
                 el.classList.toggle('flex', isAdmin());
             });
             if (!isAdmin() && currentTab === 'admin') switchTab('schedule');
+
             const controls = document.getElementById('auth-controls');
+            if (!controls) return;
             const button = 'px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold';
             controls.innerHTML = profile ? `
                 <span class="hidden sm:inline text-xs font-semibold text-slate-800 max-w-[140px] truncate">${escapeHtml(profile.name)}</span>
-                <button onclick="openPasswordModal()" class="${button}">Kata Laluan</button>
-                <button onclick="handleLogout()" class="${button}">Keluar</button>
-            ` : `<button onclick="openLoginModal()" class="${button}">Log Masuk</button>`;
+                <button type="button" onclick="openPasswordModal()" class="${button}">Kata Laluan</button>
+                <button type="button" onclick="handleLogout()" class="${button}">Keluar</button>
+            ` : `<button type="button" onclick="openLoginModal()" class="${button}">Log Masuk</button>`;
         }
 
         function showModal(id, show) {
             const modal = document.getElementById(id);
+            if (!modal) return;
             modal.classList.toggle('hidden', !show);
             modal.classList.toggle('flex', show);
         }
+
         function openLoginModal() {
-            document.getElementById('login-form').reset();
+            if (!getGasUrl()) return openGsConfigModal();
+            const form = document.getElementById('login-form');
+            if (form) form.reset();
             setAuthMode('login');
             showModal('login-modal', true);
+            renderIcons();
         }
-        function closeLoginModal() { showModal('login-modal', false); }
 
-        let authMode = 'login';
+        function closeLoginModal() {
+            showModal('login-modal', false);
+        }
+
         function setAuthMode(mode) {
             authMode = mode;
             const signup = mode === 'signup';
             document.getElementById('signup-fields').classList.toggle('hidden', !signup);
-            ['signup-name', 'signup-dept'].forEach(id => document.getElementById(id).required = signup);
+            ['signup-name', 'signup-dept'].forEach(id => {
+                document.getElementById(id).required = signup;
+            });
             document.getElementById('login-password').minLength = signup ? 8 : 0;
             document.getElementById('auth-submit').textContent = signup ? 'Daftar' : 'Log Masuk';
             document.getElementById('auth-toggle').textContent = signup ? 'Sudah ada akaun? Log masuk' : 'Belum ada akaun? Daftar';
@@ -1030,139 +1423,233 @@
 
         async function handleLoginSubmit(event) {
             event.preventDefault();
-            if (!db) return showAuthError('Supabase belum ditetapkan. Lihat README.');
+            if (!getGasUrl()) return showAuthError('URL Google Sheets belum ditetapkan.');
             const email = document.getElementById('login-email').value.trim();
             const password = document.getElementById('login-password').value;
-            const result = authMode === 'signup'
-                ? await db.auth.signUp({ email, password, options: {
-                    emailRedirectTo: location.origin + location.pathname,
-                    data: { name: document.getElementById('signup-name').value.trim(), dept: document.getElementById('signup-dept').value.trim() } } })
-                : await db.auth.signInWithPassword({ email, password });
-            if (result.error) return showAuthError(result.error.message);
-            closeLoginModal();
-            if (authMode === 'signup') showToast('Akaun didaftarkan. Sila tunggu kelulusan pentadbir.', 'success');
-            await refreshData();
+            const submitBtn = document.getElementById('auth-submit');
+            submitBtn.disabled = true;
+
+            try {
+                const res = authMode === 'signup'
+                    ? await gsCall('signup', {
+                        email,
+                        password,
+                        name: document.getElementById('signup-name').value.trim(),
+                        dept: document.getElementById('signup-dept').value.trim()
+                    })
+                    : await gsCall('login', { email, password });
+
+                if (!res || !res.ok) {
+                    return showAuthError((res && res.error) || 'Gagal mengesahkan akaun.');
+                }
+
+                setAuthToken(res.token);
+                closeLoginModal();
+                if (authMode === 'signup') {
+                    showToast('Akaun didaftarkan di Google Sheets. Sila tunggu kelulusan pentadbir.', 'success');
+                } else {
+                    showToast('Berjaya log masuk.', 'success');
+                }
+                await refreshData();
+            } catch (err) {
+                showAuthError('Gagal menghubungi pelayan Google Apps Script.');
+            } finally {
+                submitBtn.disabled = false;
+            }
         }
 
         async function forgotPassword() {
             const email = document.getElementById('login-email').value.trim();
-            if (!db || !email) return showAuthError('Masukkan e-mel anda dahulu.');
-            const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
-            if (error) return showAuthError(error.message);
-            closeLoginModal();
-            showToast('Jika e-mel itu berdaftar, pautan tetapan semula telah dihantar.', 'info');
+            if (!email) return showAuthError('Masukkan e-mel anda dahulu.');
+            try {
+                const res = await gsCall('forgotPassword', { email });
+                if (!res || !res.ok) return showAuthError((res && res.error) || 'Gagal menghantar e-mel.');
+                closeLoginModal();
+                showToast('Jika e-mel berdaftar, kata laluan sementara telah dihantar ke peti masuk anda.', 'info');
+            } catch (err) {
+                showAuthError('Ralat sambungan ke Google Sheets.');
+            }
         }
 
         function openPasswordModal() {
             document.getElementById('password-form').reset();
             showModal('password-modal', true);
+            renderIcons();
         }
+
         async function handlePasswordSubmit(event) {
             event.preventDefault();
-            const { error } = await db.auth.updateUser({ password: document.getElementById('new-password').value });
-            if (error) return showToast(error.message, 'error');
-            showModal('password-modal', false);
-            showToast('Kata laluan telah ditukar.', 'success');
+            const newPassword = document.getElementById('new-password').value;
+            if (await act('changePassword', { newPassword }, 'Kata laluan telah ditukar.')) {
+                showModal('password-modal', false);
+            }
         }
 
         async function handleLogout() {
-            await db.auth.signOut();
+            try {
+                await gsCall('logout');
+            } catch (e) {}
+            setAuthToken('');
+            currentUser = null;
             await refreshData();
+            showToast('Anda telah log keluar.', 'info');
         }
 
-        // ---------- Pengurusan akaun ----------
+        // ==========================================
+        // PENGURUSAN AKAUN USER & ADMIN
+        // ==========================================
         function openAccountModal() {
             document.getElementById('account-form').reset();
             showModal('account-modal', true);
+            renderIcons();
         }
 
         async function handleAddAccount(event) {
             event.preventDefault();
-            if (!isAdmin() || busy) return;
-            const value = id => document.getElementById(id).value.trim();
-            // Klien berasingan supaya sesi pentadbir tidak diganti oleh akaun baharu
-            const temp = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY,
-                { auth: { persistSession: false, autoRefreshToken: false, storageKey: 'ebilik-create-user' } });
-            const { data, error } = await temp.auth.signUp({
-                email: value('acc-email'),
-                password: document.getElementById('acc-password').value,
-                options: { data: { name: value('acc-name'), dept: value('acc-dept') } }
-            });
-            if (error) return showToast(error.message, 'error');
-            if (!data.session) return showToast('Matikan "Confirm email" dalam Supabase dahulu (lihat README).', 'error');
-            // Akaun yang dicipta pentadbir terus aktif
-            if (await act(db.rpc('set_account', { p_id: data.user.id, p_role: 'user', p_status: 'active' }), 'User berjaya dicipta dan diaktifkan.')) {
+            if (!isAdmin()) return;
+            const payload = {
+                name: document.getElementById('acc-name').value.trim(),
+                email: document.getElementById('acc-email').value.trim(),
+                dept: document.getElementById('acc-dept').value.trim(),
+                password: document.getElementById('acc-password').value
+            };
+            if (await act('adminCreateUser', payload, 'User berjaya dicipta dan diaktifkan dalam Google Sheets.')) {
                 showModal('account-modal', false);
             }
         }
 
         function accountRow(a) {
-            const me = currentUser && a.id === currentUser.id;
+            const me = currentUser && sameId(a.id, currentUser.id);
             const superAdmin = currentUser && currentUser.level === 'super_admin';
             const editable = !me && (superAdmin || a.role === 'user');
-            const statusLabel = { active: 'Aktif', pending: 'Menunggu', inactive: 'Nyahaktif' }[a.status];
+            const statusLabel = { active: 'Aktif', pending: 'Menunggu', inactive: 'Nyahaktif' }[a.status] || a.status;
             const next = a.status === 'active' ? 'inactive' : 'active';
             const button = 'px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-200 hover:bg-slate-100 text-slate-700';
             const roleSelect = superAdmin && !me
-                ? `<select onchange="setAccount('${a.id}', this.value, '${a.status}')" class="border border-slate-200 rounded-lg text-xs px-2 py-1">
-                    ${['user', 'admin', 'super_admin'].map(r => `<option value="${r}" ${r === a.role ? 'selected' : ''}>${r}</option>`).join('')}</select>` : '';
+                ? `<select onchange="setAccount('${escapeHtml(a.id)}', this.value, '${escapeHtml(a.status)}')" class="border border-slate-200 rounded-lg text-xs px-2 py-1">
+                    ${['user', 'admin', 'super_admin'].map(r => `<option value="${r}" ${r === a.role ? 'selected' : ''}>${r}</option>`).join('')}</select>`
+                : '';
             return `<tr class="hover:bg-slate-50/70">
                 <td class="px-5 py-3.5"><div class="font-bold text-slate-900">${escapeHtml(a.name)}${me ? ' (Anda)' : ''}</div></td>
                 <td class="px-5 py-3.5 text-xs text-slate-700">${escapeHtml(a.email)}</td>
                 <td class="px-5 py-3.5 text-xs text-slate-600">${escapeHtml(a.dept)}<div class="font-semibold text-indigo-600">${escapeHtml(a.role)}</div></td>
-                <td class="px-5 py-3.5 text-xs font-bold">${statusLabel}</td>
+                <td class="px-5 py-3.5 text-xs font-bold">${escapeHtml(statusLabel)}</td>
                 <td class="px-5 py-3.5 text-right"><div class="inline-flex gap-1.5">${roleSelect}
-                    ${editable ? `<button onclick="setAccount('${a.id}', '${a.role}', '${next}')" class="${button}">${next === 'active' ? (a.status === 'pending' ? 'Luluskan' : 'Aktifkan') : 'Nyahaktif'}</button>` : ''}
+                    ${editable ? `<button type="button" onclick="setAccount('${escapeHtml(a.id)}', '${escapeHtml(a.role)}', '${next}')" class="${button}">${next === 'active' ? (a.status === 'pending' ? 'Luluskan' : 'Aktifkan') : 'Nyahaktif'}</button>` : ''}
                 </div></td></tr>`;
         }
+
         function setAccount(id, role, status) {
-            return act(db.rpc('set_account', { p_id: id, p_role: role, p_status: status }), 'Akaun dikemas kini.');
+            return act('setAccount', { id, role, status }, 'Akaun dikemas kini.');
         }
+
         function renderUsersTable() {
-            const q = document.getElementById('user-search').value.toLowerCase();
+            const tbody = document.getElementById('admin-users-tbody');
+            if (!tbody) return;
+            const q = (document.getElementById('user-search')?.value || '').toLowerCase();
             const list = users.filter(u => [u.name, u.email, u.dept].join(' ').toLowerCase().includes(q));
-            document.getElementById('admin-users-tbody').innerHTML = list.map(accountRow).join('')
+            tbody.innerHTML = list.map(accountRow).join('')
                 || '<tr><td colspan="5" class="px-5 py-8 text-center text-slate-400 text-xs">Tiada rekod pengguna ditemui.</td></tr>';
         }
+
         function renderAdminsTable() {
-            document.getElementById('admin-admins-tbody').innerHTML = admins.map(accountRow).join('');
+            const tbody = document.getElementById('admin-admins-tbody');
+            if (!tbody) return;
+            tbody.innerHTML = admins.map(accountRow).join('')
+                || '<tr><td colspan="5" class="px-5 py-8 text-center text-slate-400 text-xs">Tiada rekod pentadbir ditemui.</td></tr>';
         }
 
-        // ---------- Tempahan ----------
+        // ==========================================
+        // TINDAKAN TEMPAHAN & BILIK
+        // ==========================================
         async function updateBookingStatus(id, status) {
-            if (await act(db.rpc('set_booking_status', { p_id: id, p_status: status }), 'Status tempahan dikemas kini.')) closeDetailModal();
+            const b = bookings.find(item => sameId(item.id, id));
+            const targetId = b ? b.id : id;
+            const successMsg = status === 'confirmed'
+                ? 'Tempahan diluluskan & e-mel pengesahan dihantar kepada pemohon.'
+                : 'Status tempahan dikemas kini.';
+            if (await act('setBookingStatus', { id: targetId, status }, successMsg)) {
+                closeDetailModal();
+            }
         }
+
         function requestDeleteBooking(id) {
-            openConfirmModal('Padam Rekod Tempahan?', 'Rekod ini akan dipadam terus.', async () => {
-                if (await act(db.from('bookings').delete().eq('id', id), 'Rekod tempahan telah dipadam.')) closeDetailModal();
-            });
-        }
-        function cancelMyBooking(id) {
-            openConfirmModal('Batalkan Tempahan?', 'Slot ini akan dibuka semula kepada orang lain.', async () => {
-                if (await act(db.rpc('cancel_my_booking', { p_id: id }), 'Tempahan anda telah dibatalkan.')) closeDetailModal();
+            const b = bookings.find(item => sameId(item.id, id));
+            const targetId = b ? b.id : id;
+            openConfirmModal('Padam Rekod Tempahan?', 'Baris rekod ini akan dipadam terus dari Google Sheets.', async () => {
+                if (await act('deleteBooking', { id: targetId }, 'Rekod tempahan telah dipadam.')) {
+                    closeDetailModal();
+                }
             });
         }
 
-        // ---------- Bilik ----------
-        function upcomingCount(roomId) {
-            return bookings.filter(b => b.roomId === roomId && b.date >= getTodayStr() && b.status !== 'rejected').length;
+        function cancelMyBooking(id) {
+            const b = bookings.find(item => sameId(item.id, id));
+            const targetId = b ? b.id : id;
+            openConfirmModal('Batalkan Tempahan?', 'Slot ini akan dibuka semula kepada orang lain.', async () => {
+                if (await act('cancelMyBooking', { id: targetId }, 'Tempahan anda telah dibatalkan.')) {
+                    closeDetailModal();
+                }
+            });
         }
+
+        function requestCancelBookingSeries(seriesId, fromDate) {
+            if (!isAdmin() || !seriesId) return;
+            const targets = bookings.filter(item => item.seriesId === seriesId && item.date >= fromDate && item.status !== 'rejected');
+            const count = targets.length;
+            openConfirmModal(
+                'Batalkan Siri Tempahan?',
+                `Sebanyak ${count} sesi aktif dalam siri ini (bermula ${formatDateMalay(fromDate)} dan ke hadapan) akan dibatalkan.`,
+                async () => {
+                    if (await act('cancelBookingSeries', { series_id: seriesId, from_date: fromDate }, `${count} sesi dalam siri berjaya dibatalkan.`)) {
+                        closeDetailModal();
+                    }
+                }
+            );
+        }
+
+        function requestDeleteBookingSeries(seriesId, fromDate) {
+            if (!isAdmin() || !seriesId) return;
+            const targets = bookings.filter(item => item.seriesId === seriesId && item.date >= fromDate);
+            const count = targets.length;
+            openConfirmModal(
+                'Padam Siri Tempahan?',
+                `Sebanyak ${count} rekod sesi dalam siri ini (bermula ${formatDateMalay(fromDate)} dan ke hadapan) akan dipadam terus dari Google Sheets.`,
+                async () => {
+                    if (await act('deleteBookingSeries', { series_id: seriesId, from_date: fromDate }, `${count} rekod sesi dalam siri telah dipadam.`)) {
+                        closeDetailModal();
+                    }
+                }
+            );
+        }
+
+        function upcomingCount(roomId) {
+            return bookings.filter(b => sameId(b.roomId, roomId) && b.date >= getTodayStr() && b.status !== 'rejected').length;
+        }
+
         function warnUpcoming(roomId) {
             const n = upcomingCount(roomId);
             if (n) showToast(`Perhatian: ${n} tempahan akan datang bagi bilik ini masih aktif. Sila semak.`, 'error');
         }
+
         async function toggleRoomStatus(id) {
-            const room = rooms.find(r => r.id === id);
-            const status = room.status === 'active' ? 'maintenance' : 'active';
-            if (await act(db.from('rooms').update({ status }).eq('id', id), 'Status bilik dikemas kini.') && status === 'maintenance') warnUpcoming(id);
+            const room = rooms.find(r => sameId(r.id, id));
+            if (!room) return;
+            const nextStatus = room.status === 'active' ? 'maintenance' : 'active';
+            if (await act('toggleRoomStatus', { id: room.id }, 'Status bilik dikemas kini.') && nextStatus === 'maintenance') {
+                warnUpcoming(room.id);
+            }
         }
+
         function requestDeleteRoom(id) {
+            const room = rooms.find(r => sameId(r.id, id));
+            const targetId = room ? room.id : id;
             openConfirmModal('Padam Bilik Mesyuarat?', 'Bilik yang mempunyai rekod tempahan tidak boleh dipadam.', () =>
-                act(db.from('rooms').delete().eq('id', id), 'Bilik telah dipadam.'));
+                act('deleteRoom', { id: targetId }, 'Bilik telah dipadam.'));
         }
 
         // ==========================================
-        // NAVIGASI TAB & SUB-TAB PENTADBIR
+        // NAVIGASI TAB, SUB-TAB & KAWALAN TARIKH
         // ==========================================
         function switchTab(tab) {
             if (tab === 'admin' && !isAdmin()) {
@@ -1178,7 +1665,7 @@
                 const mobBtn = document.getElementById(`mob-nav-${t}`);
 
                 if (t === tab) {
-                    section.classList.remove('hidden');
+                    if (section) section.classList.remove('hidden');
                     if (btn) {
                         btn.classList.add('bg-white', 'text-primary-600', 'shadow-sm');
                         btn.classList.remove('text-slate-600');
@@ -1188,7 +1675,7 @@
                         mobBtn.classList.remove('text-slate-500');
                     }
                 } else {
-                    section.classList.add('hidden');
+                    if (section) section.classList.add('hidden');
                     if (btn) {
                         btn.classList.remove('bg-white', 'text-primary-600', 'shadow-sm');
                         btn.classList.add('text-slate-600');
@@ -1209,13 +1696,17 @@
                 const panel = document.getElementById(`admin-panel-${s}`);
                 const btn = document.getElementById(`admin-subtab-${s}`);
                 if (s === sub) {
-                    panel.classList.remove('hidden');
-                    btn.classList.add('bg-primary-600', 'text-white', 'shadow-sm');
-                    btn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+                    if (panel) panel.classList.remove('hidden');
+                    if (btn) {
+                        btn.classList.add('bg-primary-600', 'text-white', 'shadow-sm');
+                        btn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+                    }
                 } else {
-                    panel.classList.add('hidden');
-                    btn.classList.remove('bg-primary-600', 'text-white', 'shadow-sm');
-                    btn.classList.add('text-slate-600', 'hover:bg-slate-100');
+                    if (panel) panel.classList.add('hidden');
+                    if (btn) {
+                        btn.classList.remove('bg-primary-600', 'text-white', 'shadow-sm');
+                        btn.classList.add('text-slate-600', 'hover:bg-slate-100');
+                    }
                 }
             });
 
@@ -1223,26 +1714,31 @@
             if (sub === 'admin') renderAdminsTable();
             if (sub === 'audit') renderAuditTable();
             if (sub === 'overview') renderAdminDashboard();
-            lucide.createIcons();
+            renderIcons();
         }
 
-        // ==========================================
-        // KAWALAN TARIKH JADUAL
-        // ==========================================
         function changeDate(days) {
-            const [y, m, d] = selectedDate.split('-').map(Number);
-            const dateObj = new Date(y, m - 1, d);
-            dateObj.setDate(dateObj.getDate() + days);
-            const yyyy = dateObj.getFullYear();
-            const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
-            const dd = String(dateObj.getDate()).padStart(2, '0');
-            selectedDate = `${yyyy}-${mm}-${dd}`;
+            let nextDate = addDaysStr(selectedDate, days);
+            if (!currentUser) {
+                const bounds = getPublicDateBounds();
+                if (nextDate < bounds.start || nextDate > bounds.end) {
+                    showToast('Paparan tanpa log masuk dihadkan kepada bulan semasa dan 30 hari ke hadapan.', 'info');
+                    return;
+                }
+            }
+            selectedDate = nextDate;
             renderSchedule();
         }
 
         function onDatePickerChange(val) {
             if (!val) return;
-            selectedDate = val;
+            let nextDate = normalizeDateStr(val);
+            if (!currentUser) {
+                const bounds = getPublicDateBounds();
+                if (nextDate < bounds.start) nextDate = bounds.start;
+                if (nextDate > bounds.end) nextDate = bounds.end;
+            }
+            selectedDate = nextDate;
             renderSchedule();
         }
 
@@ -1252,16 +1748,214 @@
         }
 
         // ==========================================
-        // LOGIK PENGESANAN PERTINDIHAN (ANTI-OVERLAP)
+        // LOGIK TEMPAHAN BERULANG & ANTI-PERTINDIHAN
         // ==========================================
+        function isRecurringActive() {
+            return isAdmin() && !!document.getElementById('rec-enabled')?.checked;
+        }
+
+        function renderRecDayButtons() {
+            const container = document.getElementById('rec-days-buttons');
+            if (!container) return;
+            container.innerHTML = WEEKDAY_OPTIONS.map(opt => {
+                const active = selectedRecDays.includes(opt.day);
+                const cls = active
+                    ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+                    : 'bg-white text-slate-600 border-slate-200 hover:border-indigo-300';
+                return `<button type="button" onclick="toggleRecDay(${opt.day})" title="${opt.full}" class="py-2 rounded-xl text-[11px] font-bold border transition-all ${cls}">${opt.short}</button>`;
+            }).join('');
+        }
+
+        function toggleRecDay(dayNum) {
+            if (selectedRecDays.includes(dayNum)) {
+                selectedRecDays = selectedRecDays.filter(d => d !== dayNum);
+            } else {
+                selectedRecDays = [...selectedRecDays, dayNum];
+            }
+            renderRecDayButtons();
+            checkLiveConflict();
+        }
+
+        function setRecDaysPreset(preset) {
+            if (preset === 'start_day') {
+                const startVal = document.getElementById('book-date').value || getTodayStr();
+                selectedRecDays = [parseLocalDate(startVal).getDay()];
+            } else if (Array.isArray(preset)) {
+                selectedRecDays = [...preset];
+            }
+            renderRecDayButtons();
+            checkLiveConflict();
+        }
+
+        function syncRecUntilBounds() {
+            const startVal = normalizeDateStr(document.getElementById('book-date').value || getTodayStr());
+            const untilInput = document.getElementById('rec-until');
+            if (!untilInput) return;
+            const maxUntil = addDaysStr(startVal, MAX_RECURRING_DAYS_SPAN);
+            untilInput.min = startVal;
+            untilInput.max = maxUntil;
+            if (!untilInput.value || untilInput.value < startVal) {
+                untilInput.value = addDaysStr(startVal, 28);
+            } else if (untilInput.value > maxUntil) {
+                untilInput.value = maxUntil;
+            }
+        }
+
+        function onBookDateChange() {
+            syncRecUntilBounds();
+            checkLiveConflict();
+        }
+
+        function onRecurringToggle() {
+            const checkbox = document.getElementById('rec-enabled');
+            const body = document.getElementById('rec-options-body');
+            const dateLabel = document.getElementById('book-date-label');
+            const skipCheck = document.getElementById('rec-skip-conflicts');
+
+            if (!isAdmin()) {
+                if (checkbox) checkbox.checked = false;
+                if (body) body.classList.add('hidden');
+                return;
+            }
+
+            const enabled = !!checkbox?.checked;
+            if (body) body.classList.toggle('hidden', !enabled);
+            if (dateLabel) dateLabel.textContent = enabled ? 'Tarikh Mula Siri *' : 'Tarikh *';
+            if (skipCheck) skipCheck.checked = false;
+
+            if (enabled) {
+                const startVal = document.getElementById('book-date').value || getTodayStr();
+                const startDay = parseLocalDate(startVal).getDay();
+                if (selectedRecDays.length === 0) {
+                    selectedRecDays = [startDay];
+                }
+                syncRecUntilBounds();
+                renderRecDayButtons();
+            }
+
+            checkLiveConflict();
+        }
+
+        function onRecFrequencyChange() {
+            const freq = document.getElementById('rec-frequency').value;
+            const daysWrap = document.getElementById('rec-days-wrap');
+            if (daysWrap) {
+                daysWrap.classList.toggle('hidden', freq === 'monthly_date');
+            }
+            checkLiveConflict();
+        }
+
+        function onRecEndModeChange() {
+            const mode = document.getElementById('rec-end-mode').value;
+            document.getElementById('rec-count-wrap').classList.toggle('hidden', mode !== 'count');
+            document.getElementById('rec-until-wrap').classList.toggle('hidden', mode !== 'until');
+            syncRecUntilBounds();
+            checkLiveConflict();
+        }
+
+        function getMondayTimestamp(dateObj) {
+            const d = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+            const day = d.getDay();
+            const diffToMon = day === 0 ? -6 : 1 - day;
+            d.setDate(d.getDate() + diffToMon);
+            return d.getTime();
+        }
+
+        function getRecurringPlan(startDateStr) {
+            const freq = document.getElementById('rec-frequency').value;
+            const endMode = document.getElementById('rec-end-mode').value;
+            const rawCount = parseInt(document.getElementById('rec-count').value, 10);
+            const untilDateStr = document.getElementById('rec-until').value;
+            const hardMaxDateStr = addDaysStr(startDateStr, MAX_RECURRING_DAYS_SPAN);
+
+            if ((freq === 'weekly_days' || freq === 'biweekly_days') && selectedRecDays.length === 0) {
+                return { error: 'Sila pilih sekurang-kurangnya satu hari dalam seminggu untuk corak ulangan ini.', dates: [], capped: false };
+            }
+
+            if (endMode === 'count') {
+                if (isNaN(rawCount) || rawCount < 2 || rawCount > MAX_RECURRING_SESSIONS) {
+                    return { error: `Bilangan sesi berulang mestilah antara 2 hingga ${MAX_RECURRING_SESSIONS} sesi.`, dates: [], capped: false };
+                }
+            } else {
+                if (!untilDateStr) {
+                    return { error: 'Sila pilih tarikh akhir bagi tempahan berulang.', dates: [], capped: false };
+                }
+                if (untilDateStr < startDateStr) {
+                    return { error: 'Tarikh akhir ulangan mestilah sama atau selepas tarikh mula siri.', dates: [], capped: false };
+                }
+                if (untilDateStr > hardMaxDateStr) {
+                    return { error: 'Tarikh akhir ulangan tidak boleh melebihi had maksimum 1 tahun (365 hari) dari tarikh mula.', dates: [], capped: false };
+                }
+            }
+
+            const targetLimit = endMode === 'count' ? rawCount : MAX_RECURRING_SESSIONS;
+            const maxScanDateStr = endMode === 'until' ? untilDateStr : hardMaxDateStr;
+            const dates = [];
+            let capped = false;
+
+            if (freq === 'monthly_date') {
+                const startObj = parseLocalDate(startDateStr);
+                const anchorDay = startObj.getDate();
+                for (let mOffset = 0; mOffset < 24; mOffset++) {
+                    const targetMonth = new Date(startObj.getFullYear(), startObj.getMonth() + mOffset, 1);
+                    const daysInMonth = new Date(targetMonth.getFullYear(), targetMonth.getMonth() + 1, 0).getDate();
+                    if (anchorDay > daysInMonth) continue;
+
+                    const yyyy = targetMonth.getFullYear();
+                    const mm = String(targetMonth.getMonth() + 1).padStart(2, '0');
+                    const dd = String(anchorDay).padStart(2, '0');
+                    const candidate = `${yyyy}-${mm}-${dd}`;
+
+                    if (candidate < startDateStr) continue;
+                    if (candidate > maxScanDateStr || candidate > hardMaxDateStr) break;
+
+                    if (dates.length >= targetLimit) {
+                        if (endMode === 'until') capped = true;
+                        break;
+                    }
+                    dates.push(candidate);
+                }
+            } else {
+                const startObj = parseLocalDate(startDateStr);
+                const baseMondayMs = getMondayTimestamp(startObj);
+                const msPerWeek = 7 * 24 * 60 * 60 * 1000;
+
+                for (let offset = 0; offset <= MAX_RECURRING_DAYS_SPAN; offset++) {
+                    const candidateStr = addDaysStr(startDateStr, offset);
+                    if (candidateStr > maxScanDateStr || candidateStr > hardMaxDateStr) break;
+
+                    const candidateObj = parseLocalDate(candidateStr);
+                    const dow = candidateObj.getDay();
+                    if (!selectedRecDays.includes(dow)) continue;
+
+                    if (freq === 'biweekly_days') {
+                        const weekDiff = Math.round((getMondayTimestamp(candidateObj) - baseMondayMs) / msPerWeek);
+                        if (weekDiff % 2 !== 0) continue;
+                    }
+
+                    if (dates.length >= targetLimit) {
+                        if (endMode === 'until') capped = true;
+                        break;
+                    }
+                    dates.push(candidateStr);
+                }
+            }
+
+            if (dates.length === 0) {
+                return { error: 'Tiada tarikh sepadan ditemui dalam julat tarikh yang dipilih. Sila semak pilihan hari atau tarikh akhir.', dates: [], capped: false };
+            }
+
+            return { error: null, dates, capped };
+        }
+
         function findConflictingBooking(roomId, date, startTime, endTime, excludeBookingId = null) {
             const newStart = timeToMinutes(startTime);
             const newEnd = timeToMinutes(endTime);
 
             return bookings.find(b => {
-                if (b.id === excludeBookingId) return false;
+                if (excludeBookingId !== null && sameId(b.id, excludeBookingId)) return false;
                 if (b.status === 'rejected') return false;
-                if (b.roomId !== roomId || b.date !== date) return false;
+                if (!sameId(b.roomId, roomId) || b.date !== date) return false;
 
                 const existStart = timeToMinutes(b.startTime);
                 const existEnd = timeToMinutes(b.endTime);
@@ -1269,7 +1963,36 @@
             });
         }
 
-        // Semakan masa nyata: penyelenggaraan, tarikh lampau, julat masa, kapasiti bilik & anti-pertindihan
+        function evaluateSeriesAvailability(roomId, dates, startTime, endTime) {
+            const today = getTodayStr();
+            const nowMinutes = new Date().getHours() * 60 + new Date().getMinutes();
+            const validDates = [];
+            const conflicts = [];
+
+            dates.forEach(d => {
+                if (d === today && timeToMinutes(startTime) < nowMinutes) {
+                    conflicts.push({ date: d, reason: 'Masa telah berlalu hari ini' });
+                    return;
+                }
+                const hit = findConflictingBooking(roomId, d, startTime, endTime);
+                if (hit) {
+                    conflicts.push({
+                        date: d,
+                        reason: `${hit.title} (${hit.startTime}–${hit.endTime})`
+                    });
+                } else {
+                    validDates.push(d);
+                }
+            });
+
+            return { validDates, conflicts };
+        }
+
+        function setSubmitButtonLabel(text) {
+            const lbl = document.getElementById('book-submit-label');
+            if (lbl) lbl.textContent = text;
+        }
+
         function checkLiveConflict() {
             const roomId = document.getElementById('book-room').value;
             const date = document.getElementById('book-date').value;
@@ -1283,9 +2006,9 @@
             const msg = document.getElementById('conflict-message');
             const submitBtn = document.getElementById('book-submit-btn');
 
-            const room = rooms.find(r => r.id === roomId);
+            const room = rooms.find(r => sameId(r.id, roomId));
+            setSubmitButtonLabel('Hantar Tempahan');
 
-            // Kemas kini petunjuk had kapasiti bilik secara dinamik
             if (room && capacityHint) {
                 capacityHint.textContent = `Maks: ${room.capacity} org`;
                 attendeesInput.max = room.capacity;
@@ -1312,62 +2035,143 @@
                 'bg-amber-50', 'border-amber-200', 'text-amber-800'
             );
 
-            // 1. Semak status penyelenggaraan bilik
             if (room && room.status !== 'active') {
                 banner.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-800');
                 icon.setAttribute('data-lucide', 'wrench');
                 msg.innerHTML = `<strong>Bilik Dalam Penyelenggaraan:</strong> ${escapeHtml(room.name)} tidak boleh ditempah buat masa ini.`;
                 submitBtn.disabled = true;
-                lucide.createIcons();
+                renderIcons();
                 return;
             }
 
-            // 2. Sekat tarikh lampau
             const today = getTodayStr();
             if (date < today) {
                 banner.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-800');
                 icon.setAttribute('data-lucide', 'calendar-off');
-                msg.innerHTML = `<strong>Tarikh Lampau Tidak Dibenarkan:</strong> Tarikh pilihan (${escapeHtml(formatDateMalay(date))}) telah berlalu. Sila pilih tarikh hari ini atau akan datang.`;
+                msg.innerHTML = `<strong>Tarikh Lampau Tidak Dibenarkan:</strong> Tarikh pilihan (${escapeHtml(formatDateMalay(date))}) telah berlalu.`;
                 submitBtn.disabled = true;
-                lucide.createIcons();
+                renderIcons();
                 return;
             }
 
-            // 3. Semak julat masa mula & tamat
             if (timeToMinutes(endTime) <= timeToMinutes(startTime)) {
                 banner.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-800');
                 icon.setAttribute('data-lucide', 'alert-circle');
                 msg.innerHTML = '<strong>Julat Masa Tidak Sah:</strong> Masa tamat mestilah lebih lewat daripada masa mula.';
                 submitBtn.disabled = true;
-                lucide.createIcons();
+                renderIcons();
                 return;
             }
 
-            // 4. Semak bilangan peserta & had kapasiti bilik
             if (isNaN(attendees) || attendees < 1) {
                 banner.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-800');
                 icon.setAttribute('data-lucide', 'users');
                 msg.innerHTML = '<strong>Bilangan Peserta Tidak Sah:</strong> Sila masukkan sekurang-kurangnya 1 orang peserta.';
                 submitBtn.disabled = true;
-                lucide.createIcons();
+                renderIcons();
                 return;
             }
 
             if (room && attendees > room.capacity) {
                 banner.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-800');
                 icon.setAttribute('data-lucide', 'users');
-                msg.innerHTML = `<strong>Melebihi Kapasiti Bilik!</strong> Bilangan peserta (${attendees} orang) melebihi kapasiti maksimum <em>${escapeHtml(room.name)}</em> (${room.capacity} orang). Sila kurangkan peserta atau pilih bilik yang lebih besar.`;
+                msg.innerHTML = `<strong>Melebihi Kapasiti Bilik!</strong> Bilangan peserta (${attendees} orang) melebihi kapasiti maksimum <em>${escapeHtml(room.name)}</em> (${room.capacity} orang).`;
                 submitBtn.disabled = true;
-                lucide.createIcons();
+                renderIcons();
                 return;
             }
 
-            // 5. Semak pertindihan tempahan sedia ada
+            if (isRecurringActive()) {
+                const previewList = document.getElementById('rec-preview-list');
+                const previewSummary = document.getElementById('rec-preview-summary');
+                const skipWrap = document.getElementById('rec-skip-wrap');
+                const skipCheckbox = document.getElementById('rec-skip-conflicts');
+                const skipLabel = document.getElementById('rec-skip-label');
+
+                const plan = getRecurringPlan(date);
+                if (plan.error) {
+                    if (previewSummary) previewSummary.textContent = 'Ralat tetapan';
+                    if (previewList) previewList.innerHTML = `<span class="text-[11px] text-rose-600">${escapeHtml(plan.error)}</span>`;
+                    if (skipWrap) skipWrap.classList.add('hidden');
+                    banner.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-800');
+                    icon.setAttribute('data-lucide', 'alert-circle');
+                    msg.innerHTML = `<strong>Tetapan Ulangan Tidak Sah:</strong> ${escapeHtml(plan.error)}`;
+                    submitBtn.disabled = true;
+                    renderIcons();
+                    return;
+                }
+
+                const evalRes = evaluateSeriesAvailability(roomId, plan.dates, startTime, endTime);
+                const totalCount = plan.dates.length;
+                const validCount = evalRes.validDates.length;
+                const conflictCount = evalRes.conflicts.length;
+                const conflictMap = {};
+                evalRes.conflicts.forEach(c => { conflictMap[c.date] = c.reason; });
+
+                if (previewSummary) {
+                    previewSummary.textContent = `${validCount} kosong · ${conflictCount} bertindih (Jumlah ${totalCount} sesi${plan.capped ? ', dihadkan 52' : ''})`;
+                }
+
+                if (previewList) {
+                    previewList.innerHTML = plan.dates.map(d => {
+                        const errReason = conflictMap[d];
+                        if (errReason) {
+                            return `<span title="Bertindih: ${escapeHtml(errReason)}" class="px-2 py-0.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-[10px] font-semibold flex items-center gap-1">✕ ${escapeHtml(formatShortDateMalay(d))}</span>`;
+                        }
+                        return `<span class="px-2 py-0.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-semibold flex items-center gap-1">✓ ${escapeHtml(formatShortDateMalay(d))}</span>`;
+                    }).join('');
+                }
+
+                if (conflictCount === 0) {
+                    if (skipWrap) skipWrap.classList.add('hidden');
+                    banner.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
+                    icon.setAttribute('data-lucide', 'check-circle-2');
+                    msg.innerHTML = `<strong>Semua ${validCount} Sesi Tersedia!</strong> Tiada pertindihan bagi keseluruhan siri di ${escapeHtml(room ? room.name : '')} (${startTime} – ${endTime}).`;
+                    setSubmitButtonLabel(`Tempah Siri (${validCount} Sesi)`);
+                    submitBtn.disabled = false;
+                } else if (validCount === 0) {
+                    if (skipWrap) skipWrap.classList.add('hidden');
+                    banner.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-800');
+                    icon.setAttribute('data-lucide', 'shield-alert');
+                    msg.innerHTML = `<strong>Semua ${totalCount} Tarikh Dalam Siri Bertindih!</strong> Tiada slot kosong tersedia pada masa ini. Sila pilih masa, hari, atau bilik lain.`;
+                    submitBtn.disabled = true;
+                } else {
+                    if (skipWrap) skipWrap.classList.remove('hidden');
+                    if (skipLabel) {
+                        skipLabel.innerHTML = `Langkau <strong>${conflictCount} tarikh yang bertindih</strong> dan teruskan menempah <strong>${validCount} tarikh yang kosong</strong> sahaja.`;
+                    }
+                    if (skipCheckbox && skipCheckbox.checked) {
+                        banner.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-800');
+                        icon.setAttribute('data-lucide', 'skip-forward');
+                        msg.innerHTML = `<strong>Mod Langkau Konflik Aktif:</strong> ${validCount} sesi kosong akan ditempah dan ${conflictCount} tarikh bertindih akan dilangkau secara automatik.`;
+                        setSubmitButtonLabel(`Tempah ${validCount} Sesi Kosong`);
+                        submitBtn.disabled = false;
+                    } else {
+                        banner.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-800');
+                        icon.setAttribute('data-lucide', 'alert-triangle');
+                        msg.innerHTML = `<strong>${conflictCount} daripada ${totalCount} tarikh bertindih.</strong> Tandakan kotak <em>"Langkau tarikh yang bertindih"</em> di atas untuk meneruskan tempahan bagi ${validCount} tarikh yang kosong.`;
+                        submitBtn.disabled = true;
+                    }
+                }
+
+                renderIcons();
+                return;
+            }
+
+            if (date === today && timeToMinutes(startTime) < (new Date().getHours() * 60 + new Date().getMinutes())) {
+                banner.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-800');
+                icon.setAttribute('data-lucide', 'clock');
+                msg.innerHTML = '<strong>Masa Telah Berlalu:</strong> Sila pilih masa mula yang akan datang bagi hari ini.';
+                submitBtn.disabled = true;
+                renderIcons();
+                return;
+            }
+
             const conflict = findConflictingBooking(roomId, date, startTime, endTime);
             if (conflict) {
                 banner.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-800');
                 icon.setAttribute('data-lucide', 'shield-alert');
-                msg.innerHTML = `<strong>Pertindihan Dikesan!</strong> Slot ini bertindih dengan <em>"${escapeHtml(conflict.title)}"</em> (${conflict.startTime} – ${conflict.endTime}) oleh ${escapeHtml(conflict.organizer)}. Sila pilih masa atau bilik lain.`;
+                msg.innerHTML = `<strong>Pertindihan Dikesan!</strong> Slot ini bertindih dengan <em>"${escapeHtml(conflict.title)}"</em> (${conflict.startTime} – ${conflict.endTime}) oleh ${escapeHtml(conflict.organizer)}.`;
                 submitBtn.disabled = true;
             } else {
                 banner.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
@@ -1375,15 +2179,27 @@
                 msg.innerHTML = `<strong>Slot &amp; Kapasiti Sesuai!</strong> Tiada pertindihan untuk ${escapeHtml(room ? room.name : '')} (${startTime} – ${endTime}, ${attendees}/${room ? room.capacity : '-'} peserta).`;
                 submitBtn.disabled = false;
             }
-            lucide.createIcons();
+            renderIcons();
         }
 
         // ==========================================
-        // PAPARAN JADUAL VISUAL (TIMELINE)
+        // PAPARAN JADUAL VISUAL & RINGKASAN 30 HARI
         // ==========================================
         function renderSchedule() {
             const isPastDate = selectedDate < getTodayStr();
-            document.getElementById('schedule-date-picker').value = selectedDate;
+            const picker = document.getElementById('schedule-date-picker');
+            if (picker) {
+                picker.value = selectedDate;
+                if (!currentUser) {
+                    const bounds = getPublicDateBounds();
+                    picker.min = bounds.start;
+                    picker.max = bounds.end;
+                } else {
+                    picker.removeAttribute('min');
+                    picker.removeAttribute('max');
+                }
+            }
+
             document.getElementById('schedule-date-label').textContent = formatDateMalay(selectedDate) +
                 (isPastDate ? ' (Tarikh Lampau — Paparan Rekod Sahaja)' : '');
 
@@ -1404,10 +2220,18 @@
                 </div>
             `;
 
+            if (rooms.length === 0) {
+                rowsHtml += `
+                    <div class="py-10 text-center text-sm text-slate-400">
+                        ${getGasUrl() ? 'Tiada bilik mesyuarat didaftarkan di Google Sheets.' : 'Sila sambungkan URL Google Apps Script terlebih dahulu.'}
+                    </div>
+                `;
+            }
+
             rooms.forEach(room => {
                 const isMaintenance = room.status !== 'active';
                 const isSlotDisabled = isMaintenance || isPastDate;
-                const roomBookings = bookings.filter(b => b.roomId === room.id && b.date === selectedDate && b.status !== 'rejected');
+                const roomBookings = bookings.filter(b => sameId(b.roomId, room.id) && b.date === selectedDate && b.status !== 'rejected');
 
                 let slotCells = '';
                 for (let h = START_HOUR; h < END_HOUR; h++) {
@@ -1415,7 +2239,7 @@
                     const endStr = String(h + 1).padStart(2, '0') + ':00';
                     const clickAttr = isSlotDisabled
                         ? ''
-                        : `onclick="openBookingModal('${room.id}', '${selectedDate}', '${startStr}', '${endStr}')"`;
+                        : `onclick="openBookingModal('${escapeHtml(room.id)}', '${selectedDate}', '${startStr}', '${endStr}')"`;
                     const hoverCls = isMaintenance
                         ? 'bg-slate-100/70 cursor-not-allowed'
                         : (isPastDate ? 'bg-slate-50/80 cursor-not-allowed' : 'hover:bg-primary-50/60 cursor-pointer');
@@ -1436,10 +2260,11 @@
                     const colorClasses = b.status === 'confirmed'
                         ? 'bg-emerald-500 hover:bg-emerald-600 text-white border-emerald-600'
                         : 'bg-amber-400 hover:bg-amber-500 text-slate-900 border-amber-500';
+                    const seriesPrefix = b.seriesId ? '↻ ' : '';
 
                     blocksHtml += `
-                        <button type="button" onclick="openDetailModal('${b.id}')" style="left: ${leftPct}%; width: ${widthPct}%;" class="absolute top-1.5 bottom-1.5 rounded-lg px-2 py-1 text-left border shadow-sm transition-all overflow-hidden flex flex-col justify-center ${colorClasses}">
-                            <span class="text-[11px] font-bold truncate leading-tight">${escapeHtml(b.title)}</span>
+                        <button type="button" onclick="openDetailModal('${escapeHtml(b.id)}')" style="left: ${leftPct}%; width: ${widthPct}%;" class="absolute top-1.5 bottom-1.5 rounded-lg px-2 py-1 text-left border shadow-sm transition-all overflow-hidden flex flex-col justify-center ${colorClasses}">
+                            <span class="text-[11px] font-bold truncate leading-tight">${seriesPrefix}${escapeHtml(b.title)}</span>
                             <span class="text-[10px] opacity-90 truncate">${b.startTime}–${b.endTime} · ${escapeHtml(b.organizer)}</span>
                         </button>
                     `;
@@ -1469,43 +2294,68 @@
         function renderDailyBookings() {
             const list = document.getElementById('daily-bookings-list');
             const countBadge = document.getElementById('daily-booking-count');
-            const dayBookings = bookings
-                .filter(b => b.date === selectedDate && b.status !== 'rejected')
-                .sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime));
+            const rangeLabel = document.getElementById('upcoming-range-label');
 
-            countBadge.textContent = `${dayBookings.length} tempahan`;
+            const todayStr = getTodayStr();
+            const maxDateStr = addDaysStr(todayStr, 30);
 
-            if (dayBookings.length === 0) {
+            if (rangeLabel) {
+                const modeNote = currentUser ? '' : ' · Paparan Awam (Disahkan)';
+                rangeLabel.textContent = `30 hari ke hadapan: ${formatDateMalay(todayStr)} hingga ${formatDateMalay(maxDateStr)}${modeNote}`;
+            }
+
+            const upcomingBookings = bookings
+                .filter(b => (currentUser ? b.status !== 'rejected' : b.status === 'confirmed') && b.date >= todayStr && b.date <= maxDateStr)
+                .sort((a, b) => a.date.localeCompare(b.date) || (timeToMinutes(a.startTime) - timeToMinutes(b.startTime)));
+
+            countBadge.textContent = `${upcomingBookings.length} tempahan (30 hari)`;
+
+            if (upcomingBookings.length === 0) {
                 list.innerHTML = `
                     <div class="col-span-full py-8 text-center text-slate-400 text-sm">
-                        Tiada tempahan direkodkan pada tarikh ini. Klik <strong>Tempah Bilik</strong> untuk mula menempah.
+                        ${currentUser
+                            ? 'Tiada tempahan direkodkan dalam tempoh 30 hari ke hadapan. Klik <strong>Tempah Bilik</strong> untuk mula menempah.'
+                            : 'Tiada tempahan yang disahkan dalam tempoh 30 hari ke hadapan.'}
                     </div>
                 `;
                 return;
             }
 
-            list.innerHTML = dayBookings.map(b => {
-                const room = rooms.find(r => r.id === b.roomId);
+            list.innerHTML = upcomingBookings.map(b => {
+                const room = rooms.find(r => sameId(r.id, b.roomId));
+                const isToday = b.date === todayStr;
                 const statusPill = b.status === 'confirmed'
-                    ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">Disahkan</span>'
-                    : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700">Menunggu</span>';
+                    ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 shrink-0">Disahkan</span>'
+                    : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700 shrink-0">Menunggu</span>';
+                const todayBadge = isToday
+                    ? '<span class="px-1.5 py-0.5 rounded bg-primary-100 text-primary-700 text-[10px] font-bold">Hari Ini</span>'
+                    : '';
+                const seriesBadge = b.seriesId
+                    ? '<span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700 text-[10px] font-bold">Siri Berulang</span>'
+                    : '';
 
                 return `
-                    <div onclick="openDetailModal('${b.id}')" class="p-4 rounded-xl border border-slate-200 hover:border-primary-300 hover:shadow-sm transition-all cursor-pointer bg-slate-50/50 space-y-2">
+                    <div onclick="openDetailModal('${escapeHtml(b.id)}')" class="p-4 rounded-xl border border-slate-200 hover:border-primary-300 hover:shadow-sm transition-all cursor-pointer bg-slate-50/50 space-y-2">
                         <div class="flex items-start justify-between gap-2">
                             <h4 class="font-bold text-slate-900 text-sm leading-snug">${escapeHtml(b.title)}</h4>
                             ${statusPill}
                         </div>
                         <div class="text-xs text-slate-600 space-y-1">
-                            <p class="flex items-center gap-1.5"><i data-lucide="door-open" class="w-3.5 h-3.5 text-primary-500"></i> ${escapeHtml(room ? room.name : 'Bilik Dipadam')}</p>
-                            <p class="flex items-center gap-1.5"><i data-lucide="clock" class="w-3.5 h-3.5 text-primary-500"></i> ${b.startTime} – ${b.endTime}</p>
-                            <p class="flex items-center gap-1.5"><i data-lucide="user" class="w-3.5 h-3.5 text-primary-500"></i> ${escapeHtml(b.organizer)} (${escapeHtml(b.dept)})</p>
+                            <p class="flex items-center flex-wrap gap-1.5 font-semibold text-slate-800">
+                                <i data-lucide="calendar" class="w-3.5 h-3.5 text-primary-500 shrink-0"></i>
+                                <span>${escapeHtml(formatDateMalay(b.date))}</span>
+                                ${todayBadge}
+                                ${seriesBadge}
+                            </p>
+                            <p class="flex items-center gap-1.5"><i data-lucide="clock" class="w-3.5 h-3.5 text-primary-500 shrink-0"></i> ${escapeHtml(b.startTime)} – ${escapeHtml(b.endTime)}</p>
+                            <p class="flex items-center gap-1.5"><i data-lucide="door-open" class="w-3.5 h-3.5 text-primary-500 shrink-0"></i> ${escapeHtml(room ? room.name : 'Bilik Mesyuarat')}</p>
+                            <p class="flex items-center gap-1.5"><i data-lucide="user" class="w-3.5 h-3.5 text-primary-500 shrink-0"></i> ${escapeHtml(b.organizer)} (${escapeHtml(b.dept)})</p>
                         </div>
                     </div>
                 `;
             }).join('');
 
-            lucide.createIcons();
+            renderIcons();
         }
 
         // ==========================================
@@ -1528,6 +2378,15 @@
                 addRoomBtn.classList.toggle('inline-flex', allowEdit);
             }
 
+            if (rooms.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-white rounded-2xl border border-slate-200 p-10 text-center text-sm text-slate-400">
+                        Tiada bilik mesyuarat ditemui.
+                    </div>
+                `;
+                return;
+            }
+
             grid.innerHTML = rooms.map(room => {
                 const isActive = room.status === 'active';
                 const statusBadge = isActive
@@ -1539,7 +2398,7 @@
                 ).join('');
 
                 const adminActionButtons = allowEdit ? `
-                    <button type="button" onclick="openRoomModal('${room.id}')" class="px-3.5 py-2.5 rounded-xl text-xs font-semibold border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 transition-colors flex items-center justify-center gap-1.5 shrink-0" title="Kemaskini maklumat bilik ini">
+                    <button type="button" onclick="openRoomModal('${escapeHtml(room.id)}')" class="px-3.5 py-2.5 rounded-xl text-xs font-semibold border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 transition-colors flex items-center justify-center gap-1.5 shrink-0" title="Kemaskini maklumat bilik ini">
                         <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                         <span>Kemaskini</span>
                     </button>
@@ -1567,7 +2426,7 @@
                         </div>
 
                         <div class="flex items-center gap-2">
-                            <button onclick="openBookingModal('${room.id}')" ${!isActive ? 'disabled' : ''} class="flex-1 py-2.5 rounded-xl text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 ${isActive ? 'bg-primary-600 hover:bg-primary-700 text-white shadow-sm' : 'bg-slate-100 text-slate-400 cursor-not-allowed'}">
+                            <button type="button" onclick="openBookingModal('${escapeHtml(room.id)}')" ${!isActive ? 'disabled' : ''} class="flex-1 py-2.5 rounded-xl text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 ${isActive ? 'bg-primary-600 hover:bg-primary-700 text-white shadow-sm' : 'bg-slate-100 text-slate-400 cursor-not-allowed'}">
                                 <i data-lucide="calendar-plus" class="w-4 h-4"></i>
                                 ${isActive ? 'Tempah Bilik Ini' : 'Tidak Tersedia'}
                             </button>
@@ -1577,11 +2436,11 @@
                 `;
             }).join('');
 
-            lucide.createIcons();
+            renderIcons();
         }
 
         // ==========================================
-        // DASHBOARD PENTADBIR (RINGKASAN, USER, ADMIN, AUDIT)
+        // DASHBOARD PENTADBIR
         // ==========================================
         function updateBadges() {
             const pendingCount = bookings.filter(b => b.status === 'pending').length;
@@ -1618,16 +2477,16 @@
             document.getElementById('kpi-active-rooms').textContent = activeRooms;
             document.getElementById('kpi-total-rooms-sub').textContent = `Daripada ${rooms.length} bilik`;
 
-            // Bilik paling popular & kadar penggunaan
             const counts = {};
             bookings.filter(b => b.status !== 'rejected').forEach(b => {
-                counts[b.roomId] = (counts[b.roomId] || 0) + 1;
+                const key = String(b.roomId);
+                counts[key] = (counts[key] || 0) + 1;
             });
 
             let topRoom = null;
             let topCount = 0;
             rooms.forEach(r => {
-                const c = counts[r.id] || 0;
+                const c = counts[String(r.id)] || 0;
                 if (c > topCount) {
                     topCount = c;
                     topRoom = r;
@@ -1637,26 +2496,61 @@
             document.getElementById('kpi-popular-room').textContent = topRoom ? topRoom.name : '-';
             document.getElementById('kpi-popular-count').textContent = topRoom ? `${topCount} tempahan aktif` : 'Tiada tempahan aktif';
 
-            // Carta penggunaan
-            const chartEl = document.getElementById('admin-utilization-chart');
-            const maxCount = Math.max(1, ...rooms.map(r => counts[r.id] || 0));
-            chartEl.innerHTML = rooms.map(r => {
-                const c = counts[r.id] || 0;
-                const pct = Math.round((c / maxCount) * 100);
-                return `
-                    <div class="space-y-1">
-                        <div class="flex justify-between text-xs">
-                            <span class="font-semibold text-slate-700 truncate pr-2">${escapeHtml(r.name)}</span>
-                            <span class="text-slate-500 shrink-0">${c} tempahan</span>
-                        </div>
-                        <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
-                            <div class="bg-primary-600 h-2.5 rounded-full transition-all" style="width: ${pct}%"></div>
-                        </div>
-                    </div>
-                `;
-            }).join('');
+            // Kad Senarai Tempahan Menunggu Kelulusan (Pending)
+            const pendingListEl = document.getElementById('admin-pending-list');
+            const pendingCardBadge = document.getElementById('admin-pending-card-badge');
+            const pendingItems = bookings
+                .filter(b => b.status === 'pending')
+                .sort((a, b) => (a.date + a.startTime).localeCompare(b.date + b.startTime));
 
-            // Senarai pengurusan bilik
+            if (pendingCardBadge) {
+                pendingCardBadge.textContent = `${pendingItems.length} menunggu`;
+                pendingCardBadge.className = pendingItems.length > 0
+                    ? 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-700'
+                    : 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700';
+            }
+
+            if (pendingListEl) {
+                if (pendingItems.length === 0) {
+                    pendingListEl.innerHTML = `
+                        <div class="py-10 px-4 text-center rounded-xl bg-slate-50 border border-dashed border-slate-200 space-y-2">
+                            <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
+                                <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                            </div>
+                            <p class="text-xs font-semibold text-slate-700">Tiada Tempahan Menunggu</p>
+                            <p class="text-[11px] text-slate-500">Semua permohonan tempahan telah diambil tindakan.</p>
+                        </div>
+                    `;
+                } else {
+                    pendingListEl.innerHTML = pendingItems.map(b => {
+                        const room = rooms.find(r => sameId(r.id, b.roomId));
+                        return `
+                            <div class="p-3 rounded-xl bg-amber-50/50 border border-amber-200/80 hover:border-amber-300 transition-all flex items-start justify-between gap-3">
+                                <div onclick="openDetailModal('${escapeHtml(b.id)}')" class="min-w-0 flex-1 cursor-pointer space-y-1" title="Klik untuk lihat butiran penuh">
+                                    <p class="text-xs font-bold text-slate-900 truncate hover:text-primary-600">${escapeHtml(b.title)}</p>
+                                    <p class="text-[11px] font-semibold text-slate-700 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                                        <span>${escapeHtml(room ? room.name : 'Bilik Dipadam')}</span>
+                                        <span class="text-slate-400">•</span>
+                                        <span>${escapeHtml(formatShortDateMalay(b.date))} (${escapeHtml(b.startTime)}–${escapeHtml(b.endTime)})</span>
+                                    </p>
+                                    <p class="text-[11px] text-slate-500 truncate">${escapeHtml(b.organizer)} · ${escapeHtml(b.dept)} (${b.attendees || '-'} org)</p>
+                                </div>
+                                <div class="flex items-center gap-1.5 shrink-0 self-center">
+                                    <button type="button" onclick="updateBookingStatus('${escapeHtml(b.id)}', 'confirmed')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold flex items-center gap-1 shadow-sm transition-colors" title="Luluskan Tempahan">
+                                        <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                                        <span>Lulus</span>
+                                    </button>
+                                    <button type="button" onclick="updateBookingStatus('${escapeHtml(b.id)}', 'rejected')" class="p-1.5 rounded-lg bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 transition-colors" title="Tolak / Batalkan">
+                                        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+
+            // Kad Pengurusan Bilik
             const roomsListEl = document.getElementById('admin-rooms-list');
             roomsListEl.innerHTML = rooms.map(r => {
                 const isActive = r.status === 'active';
@@ -1667,13 +2561,13 @@
                             <p class="text-[11px] text-slate-500">${escapeHtml(r.location)} · ${r.capacity} org</p>
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
-                            <button onclick="openRoomModal('${r.id}')" class="p-1.5 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-indigo-50" title="Kemaskini Bilik">
+                            <button type="button" onclick="openRoomModal('${escapeHtml(r.id)}')" class="p-1.5 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-indigo-50" title="Kemaskini Bilik">
                                 <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                             </button>
-                            <button onclick="toggleRoomStatus('${r.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors ${isActive ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100' : 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100'}">
+                            <button type="button" onclick="toggleRoomStatus('${escapeHtml(r.id)}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors ${isActive ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100' : 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100'}">
                                 ${isActive ? 'Aktif' : 'Selenggara'}
                             </button>
-                            <button onclick="requestDeleteRoom('${r.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50" title="Padam Bilik">
+                            <button type="button" onclick="requestDeleteRoom('${escapeHtml(r.id)}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50" title="Padam Bilik">
                                 <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                             </button>
                         </div>
@@ -1681,15 +2575,15 @@
                 `;
             }).join('');
 
-            // Jadual semua tempahan
+            // Jadual Senarai Semua Tempahan
             const searchTerm = (document.getElementById('admin-search').value || '').toLowerCase();
             const statusFilter = document.getElementById('admin-status-filter').value;
             const filtered = bookings
                 .filter(b => {
                     const matchStatus = statusFilter === 'all' || b.status === statusFilter;
                     const matchSearch = !searchTerm ||
-                        b.title.toLowerCase().includes(searchTerm) ||
-                        b.organizer.toLowerCase().includes(searchTerm) ||
+                        (b.title || '').toLowerCase().includes(searchTerm) ||
+                        (b.organizer || '').toLowerCase().includes(searchTerm) ||
                         (b.dept || '').toLowerCase().includes(searchTerm);
                     return matchStatus && matchSearch;
                 })
@@ -1700,29 +2594,33 @@
                 tbody.innerHTML = '<tr><td colspan="5" class="px-5 py-8 text-center text-slate-400 text-xs">Tiada rekod tempahan ditemui.</td></tr>';
             } else {
                 tbody.innerHTML = filtered.map(b => {
-                    const room = rooms.find(r => r.id === b.roomId);
+                    const room = rooms.find(r => sameId(r.id, b.roomId));
                     let statusBadge = '';
                     if (b.status === 'confirmed') statusBadge = '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">Disahkan</span>';
                     else if (b.status === 'pending') statusBadge = '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700">Menunggu</span>';
                     else statusBadge = '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700">Dibatalkan</span>';
 
+                    const seriesTag = b.seriesId
+                        ? `<button type="button" onclick="openDetailModal('${escapeHtml(b.id)}')" class="ml-1.5 inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-bold hover:bg-indigo-100" title="Klik untuk urus siri tempahan berulang">↻ Siri</button>`
+                        : '';
+
                     return `
                         <tr class="hover:bg-slate-50/70">
                             <td class="px-5 py-3.5">
-                                <div class="font-bold text-slate-900">${escapeHtml(b.title)}</div>
+                                <div class="font-bold text-slate-900 flex items-center flex-wrap">${escapeHtml(b.title)}${seriesTag}</div>
                                 <div class="text-xs text-slate-500">${escapeHtml(b.organizer)} · ${escapeHtml(b.dept)}</div>
                             </td>
                             <td class="px-5 py-3.5 text-xs font-medium text-slate-700">${escapeHtml(room ? room.name : 'Bilik Dipadam')}</td>
                             <td class="px-5 py-3.5 text-xs text-slate-600">
-                                <div class="font-semibold text-slate-800">${b.date}</div>
-                                <div>${b.startTime} – ${b.endTime}</div>
+                                <div class="font-semibold text-slate-800">${escapeHtml(b.date)}</div>
+                                <div>${escapeHtml(b.startTime)} – ${escapeHtml(b.endTime)}</div>
                             </td>
                             <td class="px-5 py-3.5">${statusBadge}</td>
                             <td class="px-5 py-3.5 text-right">
                                 <div class="inline-flex items-center gap-1">
-                                    ${b.status !== 'confirmed' ? `<button onclick="updateBookingStatus('${b.id}', 'confirmed')" class="p-1.5 rounded-lg bg-emerald-50 text-emerald-600 hover:bg-emerald-100" title="Luluskan"><i data-lucide="check" class="w-4 h-4"></i></button>` : ''}
-                                    ${b.status !== 'rejected' ? `<button onclick="updateBookingStatus('${b.id}', 'rejected')" class="p-1.5 rounded-lg bg-amber-50 text-amber-600 hover:bg-amber-100" title="Batalkan"><i data-lucide="x" class="w-4 h-4"></i></button>` : ''}
-                                    <button onclick="requestDeleteBooking('${b.id}')" class="p-1.5 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100" title="Padam"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                                    ${b.status !== 'confirmed' ? `<button type="button" onclick="updateBookingStatus('${escapeHtml(b.id)}', 'confirmed')" class="p-1.5 rounded-lg bg-emerald-50 text-emerald-600 hover:bg-emerald-100" title="Luluskan"><i data-lucide="check" class="w-4 h-4"></i></button>` : ''}
+                                    ${b.status !== 'rejected' ? `<button type="button" onclick="updateBookingStatus('${escapeHtml(b.id)}', 'rejected')" class="p-1.5 rounded-lg bg-amber-50 text-amber-600 hover:bg-amber-100" title="Batalkan"><i data-lucide="x" class="w-4 h-4"></i></button>` : ''}
+                                    <button type="button" onclick="requestDeleteBooking('${escapeHtml(b.id)}')" class="p-1.5 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100" title="Padam"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
                                 </div>
                             </td>
                         </tr>
@@ -1733,24 +2631,21 @@
             if (currentAdminSubTab === 'user') renderUsersTable();
             if (currentAdminSubTab === 'admin') renderAdminsTable();
             if (currentAdminSubTab === 'audit') renderAuditTable();
-            lucide.createIcons();
+            renderIcons();
         }
 
-
-
-        // Menentukan warna lencana tindakan log audit mengikut kategori
         function getAuditBadgeClass(action) {
-            const act = String(action || '');
-            if (act.startsWith('CREATE_') || act.startsWith('APPROVE_') || act.startsWith('ADD_')) {
+            const actName = String(action || '');
+            if (actName.startsWith('CREATE_') || actName.startsWith('APPROVE_') || actName.startsWith('ADD_')) {
                 return 'bg-emerald-100 text-emerald-700';
             }
-            if (act.startsWith('UPDATE_') || act.startsWith('REJECT_')) {
+            if (actName.startsWith('UPDATE_') || actName.startsWith('REJECT_') || actName.startsWith('CANCEL_') || actName === 'EMAIL_SKIPPED') {
                 return 'bg-amber-100 text-amber-700';
             }
-            if (act.startsWith('DELETE_')) {
+            if (actName.startsWith('DELETE_') || actName === 'EMAIL_ERROR') {
                 return 'bg-rose-100 text-rose-700';
             }
-            if (act.endsWith('_USER')) {
+            if (actName.endsWith('_USER')) {
                 return 'bg-indigo-100 text-indigo-700';
             }
             return 'bg-slate-100 text-slate-700';
@@ -1758,16 +2653,17 @@
 
         function renderAuditTable() {
             const tbody = document.getElementById('admin-audit-tbody');
+            if (!tbody) return;
             const q = (document.getElementById('audit-search')?.value || '').toLowerCase();
             const actionFilter = document.getElementById('audit-action-filter')?.value || 'all';
 
             const filtered = auditLogs.filter(l => {
                 const matchAction = actionFilter === 'all' || l.action === actionFilter;
                 const matchSearch = !q ||
-                    (l.actor || '').toLowerCase().includes(q) ||
-                    (l.booking_id || '').toLowerCase().includes(q) ||
-                    (l.detail || '').toLowerCase().includes(q) ||
-                    (l.action || '').toLowerCase().includes(q);
+                    String(l.actor || '').toLowerCase().includes(q) ||
+                    String(l.booking_id || '').toLowerCase().includes(q) ||
+                    String(l.detail || '').toLowerCase().includes(q) ||
+                    String(l.action || '').toLowerCase().includes(q);
                 return matchAction && matchSearch;
             });
 
@@ -1829,12 +2725,13 @@
 
             roomSelect.innerHTML = rooms.map(r => {
                 const suffix = r.status !== 'active' ? ' — [Penyelenggaraan]' : ` (${r.capacity} org)`;
-                return `<option value="${r.id}">${escapeHtml(r.name)}${suffix}</option>`;
+                return `<option value="${escapeHtml(r.id)}">${escapeHtml(r.name)}${suffix}</option>`;
             }).join('');
 
             const firstActive = rooms.find(r => r.status === 'active') || rooms[0];
-            const chosenRoomId = preRoomId && rooms.some(r => r.id === preRoomId) ? preRoomId : firstActive.id;
-            roomSelect.value = chosenRoomId;
+            const matchedRoom = preRoomId ? rooms.find(r => sameId(r.id, preRoomId)) : null;
+            const chosenRoom = matchedRoom || firstActive;
+            roomSelect.value = String(chosenRoom.id);
 
             const today = getTodayStr();
             const dateInput = document.getElementById('book-date');
@@ -1846,38 +2743,49 @@
             document.getElementById('book-end').value = preEnd || '10:00';
             document.getElementById('book-title').value = '';
             document.getElementById('book-notes').value = '';
+            document.getElementById('book-organizer').value = currentUser.name || '';
+            document.getElementById('book-dept').value = currentUser.dept || '';
 
-            if (currentUser) {
-                document.getElementById('book-organizer').value = currentUser.name || '';
-                document.getElementById('book-dept').value = currentUser.dept || '';
-            } else {
-                document.getElementById('book-organizer').value = '';
-                document.getElementById('book-dept').value = '';
-            }
-
-            const selectedRoomObj = rooms.find(r => r.id === chosenRoomId);
-            const defaultAttendees = selectedRoomObj ? Math.min(6, selectedRoomObj.capacity) : 6;
+            const defaultAttendees = chosenRoom ? Math.min(6, chosenRoom.capacity) : 6;
             document.getElementById('book-attendees').value = defaultAttendees;
 
-            checkLiveConflict();
+            const recSection = document.getElementById('recurring-admin-section');
+            const recEnabled = document.getElementById('rec-enabled');
+            const recBody = document.getElementById('rec-options-body');
+            const recSkip = document.getElementById('rec-skip-conflicts');
+            const dateLabel = document.getElementById('book-date-label');
 
-            const modal = document.getElementById('booking-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            lucide.createIcons();
+            if (recSection) recSection.classList.toggle('hidden', !isAdmin());
+            if (recEnabled) recEnabled.checked = false;
+            if (recBody) recBody.classList.add('hidden');
+            if (recSkip) recSkip.checked = false;
+            if (dateLabel) dateLabel.textContent = 'Tarikh *';
+
+            document.getElementById('rec-frequency').value = 'weekly_days';
+            document.getElementById('rec-end-mode').value = 'count';
+            document.getElementById('rec-count').value = 4;
+            document.getElementById('rec-days-wrap').classList.remove('hidden');
+            document.getElementById('rec-count-wrap').classList.remove('hidden');
+            document.getElementById('rec-until-wrap').classList.add('hidden');
+            selectedRecDays = [parseLocalDate(dateInput.value).getDay()];
+            syncRecUntilBounds();
+            renderRecDayButtons();
+
+            checkLiveConflict();
+            showModal('booking-modal', true);
+            renderIcons();
         }
 
         function closeBookingModal() {
-            const modal = document.getElementById('booking-modal');
-            if (!modal) return;
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
+            showModal('booking-modal', false);
         }
 
         async function handleBookingSubmit(event) {
             event.preventDefault();
 
-            const roomId = document.getElementById('book-room').value;
+            const rawRoomId = document.getElementById('book-room').value;
+            const room = rooms.find(r => sameId(r.id, rawRoomId));
+            const roomId = room ? room.id : rawRoomId;
             const date = normalizeDateStr(document.getElementById('book-date').value);
             const startTime = normalizeTimeStr(document.getElementById('book-start').value);
             const endTime = normalizeTimeStr(document.getElementById('book-end').value);
@@ -1887,7 +2795,6 @@
             const attendees = parseInt(document.getElementById('book-attendees').value, 10) || 1;
             const notes = document.getElementById('book-notes').value.trim();
 
-            const room = rooms.find(r => r.id === roomId);
             if (!room || room.status !== 'active') {
                 showToast('Bilik ini sedang dalam penyelenggaraan dan tidak boleh ditempah.', 'error');
                 return;
@@ -1908,7 +2815,65 @@
                 return;
             }
 
-            if (date === getTodayStr() && timeToMinutes(startTime) < new Date().getHours() * 60 + new Date().getMinutes()) {
+            // Mod Siri Tempahan Berulang (Admin & Super Admin)
+            if (isRecurringActive()) {
+                if (!isAdmin()) {
+                    showToast('Akses ditolak: Hanya Admin dan Super Admin boleh membuat tempahan berulang.', 'error');
+                    return;
+                }
+
+                const plan = getRecurringPlan(date);
+                if (plan.error) {
+                    showToast(plan.error, 'error');
+                    return;
+                }
+
+                const evalRes = evaluateSeriesAvailability(roomId, plan.dates, startTime, endTime);
+                const skipConflicts = !!document.getElementById('rec-skip-conflicts')?.checked;
+
+                if (evalRes.validDates.length === 0) {
+                    showToast('Semua tarikh dalam siri ini bertindih. Tiada slot untuk ditempah.', 'error');
+                    return;
+                }
+
+                if (evalRes.conflicts.length > 0 && !skipConflicts) {
+                    showToast('Terdapat tarikh bertindih. Sila tandakan pilihan langkau tarikh bertindih dahulu.', 'error');
+                    return;
+                }
+
+                const seriesId = generateUUID();
+                const payloadRows = evalRes.validDates.map(d => ({
+                    room_id: roomId,
+                    date: d,
+                    start_time: startTime,
+                    end_time: endTime,
+                    title,
+                    organizer,
+                    dept,
+                    attendees,
+                    notes
+                }));
+
+                const skippedNote = evalRes.conflicts.length > 0
+                    ? ` (${evalRes.conflicts.length} tarikh bertindih dilangkau)`
+                    : '';
+
+                const ok = await act(
+                    'createBookingSeries',
+                    { series_id: seriesId, rows: payloadRows },
+                    `Siri tempahan berjaya direkodkan di Google Sheets: ${payloadRows.length} sesi disahkan!${skippedNote}`
+                );
+
+                if (ok) {
+                    selectedDate = evalRes.validDates[0];
+                    closeBookingModal();
+                    renderAll();
+                }
+                return;
+            }
+
+            // Mod Tempahan Tunggal
+            if (date === getTodayStr() && timeToMinutes(startTime) < (new Date().getHours() * 60 + new Date().getMinutes())) {
                 showToast('Masa yang dipilih telah berlalu.', 'error');
                 return;
             }
@@ -1919,9 +2884,20 @@
                 return;
             }
 
-            const ok = await act(db.from('bookings').insert({
-                room_id: roomId, date, start_time: startTime, end_time: endTime, title, organizer, dept, attendees, notes
-            }), isAdmin() ? 'Tempahan direkod dan disahkan!' : 'Tempahan dihantar! Menunggu kelulusan pentadbir.');
+            const ok = await act('createBooking', {
+                room_id: roomId,
+                date,
+                start_time: startTime,
+                end_time: endTime,
+                title,
+                organizer,
+                dept,
+                attendees,
+                notes
+            }, isAdmin()
+                ? 'Tempahan direkod, disahkan & e-mel dihantar!'
+                : 'Tempahan dihantar! Pentadbir telah dimaklumkan melalui e-mel.');
+
             if (ok) {
                 selectedDate = date;
                 closeBookingModal();
@@ -1930,10 +2906,10 @@
         }
 
         function openDetailModal(bookingId) {
-            const b = bookings.find(item => item.id === bookingId);
+            const b = bookings.find(item => sameId(item.id, bookingId));
             if (!b) return;
 
-            const room = rooms.find(r => r.id === b.roomId);
+            const room = rooms.find(r => sameId(r.id, b.roomId));
             let statusBadge = '';
             if (b.status === 'confirmed') {
                 statusBadge = '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">Disahkan</span>';
@@ -1943,19 +2919,50 @@
                 statusBadge = '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700">Dibatalkan</span>';
             }
 
+            let seriesInfoHtml = '';
+            if (b.seriesId) {
+                const allInSeries = bookings.filter(item => item.seriesId === b.seriesId);
+                const activeFromHere = allInSeries.filter(item => item.date >= b.date && item.status !== 'rejected').length;
+                const totalFromHere = allInSeries.filter(item => item.date >= b.date).length;
+
+                const adminSeriesBtns = isAdmin() ? `
+                    <div class="pt-2 mt-2 border-t border-indigo-200/70 flex flex-wrap gap-2">
+                        ${activeFromHere > 0 ? `
+                        <button type="button" onclick="requestCancelBookingSeries('${escapeHtml(b.seriesId)}', '${escapeHtml(b.date)}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-amber-100 text-amber-800 hover:bg-amber-200 transition-colors">
+                            Batalkan Siri Ini &amp; Akan Datang (${activeFromHere})
+                        </button>` : ''}
+                        ${totalFromHere > 0 ? `
+                        <button type="button" onclick="requestDeleteBookingSeries('${escapeHtml(b.seriesId)}', '${escapeHtml(b.date)}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-rose-100 text-rose-700 hover:bg-rose-200 transition-colors">
+                            Padam Siri Ini &amp; Akan Datang (${totalFromHere})
+                        </button>` : ''}
+                    </div>
+                ` : '';
+
+                seriesInfoHtml = `
+                    <div class="rounded-xl bg-indigo-50 border border-indigo-200 p-3 text-xs text-indigo-900 space-y-1">
+                        <div class="font-bold flex items-center justify-between gap-2">
+                            <span class="flex items-center gap-1.5"><i data-lucide="repeat" class="w-3.5 h-3.5 text-indigo-600"></i> Siri Tempahan Berulang</span>
+                            <span class="text-[11px] font-semibold text-indigo-700">${allInSeries.length} sesi dalam siri</span>
+                        </div>
+                        <p class="text-[11px] text-indigo-700 font-mono truncate">ID Siri: ${escapeHtml(b.seriesId)}</p>
+                        ${adminSeriesBtns}
+                    </div>
+                `;
+            }
+
             const adminControls = isAdmin() ? `
                 <div class="pt-3 border-t border-slate-100 flex flex-wrap justify-between items-center gap-2">
-                    <button type="button" onclick="requestDeleteBooking('${b.id}')" class="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 text-rose-600 hover:bg-rose-100 flex items-center gap-1.5">
-                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Padam
+                    <button type="button" onclick="requestDeleteBooking('${escapeHtml(b.id)}')" class="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 text-rose-600 hover:bg-rose-100 flex items-center gap-1.5">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Padam Sesi Ini
                     </button>
                     <div class="flex items-center gap-2">
-                        ${b.status !== 'rejected' ? `<button type="button" onclick="updateBookingStatus('${b.id}', 'rejected')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-50 text-amber-700 hover:bg-amber-100">Batalkan</button>` : ''}
-                        ${b.status !== 'confirmed' ? `<button type="button" onclick="updateBookingStatus('${b.id}', 'confirmed')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700">Luluskan</button>` : ''}
+                        ${b.status !== 'rejected' ? `<button type="button" onclick="updateBookingStatus('${escapeHtml(b.id)}', 'rejected')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-50 text-amber-700 hover:bg-amber-100">Batalkan Sesi Ini</button>` : ''}
+                        ${b.status !== 'confirmed' ? `<button type="button" onclick="updateBookingStatus('${escapeHtml(b.id)}', 'confirmed')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700">Luluskan</button>` : ''}
                     </div>
                 </div>
             ` : `
                 <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
-                    ${b.mine && b.status !== 'rejected' ? `<button type="button" onclick="cancelMyBooking('${b.id}')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-amber-50 text-amber-700">Batalkan Tempahan Saya</button>` : ''}
+                    ${b.mine && b.status !== 'rejected' ? `<button type="button" onclick="cancelMyBooking('${escapeHtml(b.id)}')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-amber-50 text-amber-700">Batalkan Tempahan Saya</button>` : ''}
                     <button type="button" onclick="closeDetailModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">Tutup</button>
                 </div>
             `;
@@ -1969,35 +2976,30 @@
                     ${statusBadge}
                 </div>
 
+                ${seriesInfoHtml}
+
                 <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-100 space-y-2 text-xs text-slate-700">
                     <p class="flex items-center gap-2"><i data-lucide="door-open" class="w-4 h-4 text-primary-600 shrink-0"></i> <span><strong>Bilik:</strong> ${escapeHtml(room ? room.name : 'Bilik Dipadam')}</span></p>
                     <p class="flex items-center gap-2"><i data-lucide="calendar" class="w-4 h-4 text-primary-600 shrink-0"></i> <span><strong>Tarikh:</strong> ${escapeHtml(formatDateMalay(b.date))}</span></p>
                     <p class="flex items-center gap-2"><i data-lucide="clock" class="w-4 h-4 text-primary-600 shrink-0"></i> <span><strong>Masa:</strong> ${escapeHtml(b.startTime)} – ${escapeHtml(b.endTime)}</span></p>
                     <p class="flex items-center gap-2"><i data-lucide="user" class="w-4 h-4 text-primary-600 shrink-0"></i> <span><strong>Penganjur:</strong> ${escapeHtml(b.organizer)} (${escapeHtml(b.dept)})</span></p>
                     <p class="flex items-center gap-2"><i data-lucide="users" class="w-4 h-4 text-primary-600 shrink-0"></i> <span><strong>Peserta:</strong> ${b.attendees ? b.attendees + ' orang' : '-'}</span></p>
-                    ${b.notes ? `<p class="flex items-start gap-2 pt-1 border-t border-slate-200/70"><i data-lucide="sticky-note" class="w-4 h-4 text-primary-600 shrink-0 mt-0.5"></i> <span><strong>Catatan:</strong> ${escapeHtml(b.notes)}</span></p>` : ''}
+                    ${currentUser && b.notes ? `<p class="flex items-start gap-2 pt-1 border-t border-slate-200/70"><i data-lucide="sticky-note" class="w-4 h-4 text-primary-600 shrink-0 mt-0.5"></i> <span><strong>Catatan:</strong> ${escapeHtml(b.notes)}</span></p>` : ''}
                 </div>
 
                 ${adminControls}
             `;
 
-            const modal = document.getElementById('detail-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            lucide.createIcons();
+            showModal('detail-modal', true);
+            renderIcons();
         }
 
         function closeDetailModal() {
-            const modal = document.getElementById('detail-modal');
-            if (!modal) return;
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
+            showModal('detail-modal', false);
         }
 
-
-
         // ==========================================
-        // PENGURUSAN BILIK (PENTADBIR & SUPER ADMIN)
+        // PENGURUSAN BILIK (ADMIN & SUPER ADMIN)
         // ==========================================
         function openRoomModal(roomId = null) {
             if (!canManageRooms()) {
@@ -2010,13 +3012,13 @@
             const titleEl = document.getElementById('room-modal-title');
             const submitBtn = document.getElementById('room-submit-btn');
 
-            if (roomId) {
-                const room = rooms.find(r => r.id === roomId);
+            if (roomId !== null && roomId !== undefined && roomId !== '') {
+                const room = rooms.find(r => sameId(r.id, roomId));
                 if (!room) {
                     showToast('Rekod bilik tidak ditemui.', 'error');
                     return;
                 }
-                editIdInput.value = room.id;
+                editIdInput.value = String(room.id);
                 titleEl.innerHTML = '<i data-lucide="pencil" class="w-5 h-5 text-indigo-600"></i> Kemaskini Maklumat Bilik';
                 submitBtn.textContent = 'Simpan Kemaskini';
 
@@ -2032,26 +3034,22 @@
                 document.getElementById('new-room-status').value = 'active';
             }
 
-            const modal = document.getElementById('room-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            lucide.createIcons();
+            showModal('room-modal', true);
+            renderIcons();
         }
 
         function closeRoomModal() {
-            const modal = document.getElementById('room-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
+            showModal('room-modal', false);
         }
 
         async function handleSaveRoom(event) {
             event.preventDefault();
             if (!canManageRooms()) {
-                showToast('Akses ditolak: Hanya Admin dan Super Admin dibenarkan mengubah maklumat bilik.', 'error');
+                showToast('Akses ditolak.', 'error');
                 return;
             }
 
-            const editRoomId = document.getElementById('edit-room-id').value.trim();
+            const editRoomRawId = document.getElementById('edit-room-id').value.trim();
             const name = document.getElementById('new-room-name').value.trim();
             const location = document.getElementById('new-room-location').value.trim();
             const capacity = Math.max(2, parseInt(document.getElementById('new-room-capacity').value, 10) || 10);
@@ -2059,24 +3057,15 @@
             const facStr = document.getElementById('new-room-facilities').value.trim();
             const facilities = facStr ? facStr.split(',').map(s => s.trim()).filter(Boolean) : [];
 
-            const values = { name, location, capacity, status, facilities };
-            const query = editRoomId ? db.from('rooms').update(values).eq('id', editRoomId) : db.from('rooms').insert(values);
-            if (await act(query, `Bilik "${name}" disimpan.`)) {
+            if (await act('saveRoom', { id: editRoomRawId, name, location, capacity, status, facilities }, `Bilik "${name}" disimpan.`)) {
                 closeRoomModal();
-                if (editRoomId && status === 'maintenance') warnUpcoming(editRoomId);
+                if (editRoomRawId && status === 'maintenance') warnUpcoming(editRoomRawId);
             }
         }
 
-
-
         // ==========================================
-        // PENGURUSAN AKAUN USER & ADMIN
+        // EKSPORT CSV & MODAL PENGESAHAN
         // ==========================================
-
-
-
-
-
         function downloadCSV(filename, headers, rows) {
             const csvEscape = val => `"${String(val ?? '').replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""')}"`;
             const lines = [headers.map(csvEscape).join(',')];
@@ -2093,10 +3082,10 @@
         }
 
         function exportBookingsToCSV() {
-            const headers = ['ID', 'Bilik', 'Tarikh', 'Masa Mula', 'Masa Tamat', 'Tajuk', 'Penganjur', 'Jabatan', 'Peserta', 'Status', 'Catatan'];
+            const headers = ['ID', 'Series ID', 'Bilik', 'Tarikh', 'Masa Mula', 'Masa Tamat', 'Tajuk', 'Penganjur', 'Jabatan', 'Peserta', 'Status', 'Catatan'];
             const rows = bookings.map(b => {
-                const room = rooms.find(r => r.id === b.roomId);
-                return [b.id, room ? room.name : b.roomId, b.date, b.startTime, b.endTime, b.title, b.organizer, b.dept, b.attendees, b.status, b.notes || ''];
+                const room = rooms.find(r => sameId(r.id, b.roomId));
+                return [b.id, b.seriesId || '', room ? room.name : b.roomId, b.date, b.startTime, b.endTime, b.title, b.organizer, b.dept, b.attendees, b.status, b.notes || ''];
             });
             downloadCSV(`tempahan_bilik_${getTodayStr()}.csv`, headers, rows);
             showToast('Fail CSV tempahan sedang dimuat turun.', 'success');
@@ -2109,9 +3098,6 @@
             showToast('Fail CSV log audit sedang dimuat turun.', 'success');
         }
 
-        // ==========================================
-        // MODAL PENGESAHAN & TOAST NOTIFIKASI
-        // ==========================================
         function openConfirmModal(title, message, onConfirm) {
             document.getElementById('confirm-title').textContent = title;
             document.getElementById('confirm-message').textContent = message;
@@ -2121,20 +3107,18 @@
                 if (confirmCallback) confirmCallback();
                 closeConfirmModal();
             };
-            const modal = document.getElementById('confirm-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
+            showModal('confirm-modal', true);
+            renderIcons();
         }
 
         function closeConfirmModal() {
-            const modal = document.getElementById('confirm-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
+            showModal('confirm-modal', false);
             confirmCallback = null;
         }
 
         function showToast(message, type = 'info') {
             const container = document.getElementById('toast-container');
+            if (!container) return;
             const colors = {
                 success: 'bg-emerald-600 text-white',
                 error: 'bg-rose-600 text-white',
@@ -2150,7 +3134,7 @@
             toast.className = `pointer-events-auto rounded-xl px-4 py-3 text-xs sm:text-sm font-medium shadow-lg flex items-center gap-2.5 transition-all ${colors[type] || colors.info}`;
             toast.innerHTML = `<i data-lucide="${icons[type] || 'info'}" class="w-4 h-4 shrink-0"></i><span>${escapeHtml(message)}</span>`;
             container.appendChild(toast);
-            lucide.createIcons();
+            renderIcons();
 
             setTimeout(() => {
                 toast.classList.add('opacity-0', 'translate-y-2');
@@ -2160,16 +3144,14 @@
 
         window.addEventListener('DOMContentLoaded', () => {
             populateTimeSelects();
-            renderAuthUI();
+            renderAuthUI(null);
             renderAll();
-            lucide.createIcons();
-            if (!db) return setStatus('Supabase belum ditetapkan. Lihat README.', true);
-            db.auth.onAuthStateChange(event => {
-                if (event === 'PASSWORD_RECOVERY') setTimeout(openPasswordModal, 0);
-            });
+            renderIcons();
             refreshData();
-            window.addEventListener('focus', refreshData);
-            setInterval(() => { if (!document.hidden) refreshData(); }, 60000);
+            window.addEventListener('focus', () => refreshData(false));
+            setInterval(() => {
+                if (!document.hidden && getGasUrl()) refreshData(false);
+            }, 60000);
         });
     </script>
 </body>
