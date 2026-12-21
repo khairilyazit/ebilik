@@ -39,28 +39,6 @@
           </div>
         </div>
 
-        <!-- Navigasi Tab (Desktop) -->
-        <nav class="hidden md:flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
-          <button type="button" onclick="switchTab('schedule')" id="nav-schedule" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 bg-white text-primary-600 shadow-sm">
-            <i data-lucide="calendar-days" class="w-4 h-4"></i>
-            Jadual Bilik
-          </button>
-          <button type="button" onclick="switchTab('rooms')" id="nav-rooms" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 text-slate-600 hover:text-slate-900">
-            <i data-lucide="door-open" class="w-4 h-4"></i>
-            Senarai Bilik
-          </button>
-          <button type="button" onclick="switchTab('mybookings')" id="nav-mybookings" class="nav-btn hidden px-3.5 py-2 rounded-lg text-sm font-medium transition-all items-center gap-2 text-slate-600 hover:text-slate-900">
-            <i data-lucide="bookmark-check" class="w-4 h-4"></i>
-            Tempahan Semasa Saya
-            <span id="mybookings-badge" class="hidden bg-primary-600 text-white text-xs font-bold px-1.5 py-0.5 rounded-full">0</span>
-          </button>
-          <button type="button" onclick="switchTab('admin')" id="nav-admin" class="nav-btn hidden px-3.5 py-2 rounded-lg text-sm font-medium transition-all items-center gap-2 text-slate-600 hover:text-slate-900">
-            <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
-            Dashboard Pentadbir
-            <span id="pending-badge" class="hidden bg-amber-500 text-white text-xs font-bold px-1.5 py-0.5 rounded-full">0</span>
-          </button>
-        </nav>
-
         <!-- Butang Tindakan Utama & Kawalan Akaun -->
         <div class="flex items-center gap-2">
           <button type="button" id="gs-setup-nav-btn" onclick="openGsConfigModal()" title="Tetapan Sambungan Google Sheet" class="hidden p-2 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold items-center gap-1.5">
@@ -76,6 +54,32 @@
             <span class="sm:hidden">Tempah</span>
           </button>
         </div>
+      </div>
+    </div>
+
+    <!-- Navigasi Tab (Desktop) -->
+    <div class="hidden md:block border-t border-slate-100 bg-white">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex justify-center">
+        <nav class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl overflow-x-auto max-w-full">
+          <button type="button" onclick="switchTab('schedule')" id="nav-schedule" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 bg-white text-primary-600 shadow-sm whitespace-nowrap">
+            <i data-lucide="calendar-days" class="w-4 h-4"></i>
+            Jadual Bilik
+          </button>
+          <button type="button" onclick="switchTab('rooms')" id="nav-rooms" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 text-slate-600 hover:text-slate-900 whitespace-nowrap">
+            <i data-lucide="door-open" class="w-4 h-4"></i>
+            Senarai Bilik
+          </button>
+          <button type="button" onclick="switchTab('mybookings')" id="nav-mybookings" class="nav-btn hidden px-3.5 py-2 rounded-lg text-sm font-medium transition-all items-center gap-2 text-slate-600 hover:text-slate-900 whitespace-nowrap">
+            <i data-lucide="bookmark-check" class="w-4 h-4"></i>
+            Tempahan Semasa Saya
+            <span id="mybookings-badge" class="hidden bg-primary-600 text-white text-xs font-bold px-1.5 py-0.5 rounded-full">0</span>
+          </button>
+          <button type="button" onclick="switchTab('admin')" id="nav-admin" class="nav-btn hidden px-3.5 py-2 rounded-lg text-sm font-medium transition-all items-center gap-2 text-slate-600 hover:text-slate-900 whitespace-nowrap">
+            <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+            Dashboard Pentadbir
+            <span id="pending-badge" class="hidden bg-amber-500 text-white text-xs font-bold px-1.5 py-0.5 rounded-full">0</span>
+          </button>
+        </nav>
       </div>
     </div>
 
