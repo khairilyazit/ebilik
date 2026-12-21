@@ -1686,7 +1686,9 @@
       const targetId = b ? b.id : id;
       const successMsg = status === 'confirmed'
         ? 'Tempahan diluluskan & e-mel pengesahan dihantar kepada pemohon.'
-        : 'Status tempahan dikemas kini.';
+        : (status === 'rejected'
+          ? 'Tempahan ditolak / dibatalkan & e-mel makluman dihantar kepada pemohon.'
+          : 'Status tempahan dikemas kini.');
       if (await act('setBookingStatus', { id: targetId, status }, successMsg)) {
         closeDetailModal();
       }
@@ -1720,7 +1722,7 @@
         'Batalkan Siri Tempahan?',
         `Sebanyak ${count} sesi aktif dalam siri ini (bermula ${formatDateMalay(fromDate)} dan ke hadapan) akan dibatalkan.`,
         async () => {
-          if (await act('cancelBookingSeries', { series_id: seriesId, from_date: fromDate }, `${count} sesi dalam siri berjaya dibatalkan.`)) {
+          if (await act('cancelBookingSeries', { series_id: seriesId, from_date: fromDate }, `${count} sesi dalam siri dibatalkan & e-mel makluman dihantar kepada pemohon.`)) {
             closeDetailModal();
           }
         }
