@@ -1632,7 +1632,7 @@
         dept: document.getElementById('acc-dept').value.trim(),
         password: document.getElementById('acc-password').value
       };
-      if (await act('adminCreateUser', payload, 'User berjaya dicipta dan diaktifkan dalam Google Sheets.')) {
+      if (await act('adminCreateUser', payload, 'User berjaya dicipta & diaktifkan. E-mel makluman dihantar kepada pengguna.')) {
         showModal('account-modal', false);
       }
     }
@@ -1659,7 +1659,12 @@
     }
 
     function setAccount(id, role, status) {
-      return act('setAccount', { id, role, status }, 'Akaun dikemas kini.');
+      const target = users.find(u => sameId(u.id, id));
+      const approving = status === 'active' && target && target.status === 'pending';
+      const msg = approving
+        ? 'Akaun diluluskan & diaktifkan. E-mel makluman dihantar kepada pengguna.'
+        : 'Akaun dikemas kini.';
+      return act('setAccount', { id, role, status }, msg);
     }
 
     function renderUsersTable() {

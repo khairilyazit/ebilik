@@ -19,7 +19,7 @@
 // 1. PEMBOLEHUBAH & TETAPAN BOLEH LARAS
 // ==========================================
 const TZ = 'Asia/Kuala_Lumpur';
-const SUPER_ADMIN_EMAIL = 'mkhairil@moh.gov.my'; // Tukar kepada e-mel sebenar anda sebelum jalankan setupSuperAdmin()
+const SUPER_ADMIN_EMAIL = 'superadmin@example.com'; // Tukar kepada e-mel sebenar anda sebelum jalankan setupSuperAdmin()
 const SYSTEM_NAME = 'e-Bilik — Sistem Tempahan Bilik Mesyuarat';
 
 // Waktu operasi (dalam minit dari tengah malam: 8*60 = 08:00, 18*60 = 18:00)
@@ -654,13 +654,12 @@ function buildBookingDetailsTableHtml_(info) {
 }
 
 /**
- * 1. Maklumkan kepada semua Admin & Super Admin aktif apabila pengguna biasa membuat tempahan baharu.
+ * Senarai e-mel unik semua Admin & Super Admin aktif (kecuali akaun placeholder).
+ * Menggunakan cache jadual Users permintaan semasa.
  */
-function notifyAdminsNewUserBooking_(actor, room, bookingInfo) {
-  const allUsers = readTable_('Users');
+function getAdminNotificationEmails_() {
   const adminEmails = [];
-
-  allUsers.forEach(u => {
+  readTable_('Users').forEach(u => {
     const role = String(u.role || '');
     const status = String(u.status || '');
     const email = String(u.email || '').trim().toLowerCase();
@@ -670,7 +669,35 @@ function notifyAdminsNewUserBooking_(actor, room, bookingInfo) {
       }
     }
   });
+  return adminEmails;
+}
 
+/**
+ * Jadual butiran akaun (HTML) untuk e-mel berkaitan akaun pengguna.
+ */
+function buildAccountDetailsTableHtml_(info) {
+  const rows = [
+    ['Nama', info.name],
+    ['E-mel', info.email],
+    ['Jabatan', info.dept]
+  ];
+  if (info.statusLabel) rows.push(['Status', info.statusLabel]);
+  return (
+    '<table style="width:100%;border-collapse:collapse;font-size:13px;margin:16px 0;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;">' +
+      rows.map((r, i) => {
+        const border = i < rows.length - 1 ? 'border-bottom:1px solid #e2e8f0;' : '';
+        return '<tr><td style="padding:8px 12px;' + border + 'color:#64748b;width:140px;">' + escapeHtmlServer_(r[0]) + '</td>' +
+          '<td style="padding:8px 12px;' + border + 'color:#0f172a;font-weight:bold;">' + escapeHtmlServer_(r[1]) + '</td></tr>';
+      }).join('') +
+    '</table>'
+  );
+}
+
+/**
+ * 1. Maklumkan kepada semua Admin & Super Admin aktif apabila pengguna biasa membuat tempahan baharu.
+ */
+function notifyAdminsNewUserBooking_(actor, room, bookingInfo) {
+  const adminEmails = getAdminNotificationEmails_();
   if (adminEmails.length === 0) return;
 
   const details = Object.assign({}, bookingInfo, {
@@ -929,6 +956,144 @@ function notifyApplicantSeriesCancelled_(applicant, room, seriesId, rows) {
   }, seriesId);
 }
 
+/**
+ * 4. Maklumkan kepada pengguna baharu apabila akaun dicipta & diaktifkan oleh pentadbir.
+ * Kata laluan TIDAK disertakan dalam e-mel (ditetapkan oleh pentadbir dan dikongsi secara berasingan).
+ */
+function notifyNewUserAccountCreated_(info) {
+  if (!info || !isValidEmail_(info.email)) return;
+  const recipientEmail = String(info.email).trim().toLowerCase();
+  if (recipientEmail === 'admin@ebilik.my') return;
+
+  const name = String(info.name || '');
+  const email = recipientEmail;
+  const dept = String(info.dept || '');
+
+  const subject = '[e-Bilik] Akaun Anda Telah Dicipta & Diaktifkan';
+  const plainBody =
+    'Assalamualaikum & Salam Sejahtera ' + name + ',\n\n' +
+    'Sukacita dimaklumkan bahawa akaun ' + SYSTEM_NAME + ' anda telah dicipta dan diaktifkan oleh pentadbir.\n\n' +
+    'Nama: ' + name + '\n' +
+    'E-mel: ' + email + '\n' +
+    'Jabatan: ' + dept + '\n' +
+    'Status: Aktif\n\n' +
+    'Sila log masuk menggunakan alamat e-mel ini bersama kata laluan yang telah ditetapkan oleh pentadbir. Demi keselamatan, kata laluan tidak disertakan dalam e-mel ini.\n' +
+    'Jika anda tidak mengetahui kata laluan, gunakan fungsi "Lupa Kata Laluan" pada halaman log masuk untuk menetapkan kata laluan baharu, atau hubungi pentadbir.\n';
+
+  const htmlBody =
+    '<div style="font-family:Inter,Arial,sans-serif;max-width:560px;margin:0 auto;color:#1e293b;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;">' +
+      '<div style="background:#4f46e5;color:#ffffff;padding:16px 20px;">' +
+        '<div style="font-size:11px;text-transform:uppercase;letter-spacing:0.5px;opacity:0.9;">Status: Aktif</div>' +
+        '<h2 style="margin:4px 0 0;font-size:17px;">Akaun e-Bilik Dicipta</h2>' +
+      '</div>' +
+      '<div style="padding:20px;">' +
+        '<p style="margin:0 0 12px;font-size:14px;">Assalamualaikum &amp; Salam Sejahtera <strong>' + escapeHtmlServer_(name) + '</strong>,</p>' +
+        '<p style="margin:0 0 12px;font-size:13px;line-height:1.5;">Akaun anda telah dicipta dan diaktifkan oleh pentadbir.</p>' +
+        buildAccountDetailsTableHtml_({ name: name, email: email, dept: dept, statusLabel: 'Aktif' }) +
+        '<p style="margin:16px 0 8px;font-size:13px;line-height:1.5;">Sila log masuk menggunakan alamat e-mel ini bersama kata laluan yang telah ditetapkan oleh pentadbir. Demi keselamatan, kata laluan tidak disertakan dalam e-mel ini.</p>' +
+        '<p style="margin:0;font-size:12px;color:#64748b;">Jika anda tidak mengetahui kata laluan, gunakan fungsi <strong>Lupa Kata Laluan</strong> pada halaman log masuk untuk menetapkan kata laluan baharu, atau hubungi pentadbir.</p>' +
+      '</div>' +
+    '</div>';
+
+  sendEmailSafe_({
+    to: recipientEmail,
+    subject: subject,
+    body: plainBody,
+    htmlBody: htmlBody
+  }, '-');
+}
+
+/**
+ * 5. Maklumkan kepada semua Admin & Super Admin aktif apabila terdapat pendaftaran kendiri
+ * akaun baharu yang menunggu kelulusan.
+ */
+function notifyAdminsPendingSignup_(newUser, adminEmails) {
+  if (!newUser) return;
+  const recipients = adminEmails || getAdminNotificationEmails_();
+  if (!recipients || recipients.length === 0) return;
+
+  const name = String(newUser.name || '');
+  const email = String(newUser.email || '').trim().toLowerCase();
+  const dept = String(newUser.dept || '');
+
+  const subject = '[e-Bilik] Pendaftaran Akaun Baharu Menunggu Kelulusan: ' + name;
+  const plainBody =
+    'Assalamualaikum & Salam Sejahtera Pentadbir,\n\n' +
+    'Satu pendaftaran akaun pengguna baharu telah dibuat dan sedang menunggu kelulusan anda:\n\n' +
+    'Nama: ' + name + '\n' +
+    'E-mel: ' + email + '\n' +
+    'Jabatan: ' + dept + '\n' +
+    'Status: Menunggu Kelulusan\n\n' +
+    'Sila log masuk ke Dashboard Pentadbir e-Bilik untuk meluluskan atau menolak akaun ini.\n';
+
+  const htmlBody =
+    '<div style="font-family:Inter,Arial,sans-serif;max-width:560px;margin:0 auto;color:#1e293b;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;">' +
+      '<div style="background:#d97706;color:#ffffff;padding:16px 20px;">' +
+        '<div style="font-size:11px;text-transform:uppercase;letter-spacing:0.5px;opacity:0.9;">Tindakan Pentadbir Diperlukan</div>' +
+        '<h2 style="margin:4px 0 0;font-size:17px;">Pendaftaran Akaun Baharu</h2>' +
+      '</div>' +
+      '<div style="padding:20px;">' +
+        '<p style="margin:0 0 12px;font-size:14px;">Assalamualaikum &amp; Salam Sejahtera Pentadbir,</p>' +
+        '<p style="margin:0 0 12px;font-size:13px;line-height:1.5;">Seorang pengguna telah mendaftar akaun baharu dan memerlukan kelulusan anda:</p>' +
+        buildAccountDetailsTableHtml_({ name: name, email: email, dept: dept, statusLabel: 'Menunggu Kelulusan' }) +
+        '<p style="margin:16px 0 0;font-size:12px;color:#64748b;">Sila buka <strong>Dashboard Pentadbir e-Bilik</strong> untuk meluluskan atau menolak akaun ini.</p>' +
+      '</div>' +
+    '</div>';
+
+  sendEmailSafe_({
+    to: recipients.join(','),
+    subject: subject,
+    body: plainBody,
+    htmlBody: htmlBody
+  }, '-');
+}
+
+/**
+ * 6. Maklumkan kepada pengguna apabila akaun pending mereka diluluskan & diaktifkan oleh pentadbir.
+ */
+function notifyApplicantAccountApproved_(info) {
+  if (!info || !isValidEmail_(info.email)) return;
+  const recipientEmail = String(info.email).trim().toLowerCase();
+  if (recipientEmail === 'admin@ebilik.my') return;
+
+  const name = String(info.name || '');
+  const email = recipientEmail;
+  const dept = String(info.dept || '');
+
+  const subject = '[e-Bilik] Akaun Anda Telah Diluluskan & Diaktifkan';
+  const plainBody =
+    'Assalamualaikum & Salam Sejahtera ' + name + ',\n\n' +
+    'Sukacita dimaklumkan bahawa akaun ' + SYSTEM_NAME + ' anda telah DILULUSKAN dan diaktifkan.\n\n' +
+    'Nama: ' + name + '\n' +
+    'E-mel: ' + email + '\n' +
+    'Jabatan: ' + dept + '\n' +
+    'Status: Aktif\n\n' +
+    'Anda kini boleh log masuk menggunakan alamat e-mel ini bersama kata laluan yang anda tetapkan semasa pendaftaran.\n' +
+    'Jika anda terlupa kata laluan, gunakan fungsi "Lupa Kata Laluan" pada halaman log masuk untuk menetapkan kata laluan baharu.\n';
+
+  const htmlBody =
+    '<div style="font-family:Inter,Arial,sans-serif;max-width:560px;margin:0 auto;color:#1e293b;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;">' +
+      '<div style="background:#059669;color:#ffffff;padding:16px 20px;">' +
+        '<div style="font-size:11px;text-transform:uppercase;letter-spacing:0.5px;opacity:0.9;">Status: Aktif</div>' +
+        '<h2 style="margin:4px 0 0;font-size:17px;">Akaun e-Bilik Diluluskan</h2>' +
+      '</div>' +
+      '<div style="padding:20px;">' +
+        '<p style="margin:0 0 12px;font-size:14px;">Assalamualaikum &amp; Salam Sejahtera <strong>' + escapeHtmlServer_(name) + '</strong>,</p>' +
+        '<p style="margin:0 0 12px;font-size:13px;line-height:1.5;">Sukacita dimaklumkan bahawa akaun anda telah <strong>DILULUSKAN</strong> dan diaktifkan oleh pentadbir.</p>' +
+        buildAccountDetailsTableHtml_({ name: name, email: email, dept: dept, statusLabel: 'Aktif' }) +
+        '<p style="margin:16px 0 8px;font-size:13px;line-height:1.5;">Anda kini boleh log masuk menggunakan alamat e-mel ini bersama kata laluan yang anda tetapkan semasa pendaftaran.</p>' +
+        '<p style="margin:0;font-size:12px;color:#64748b;">Jika anda terlupa kata laluan, gunakan fungsi <strong>Lupa Kata Laluan</strong> pada halaman log masuk untuk menetapkan kata laluan baharu.</p>' +
+      '</div>' +
+    '</div>';
+
+  sendEmailSafe_({
+    to: recipientEmail,
+    subject: subject,
+    body: plainBody,
+    htmlBody: htmlBody
+  }, '-');
+}
+
 // ==========================================
 // 7. PENGESAHAN SESI & AKAUN PENGGUNA
 // ==========================================
@@ -1045,6 +1210,8 @@ function handleSignup_(body) {
     if (findUserByEmail_(email, { fresh: true })) {
       return { ok: false, error: 'E-mel ini telah didaftarkan.' };
     }
+    // Ambil senarai admin daripada cache Users segar tadi (sebelum baris baharu ditambah)
+    const adminEmails = getAdminNotificationEmails_();
     const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Users');
     const newId = Utilities.getUuid();
     const newRowIndex = sh.getLastRow() + 1;
@@ -1054,6 +1221,9 @@ function handleSignup_(body) {
     const token = addSession_({ _rowIndex: newRowIndex }, [], null);
 
     writeAudit_(name + ' (' + email + ')', 'ADD_USER', '-', 'Pendaftaran kendiri akaun baharu (status: pending)');
+
+    // Maklumkan kepada admin (dihantar selepas kunci dilepaskan)
+    notifyAdminsPendingSignup_({ name: name, email: email, dept: dept }, adminEmails);
 
     return {
       ok: true,
@@ -1786,6 +1956,10 @@ function handleAdminCreateUser_(token, body) {
     ]);
 
     writeAudit_(actor.name, 'ADD_USER', newId, 'Pentadbir cipta & aktifkan akaun User: ' + name + ' (' + email + ')');
+
+    // E-mel makluman kepada pengguna baharu (tanpa kata laluan; dihantar selepas kunci dilepaskan)
+    notifyNewUserAccountCreated_({ name: name, email: email, dept: dept });
+
     return { ok: true, id: newId };
   });
 }
@@ -1813,6 +1987,8 @@ function handleSetAccount_(actor, body) {
     return { ok: false, code: '42501', error: 'Hanya Super Admin boleh mengurus peranan Pentadbir.' };
   }
 
+  const wasPendingApproved = String(target.status) === 'pending' && nextStatus === 'active';
+
   const patch = { role: nextRole, status: nextStatus };
   if (nextStatus !== 'active') {
     patch.token = '';
@@ -1820,10 +1996,19 @@ function handleSetAccount_(actor, body) {
   }
   updateRowCells_('Users', target._rowIndex, patch);
 
-  const actCode = (String(target.status) === 'pending' && nextStatus === 'active')
+  const actCode = wasPendingApproved
     ? 'APPROVE_USER'
     : (nextRole === 'user' ? 'UPDATE_USER' : 'UPDATE_ADMIN');
   writeAudit_(actor.name, actCode, targetId, 'Kemaskini akaun ' + target.email + ' -> role: ' + nextRole + ', status: ' + nextStatus);
+
+  // E-mel kelulusan hanya apabila akaun pending diaktifkan (dihantar selepas kunci dilepaskan)
+  if (wasPendingApproved) {
+    notifyApplicantAccountApproved_({
+      name: String(target.name || ''),
+      email: String(target.email || ''),
+      dept: String(target.dept || '')
+    });
+  }
   return { ok: true };
 }
 
@@ -1838,6 +2023,7 @@ function handleSetAccount_(actor, body) {
  * Tidak mengubah data sebenar: operasi tulis menggunakan helaian sementara yang dipadam semula.
  */
 function benchmark() {
+  beginRequest_('benchmark');
   const timeIt = fn => {
     const start = Date.now();
     const result = fn();
