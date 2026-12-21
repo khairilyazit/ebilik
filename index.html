@@ -1005,6 +1005,13 @@
     const LS_GAS_URL_KEY = 'ebilik_gas_webapp_url';
     const LS_TOKEN_KEY = 'ebilik_gs_auth_token';
 
+    // Prestasi: aktifkan log masa di konsol pelayar dengan menambah ?debug=1 pada URL
+    const PERF_DEBUG = new URLSearchParams(window.location.search).get('debug') === '1';
+    function perfNow(label, startMs) {
+      if (!PERF_DEBUG) return;
+      console.log('[perf] ' + label + ': ' + (performance.now() - startMs).toFixed(1) + ' ms');
+    }
+
     // Waktu operasi jadual (selarikan dengan OPEN_MIN & CLOSE_MIN di dalam Code.gs)
     const START_HOUR = 8;
     const END_HOUR = 18;
@@ -1223,7 +1230,11 @@
     }
 
     function renderIcons() {
-      if (window.lucide) window.lucide.createIcons();
+      if (!window.lucide) return;
+      if (!PERF_DEBUG) { window.lucide.createIcons(); return; }
+      const t0 = performance.now();
+      window.lucide.createIcons();
+      perfNow('renderIcons', t0);
     }
 
     // ==========================================
@@ -1254,6 +1265,7 @@
       if (!url) {
         return { ok: false, error: 'URL Google Apps Script belum ditetapkan.' };
       }
+      const t0 = PERF_DEBUG ? performance.now() : 0;
       const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -1265,16 +1277,19 @@
       const text = await res.text();
       try {
         const data = JSON.parse(text);
+        perfNow('gsCall ' + action, t0);
         if (!res.ok) {
           return Object.assign({ error: `Ralat pelayan (HTTP ${res.status}).` }, data, { ok: false });
         }
         return data;
       } catch (e) {
+        perfNow('gsCall ' + action + ' (invalid response)', t0);
         return { ok: false, error: `Respons pelayan tidak sah (HTTP ${res.status}).` };
       }
     }
 
     async function refreshData(showFeedback = false) {
+      const t0 = PERF_DEBUG ? performance.now() : 0;
       const url = getGasUrl();
       const setupNavBtn = document.getElementById('gs-setup-nav-btn');
       if (setupNavBtn) {
@@ -1352,8 +1367,10 @@
         }
 
         if (showFeedback) showToast('Data Google Sheets berjaya dikemas kini.', 'info');
+        perfNow('refreshData total', t0);
       } catch (err) {
         console.error(err);
+        perfNow('refreshData (error)', t0);
         setStatus('Gagal menghubungi Web App Google Sheets. Pastikan URL Web App betul dan akses ditetapkan kepada "Anyone".', true);
       }
     }
@@ -2287,6 +2304,13 @@
     }
 
     function checkLiveConflict() {
+      if (!PERF_DEBUG) { checkLiveConflictImpl(); return; }
+      const t0 = performance.now();
+      checkLiveConflictImpl();
+      perfNow('checkLiveConflict', t0);
+    }
+
+    function checkLiveConflictImpl() {
       const roomId = document.getElementById('book-room').value;
       const date = document.getElementById('book-date').value;
       const startTime = document.getElementById('book-start').value;
@@ -2479,6 +2503,7 @@
     // ==========================================
     // J. PAPARAN JADUAL GARIS MASA & RINGKASAN
     // ==========================================
+
     function renderSchedule() {
       const isPastDate = selectedDate < getTodayStr();
       const picker = document.getElementById('schedule-date-picker');
@@ -2994,10 +3019,12 @@
     }
 
     function renderAll() {
+      const t0 = PERF_DEBUG ? performance.now() : 0;
       renderSchedule();
       renderRooms();
       renderMyBookings();
       renderAdminDashboard();
+      perfNow('renderAll', t0);
     }
 
     // ==========================================
