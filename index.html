@@ -18,6 +18,30 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <!-- Gaya Tailwind v3 telah dibina terus di sini. Kelas Tailwind BAHARU memerlukan CSS ini dibina semula. -->
+  <!-- Gaya tambahan e-Bilik (bukan Tailwind) untuk paparan mudah alih -->
+  <style>
+    /* Paparan mudah alih vs desktop */
+    @media (max-width: 767px) { .only-desktop { display: none !important; } }
+    @media (min-width: 768px) { .only-mobile { display: none !important; } }
+
+    /* Sub-tab admin: 2x2 pada telefon, sebaris pada tablet ke atas */
+    .admin-subtabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .375rem; }
+    @media (min-width: 640px) { .admin-subtabs { display: flex; flex-wrap: wrap; } }
+
+    /* Senarai admin: tiada scroll dalaman pada mudah alih */
+    .admin-scroll { max-height: none; overflow: visible; }
+    @media (min-width: 1024px) { .admin-scroll { max-height: 18rem; overflow-y: auto; } }
+
+    /* Tile ikon KPI disembunyikan pada telefon */
+    .kpi-tile { display: none; }
+    @media (min-width: 640px) { .kpi-tile { display: flex; } }
+
+    /* Scrollbar nipis */
+    .overflow-x-auto, .admin-scroll, .thin-scroll { scrollbar-width: thin; scrollbar-color: #cbd5e1 transparent; }
+    .overflow-x-auto::-webkit-scrollbar, .admin-scroll::-webkit-scrollbar, .thin-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
+    .overflow-x-auto::-webkit-scrollbar-thumb, .admin-scroll::-webkit-scrollbar-thumb, .thin-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .overflow-x-auto::-webkit-scrollbar-track, .admin-scroll::-webkit-scrollbar-track, .thin-scroll::-webkit-scrollbar-track { background: transparent; }
+  </style>
     <style>*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.19 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:Inter,system-ui,sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.\!container{width:100%!important}.container{width:100%}@media (min-width:640px){.\!container{max-width:640px!important}.container{max-width:640px}}@media (min-width:768px){.\!container{max-width:768px!important}.container{max-width:768px}}@media (min-width:1024px){.\!container{max-width:1024px!important}.container{max-width:1024px}}@media (min-width:1280px){.\!container{max-width:1280px!important}.container{max-width:1280px}}@media (min-width:1536px){.\!container{max-width:1536px!important}.container{max-width:1536px}}.pointer-events-none{pointer-events:none}.pointer-events-auto{pointer-events:auto}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0}.bottom-1\.5{bottom:.375rem}.bottom-5{bottom:1.25rem}.left-0{left:0}.left-3{left:.75rem}.right-3{right:.75rem}.right-5{right:1.25rem}.top-0{top:0}.top-1{top:.25rem}.top-1\.5{top:.375rem}.top-1\/2{top:50%}.z-20{z-index:20}.z-40{z-index:40}.z-50{z-index:50}.z-\[60\]{z-index:60}.z-\[70\]{z-index:70}.col-span-full{grid-column:1/-1}.mx-auto{margin-left:auto;margin-right:auto}.my-auto{margin-top:auto;margin-bottom:auto}.mb-1{margin-bottom:.25rem}.mb-1\.5{margin-bottom:.375rem}.mb-2{margin-bottom:.5rem}.mb-4{margin-bottom:1rem}.ml-1\.5{margin-left:.375rem}.mt-0\.5{margin-top:.125rem}.mt-1{margin-top:.25rem}.mt-1\.5{margin-top:.375rem}.mt-2{margin-top:.5rem}.mt-3{margin-top:.75rem}.mt-auto{margin-top:auto}.line-clamp-2{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.table{display:table}.grid{display:grid}.hidden{display:none}.h-10{height:2.5rem}.h-11{height:2.75rem}.h-16{height:4rem}.h-2{height:.5rem}.h-3{height:.75rem}.h-3\.5{height:.875rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-9{height:2.25rem}.max-h-28{max-height:7rem}.max-h-72{max-height:18rem}.max-h-\[82vh\]{max-height:82vh}.min-h-screen{min-height:100vh}.w-10{width:2.5rem}.w-11{width:2.75rem}.w-2{width:.5rem}.w-3{width:.75rem}.w-3\.5{width:.875rem}.w-36{width:9rem}.w-4{width:1rem}.w-48{width:12rem}.w-5{width:1.25rem}.w-52{width:13rem}.w-9{width:2.25rem}.w-full{width:100%}.min-w-0{min-width:0}.min-w-\[820px\]{min-width:820px}.max-w-7xl{max-width:80rem}.max-w-\[140px\]{max-width:140px}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.max-w-sm{max-width:24rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.border-collapse{border-collapse:collapse}.-translate-y-1\/2{--tw-translate-y:-50%}.-translate-y-1\/2,.translate-y-2{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.translate-y-2{--tw-translate-y:0.5rem}.cursor-not-allowed{cursor:not-allowed}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;-moz-user-select:none;user-select:none}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-cols-7{grid-template-columns:repeat(7,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.items-stretch{align-items:stretch}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.justify-around{justify-content:space-around}.gap-1{gap:.25rem}.gap-1\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-2\.5{gap:.625rem}.gap-3{gap:.75rem}.gap-4{gap:1rem}.gap-5{gap:1.25rem}.gap-6{gap:1.5rem}.gap-x-2{-moz-column-gap:.5rem;column-gap:.5rem}.gap-y-0\.5{row-gap:.125rem}.space-y-1>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.25rem*var(--tw-space-y-reverse))}.space-y-2>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.5rem*var(--tw-space-y-reverse))}.space-y-3>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.75rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.75rem*var(--tw-space-y-reverse))}.space-y-3\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.875rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.875rem*var(--tw-space-y-reverse))}.space-y-4>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem*var(--tw-space-y-reverse))}.space-y-5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem*var(--tw-space-y-reverse))}.space-y-6>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem*var(--tw-space-y-reverse))}.divide-y>:not([hidden])~:not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px*(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px*var(--tw-divide-y-reverse))}.divide-slate-100>:not([hidden])~:not([hidden]){--tw-divide-opacity:1;border-color:rgb(241 245 249/var(--tw-divide-opacity,1))}.self-start{align-self:flex-start}.self-center{align-self:center}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis}.truncate,.whitespace-nowrap{white-space:nowrap}.rounded{border-radius:.25rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:.5rem}.rounded-md{border-radius:.375rem}.rounded-xl{border-radius:.75rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-l{border-left-width:1px}.border-t{border-top-width:1px}.border-dashed{border-style:dashed}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138/var(--tw-border-opacity,1))}.border-amber-200\/80{border-color:hsla(48,97%,77%,.8)}.border-amber-300{--tw-border-opacity:1;border-color:rgb(252 211 77/var(--tw-border-opacity,1))}.border-amber-400{--tw-border-opacity:1;border-color:rgb(251 191 36/var(--tw-border-opacity,1))}.border-amber-500{--tw-border-opacity:1;border-color:rgb(245 158 11/var(--tw-border-opacity,1))}.border-emerald-200{--tw-border-opacity:1;border-color:rgb(167 243 208/var(--tw-border-opacity,1))}.border-emerald-200\/80{border-color:rgba(167,243,208,.8)}.border-emerald-600{--tw-border-opacity:1;border-color:rgb(5 150 105/var(--tw-border-opacity,1))}.border-indigo-200{--tw-border-opacity:1;border-color:rgb(199 210 254/var(--tw-border-opacity,1))}.border-indigo-200\/70{border-color:rgba(199,210,254,.7)}.border-indigo-600{--tw-border-opacity:1;border-color:rgb(79 70 229/var(--tw-border-opacity,1))}.border-rose-200{--tw-border-opacity:1;border-color:rgb(254 205 211/var(--tw-border-opacity,1))}.border-rose-400{--tw-border-opacity:1;border-color:rgb(251 113 133/var(--tw-border-opacity,1))}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249/var(--tw-border-opacity,1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240/var(--tw-border-opacity,1))}.border-slate-200\/70{border-color:rgba(226,232,240,.7)}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225/var(--tw-border-opacity,1))}.border-white\/20{border-color:hsla(0,0%,100%,.2)}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199/var(--tw-bg-opacity,1))}.bg-amber-400{--tw-bg-opacity:1;background-color:rgb(251 191 36/var(--tw-bg-opacity,1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235/var(--tw-bg-opacity,1))}.bg-amber-50\/30{background-color:rgba(255,251,235,.3)}.bg-amber-50\/50{background-color:rgba(255,251,235,.5)}.bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11/var(--tw-bg-opacity,1))}.bg-emerald-100{--tw-bg-opacity:1;background-color:rgb(209 250 229/var(--tw-bg-opacity,1))}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245/var(--tw-bg-opacity,1))}.bg-emerald-500{--tw-bg-opacity:1;background-color:rgb(16 185 129/var(--tw-bg-opacity,1))}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105/var(--tw-bg-opacity,1))}.bg-indigo-100{--tw-bg-opacity:1;background-color:rgb(224 231 255/var(--tw-bg-opacity,1))}.bg-indigo-50{--tw-bg-opacity:1;background-color:rgb(238 242 255/var(--tw-bg-opacity,1))}.bg-indigo-50\/50{background-color:rgba(238,242,255,.5)}.bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(79 70 229/var(--tw-bg-opacity,1))}.bg-primary-100{--tw-bg-opacity:1;background-color:rgb(224 231 255/var(--tw-bg-opacity,1))}.bg-primary-50{--tw-bg-opacity:1;background-color:rgb(238 242 255/var(--tw-bg-opacity,1))}.bg-primary-600{--tw-bg-opacity:1;background-color:rgb(79 70 229/var(--tw-bg-opacity,1))}.bg-rose-100{--tw-bg-opacity:1;background-color:rgb(255 228 230/var(--tw-bg-opacity,1))}.bg-rose-50{--tw-bg-opacity:1;background-color:rgb(255 241 242/var(--tw-bg-opacity,1))}.bg-rose-50\/40{background-color:rgba(255,241,242,.4)}.bg-rose-600{--tw-bg-opacity:1;background-color:rgb(225 29 72/var(--tw-bg-opacity,1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249/var(--tw-bg-opacity,1))}.bg-slate-100\/70{background-color:rgba(241,245,249,.7)}.bg-slate-200{--tw-bg-opacity:1;background-color:rgb(226 232 240/var(--tw-bg-opacity,1))}.bg-slate-300{--tw-bg-opacity:1;background-color:rgb(203 213 225/var(--tw-bg-opacity,1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252/var(--tw-bg-opacity,1))}.bg-slate-50\/40{background-color:rgba(248,250,252,.4)}.bg-slate-50\/50{background-color:rgba(248,250,252,.5)}.bg-slate-50\/80{background-color:rgba(248,250,252,.8)}.bg-slate-50\/90{background-color:rgba(248,250,252,.9)}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59/var(--tw-bg-opacity,1))}.bg-slate-900\/50{background-color:rgba(15,23,42,.5)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.bg-white\/10{background-color:hsla(0,0%,100%,.1)}.bg-white\/95{background-color:hsla(0,0%,100%,.95)}.bg-gradient-to-r{background-image:linear-gradient(to right,var(--tw-gradient-stops))}.from-slate-900{--tw-gradient-from:#0f172a var(--tw-gradient-from-position);--tw-gradient-to:rgba(15,23,42,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.to-indigo-950{--tw-gradient-to:#1e1b4b var(--tw-gradient-to-position)}.p-1{padding:.25rem}.p-1\.5{padding:.375rem}.p-10{padding:2.5rem}.p-2{padding:.5rem}.p-2\.5{padding:.625rem}.p-3{padding:.75rem}.p-3\.5{padding:.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-1{padding-left:.25rem;padding-right:.25rem}.px-1\.5{padding-left:.375rem;padding-right:.375rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-2\.5{padding-left:.625rem;padding-right:.625rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-3\.5{padding-left:.875rem;padding-right:.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-0\.5{padding-top:.125rem;padding-bottom:.125rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.py-10{padding-top:2.5rem;padding-bottom:2.5rem}.py-12{padding-top:3rem;padding-bottom:3rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.py-3\.5{padding-top:.875rem;padding-bottom:.875rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.py-8{padding-top:2rem;padding-bottom:2rem}.pb-4{padding-bottom:1rem}.pl-9{padding-left:2.25rem}.pr-1{padding-right:.25rem}.pr-3{padding-right:.75rem}.pt-1{padding-top:.25rem}.pt-2{padding-top:.5rem}.pt-3{padding-top:.75rem}.text-left{text-align:left}.text-center{text-align:center}.text-right{text-align:right}.font-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace}.font-sans{font-family:Inter,system-ui,sans-serif}.text-2xl{font-size:1.5rem;line-height:2rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.leading-tight{line-height:1.25}.tracking-wider{letter-spacing:.05em}.text-amber-500{--tw-text-opacity:1;color:rgb(245 158 11/var(--tw-text-opacity,1))}.text-amber-600{--tw-text-opacity:1;color:rgb(217 119 6/var(--tw-text-opacity,1))}.text-amber-700{--tw-text-opacity:1;color:rgb(180 83 9/var(--tw-text-opacity,1))}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14/var(--tw-text-opacity,1))}.text-amber-900{--tw-text-opacity:1;color:rgb(120 53 15/var(--tw-text-opacity,1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183/var(--tw-text-opacity,1))}.text-emerald-600{--tw-text-opacity:1;color:rgb(5 150 105/var(--tw-text-opacity,1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87/var(--tw-text-opacity,1))}.text-emerald-800{--tw-text-opacity:1;color:rgb(6 95 70/var(--tw-text-opacity,1))}.text-indigo-200{--tw-text-opacity:1;color:rgb(199 210 254/var(--tw-text-opacity,1))}.text-indigo-600{--tw-text-opacity:1;color:rgb(79 70 229/var(--tw-text-opacity,1))}.text-indigo-700{--tw-text-opacity:1;color:rgb(67 56 202/var(--tw-text-opacity,1))}.text-indigo-900{--tw-text-opacity:1;color:rgb(49 46 129/var(--tw-text-opacity,1))}.text-primary-500{--tw-text-opacity:1;color:rgb(99 102 241/var(--tw-text-opacity,1))}.text-primary-600{--tw-text-opacity:1;color:rgb(79 70 229/var(--tw-text-opacity,1))}.text-primary-700{--tw-text-opacity:1;color:rgb(67 56 202/var(--tw-text-opacity,1))}.text-rose-600{--tw-text-opacity:1;color:rgb(225 29 72/var(--tw-text-opacity,1))}.text-rose-700{--tw-text-opacity:1;color:rgb(190 18 60/var(--tw-text-opacity,1))}.text-rose-800{--tw-text-opacity:1;color:rgb(159 18 57/var(--tw-text-opacity,1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225/var(--tw-text-opacity,1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184/var(--tw-text-opacity,1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139/var(--tw-text-opacity,1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105/var(--tw-text-opacity,1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85/var(--tw-text-opacity,1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59/var(--tw-text-opacity,1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42/var(--tw-text-opacity,1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.opacity-0{opacity:0}.opacity-90{opacity:.9}.shadow-lg{--tw-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color),0 4px 6px -4px var(--tw-shadow-color)}.shadow-lg,.shadow-sm{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgba(0,0,0,.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgba(0,0,0,.1),0 8px 10px -6px rgba(0,0,0,.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color),0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.outline-none{outline:2px solid transparent;outline-offset:2px}.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px)}.backdrop-blur-md,.backdrop-blur-sm{-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px)}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-colors{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.last\:border-b-0:last-child{border-bottom-width:0}.hover\:border-amber-300:hover{--tw-border-opacity:1;border-color:rgb(252 211 77/var(--tw-border-opacity,1))}.hover\:border-indigo-300:hover,.hover\:border-primary-300:hover{--tw-border-opacity:1;border-color:rgb(165 180 252/var(--tw-border-opacity,1))}.hover\:bg-amber-100:hover{--tw-bg-opacity:1;background-color:rgb(254 243 199/var(--tw-bg-opacity,1))}.hover\:bg-amber-200:hover{--tw-bg-opacity:1;background-color:rgb(253 230 138/var(--tw-bg-opacity,1))}.hover\:bg-amber-500:hover{--tw-bg-opacity:1;background-color:rgb(245 158 11/var(--tw-bg-opacity,1))}.hover\:bg-emerald-100:hover{--tw-bg-opacity:1;background-color:rgb(209 250 229/var(--tw-bg-opacity,1))}.hover\:bg-emerald-600:hover{--tw-bg-opacity:1;background-color:rgb(5 150 105/var(--tw-bg-opacity,1))}.hover\:bg-emerald-700:hover{--tw-bg-opacity:1;background-color:rgb(4 120 87/var(--tw-bg-opacity,1))}.hover\:bg-indigo-100:hover{--tw-bg-opacity:1;background-color:rgb(224 231 255/var(--tw-bg-opacity,1))}.hover\:bg-indigo-50:hover{--tw-bg-opacity:1;background-color:rgb(238 242 255/var(--tw-bg-opacity,1))}.hover\:bg-primary-100:hover{--tw-bg-opacity:1;background-color:rgb(224 231 255/var(--tw-bg-opacity,1))}.hover\:bg-primary-50\/60:hover{background-color:rgba(238,242,255,.6)}.hover\:bg-primary-700:hover{--tw-bg-opacity:1;background-color:rgb(67 56 202/var(--tw-bg-opacity,1))}.hover\:bg-rose-100:hover{--tw-bg-opacity:1;background-color:rgb(255 228 230/var(--tw-bg-opacity,1))}.hover\:bg-rose-200:hover{--tw-bg-opacity:1;background-color:rgb(254 205 211/var(--tw-bg-opacity,1))}.hover\:bg-rose-50:hover{--tw-bg-opacity:1;background-color:rgb(255 241 242/var(--tw-bg-opacity,1))}.hover\:bg-rose-700:hover{--tw-bg-opacity:1;background-color:rgb(190 18 60/var(--tw-bg-opacity,1))}.hover\:bg-slate-100:hover{--tw-bg-opacity:1;background-color:rgb(241 245 249/var(--tw-bg-opacity,1))}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240/var(--tw-bg-opacity,1))}.hover\:bg-slate-200\/50:hover{background-color:rgba(226,232,240,.5)}.hover\:bg-slate-50:hover{--tw-bg-opacity:1;background-color:rgb(248 250 252/var(--tw-bg-opacity,1))}.hover\:bg-slate-50\/70:hover{background-color:rgba(248,250,252,.7)}.hover\:bg-white\/20:hover{background-color:hsla(0,0%,100%,.2)}.hover\:text-indigo-600:hover{--tw-text-opacity:1;color:rgb(79 70 229/var(--tw-text-opacity,1))}.hover\:text-indigo-700:hover{--tw-text-opacity:1;color:rgb(67 56 202/var(--tw-text-opacity,1))}.hover\:text-primary-600:hover{--tw-text-opacity:1;color:rgb(79 70 229/var(--tw-text-opacity,1))}.hover\:text-primary-700:hover{--tw-text-opacity:1;color:rgb(67 56 202/var(--tw-text-opacity,1))}.hover\:text-rose-600:hover{--tw-text-opacity:1;color:rgb(225 29 72/var(--tw-text-opacity,1))}.hover\:text-slate-600:hover{--tw-text-opacity:1;color:rgb(71 85 105/var(--tw-text-opacity,1))}.hover\:text-slate-900:hover{--tw-text-opacity:1;color:rgb(15 23 42/var(--tw-text-opacity,1))}.hover\:shadow-md:hover{--tw-shadow:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color),0 2px 4px -2px var(--tw-shadow-color)}.hover\:shadow-md:hover,.hover\:shadow-sm:hover{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.hover\:shadow-sm:hover{--tw-shadow:0 1px 2px 0 rgba(0,0,0,.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color)}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.focus\:ring-amber-500:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(245 158 11/var(--tw-ring-opacity,1))}.focus\:ring-primary-500:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(99 102 241/var(--tw-ring-opacity,1))}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.disabled\:cursor-not-allowed:disabled{cursor:not-allowed}.disabled\:opacity-50:disabled{opacity:.5}@media (min-width:640px){.sm\:block{display:block}.sm\:inline{display:inline}.sm\:hidden{display:none}.sm\:w-56{width:14rem}.sm\:w-60{width:15rem}.sm\:flex-none{flex:none}.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}.sm\:self-center{align-self:center}.sm\:p-5{padding:1.25rem}.sm\:p-6{padding:1.5rem}.sm\:px-0{padding-left:0;padding-right:0}.sm\:px-4{padding-left:1rem;padding-right:1rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:py-8{padding-top:2rem;padding-bottom:2rem}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}@media (min-width:768px){.md\:flex{display:flex}.md\:hidden{display:none}.md\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (min-width:1024px){.lg\:inline{display:inline}.lg\:w-64{width:16rem}.lg\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.lg\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.lg\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.lg\:flex-row{flex-direction:row}.lg\:items-center{align-items:center}.lg\:px-8{padding-left:2rem;padding-right:2rem}}</style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
@@ -85,20 +109,20 @@
 
     <!-- Navigasi Tab (Mudah Alih) -->
     <div class="md:hidden border-t border-slate-100 px-2 py-2 flex justify-around bg-white">
-      <button type="button" onclick="switchTab('schedule')" id="mob-nav-schedule" class="mob-nav-btn flex-1 py-2 rounded-lg text-xs font-medium flex flex-col items-center gap-1 text-primary-600 bg-primary-50 relative">
+      <button type="button" onclick="switchTab('schedule')" id="mob-nav-schedule" class="mob-nav-btn flex-1 py-2 rounded-lg text-xs font-medium flex flex-col items-center gap-1 text-primary-600 bg-primary-50 relative whitespace-nowrap">
         <i data-lucide="calendar-days" class="w-4 h-4"></i>
         Jadual
       </button>
-      <button type="button" onclick="switchTab('rooms')" id="mob-nav-rooms" class="mob-nav-btn flex-1 py-2 rounded-lg text-xs font-medium flex flex-col items-center gap-1 text-slate-500 relative">
+      <button type="button" onclick="switchTab('rooms')" id="mob-nav-rooms" class="mob-nav-btn flex-1 py-2 rounded-lg text-xs font-medium flex flex-col items-center gap-1 text-slate-500 relative whitespace-nowrap">
         <i data-lucide="door-open" class="w-4 h-4"></i>
         Bilik
       </button>
-      <button type="button" onclick="switchTab('mybookings')" id="mob-nav-mybookings" class="mob-nav-btn hidden flex-1 py-2 rounded-lg text-xs font-medium flex-col items-center gap-1 text-slate-500 relative">
+      <button type="button" onclick="switchTab('mybookings')" id="mob-nav-mybookings" class="mob-nav-btn hidden flex-1 py-2 rounded-lg text-xs font-medium flex-col items-center gap-1 text-slate-500 relative whitespace-nowrap">
         <i data-lucide="bookmark-check" class="w-4 h-4"></i>
-        Tempahan Saya
+        Tempahan
         <span id="mob-mybookings-badge" class="hidden absolute top-1 right-3 bg-primary-600 text-white text-[10px] font-bold px-1.5 rounded-full">0</span>
       </button>
-      <button type="button" onclick="switchTab('admin')" id="mob-nav-admin" class="mob-nav-btn hidden flex-1 py-2 rounded-lg text-xs font-medium flex-col items-center gap-1 text-slate-500 relative">
+      <button type="button" onclick="switchTab('admin')" id="mob-nav-admin" class="mob-nav-btn hidden flex-1 py-2 rounded-lg text-xs font-medium flex-col items-center gap-1 text-slate-500 relative whitespace-nowrap">
         <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
         Pentadbir
         <span id="mob-pending-badge" class="hidden absolute top-1 right-3 bg-amber-500 text-white text-[10px] font-bold px-1.5 rounded-full">0</span>
@@ -153,19 +177,28 @@
             <span class="w-3 h-3 rounded-full bg-slate-300"></span> Penyelenggaraan
           </span>
         </div>
-        <p class="text-xs text-slate-500 flex items-center gap-1.5">
+        <p class="only-desktop text-xs text-slate-500 flex items-center gap-1.5">
           <i data-lucide="mouse-pointer-click" class="w-3.5 h-3.5 text-primary-500"></i>
           Klik slot kosong untuk tempahan pantas atau klik blok tempahan untuk butiran.
         </p>
+        <p class="only-mobile text-xs text-slate-500 flex items-center gap-1.5">
+          <i data-lucide="mouse-pointer-click" class="w-3.5 h-3.5 text-primary-500"></i>
+          Ketik butang Tempah pada bilik atau ketik tempahan untuk butiran.
+        </p>
       </div>
 
-      <!-- Grid Garis Masa Visual -->
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <!-- Grid Garis Masa Visual (desktop) -->
+      <div class="only-desktop bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
           <div id="timeline-grid" class="min-w-[820px]">
             <!-- Dijana oleh renderSchedule() -->
           </div>
         </div>
+      </div>
+
+      <!-- Senarai Jadual Harian (mudah alih) -->
+      <div id="schedule-mobile-list" class="only-mobile space-y-3">
+        <!-- Dijana oleh renderSchedule() -->
       </div>
 
       <!-- Ringkasan Tempahan 30 Hari Ke Hadapan -->
@@ -295,44 +328,44 @@
 
     <!-- PAPARAN 4: DASHBOARD PENTADBIR -->
     <section id="view-admin" class="hidden space-y-6">
-      <div class="bg-gradient-to-r from-slate-900 to-indigo-950 rounded-2xl p-5 sm:p-6 text-white shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 text-indigo-200 text-xs font-semibold mb-2">
-            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
-            Akses Pentadbir Disahkan (Google Sheets)
-          </div>
-          <h2 class="text-xl sm:text-2xl font-bold">Dashboard Pentadbir</h2>
-          <p class="text-sm text-slate-300 mt-0.5">Urus kelulusan tempahan baharu, pantau rekod, dan selenggara bilik mesyuarat.</p>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="layout-dashboard" class="w-5 h-5 text-primary-600"></i>
+            Dashboard Pentadbir
+          </h2>
+          <p class="text-sm text-slate-500 mt-0.5">Urus kelulusan tempahan, pantau rekod dan selenggara bilik mesyuarat.</p>
         </div>
-        <div class="flex flex-wrap items-center gap-2 self-start sm:self-center">
-          <button type="button" onclick="openGsConfigModal()" class="bg-white/10 hover:bg-white/20 text-white border border-white/20 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors flex items-center gap-2">
-            <i data-lucide="sheet" class="w-4 h-4 text-emerald-300"></i>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-semibold whitespace-nowrap">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+            Akses Pentadbir
+          </span>
+          <button type="button" onclick="openGsConfigModal()" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold flex items-center gap-1.5 whitespace-nowrap">
+            <i data-lucide="sheet" class="w-4 h-4 text-emerald-600"></i>
             Tetapan Google Sheet
-          </button>
-          <button type="button" onclick="openRoomModal()" class="bg-white text-slate-900 hover:bg-indigo-50 px-4 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition-colors flex items-center gap-2">
-            <i data-lucide="plus" class="w-4 h-4"></i>
-            Tambah Bilik Baharu
           </button>
         </div>
       </div>
 
       <!-- Sub-Tab Pentadbir -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-1.5 shadow-sm flex flex-wrap gap-1.5">
-        <button type="button" onclick="switchAdminSubTab('overview')" id="admin-subtab-overview" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2 bg-primary-600 text-white shadow-sm">
+      <div class="admin-subtabs bg-white rounded-2xl border border-slate-200 p-1.5 shadow-sm">
+        <button type="button" onclick="switchAdminSubTab('overview')" id="admin-subtab-overview" class="px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2 bg-primary-600 text-white shadow-sm whitespace-nowrap">
           <i data-lucide="layout-grid" class="w-4 h-4"></i>
-          <span>Ringkasan &amp; Tempahan</span>
+          <span>Ringkasan</span>
+          <span id="badge-pending-subtab" class="hidden px-1.5 py-0.5 rounded-full text-[10px] bg-amber-100 text-amber-700">0</span>
         </button>
-        <button type="button" onclick="switchAdminSubTab('user')" id="admin-subtab-user" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100">
+        <button type="button" onclick="switchAdminSubTab('user')" id="admin-subtab-user" class="px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100 whitespace-nowrap">
           <i data-lucide="users" class="w-4 h-4"></i>
-          <span>User</span>
+          <span>Pengguna</span>
           <span id="badge-user-count" class="px-1.5 py-0.5 rounded-full text-[10px] bg-slate-200 text-slate-700">0</span>
         </button>
-        <button type="button" onclick="switchAdminSubTab('admin')" id="admin-subtab-admin" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100">
+        <button type="button" onclick="switchAdminSubTab('admin')" id="admin-subtab-admin" class="px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100 whitespace-nowrap">
           <i data-lucide="shield-check" class="w-4 h-4"></i>
           <span>Admin</span>
           <span id="badge-admin-count" class="px-1.5 py-0.5 rounded-full text-[10px] bg-slate-200 text-slate-700">0</span>
         </button>
-        <button type="button" onclick="switchAdminSubTab('audit')" id="admin-subtab-audit" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100">
+        <button type="button" onclick="switchAdminSubTab('audit')" id="admin-subtab-audit" class="px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100 whitespace-nowrap">
           <i data-lucide="file-clock" class="w-4 h-4"></i>
           <span>Audit</span>
           <span id="badge-audit-count" class="px-1.5 py-0.5 rounded-full text-[10px] bg-slate-200 text-slate-700">0</span>
@@ -341,49 +374,49 @@
 
       <!-- SUB-PANEL 1: RINGKASAN, KELULUSAN, BILIK & TEMPAHAN -->
       <div id="admin-panel-overview" class="space-y-6">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Jumlah Tempahan</span>
-              <div class="w-9 h-9 rounded-xl bg-primary-50 text-primary-600 flex items-center justify-center">
+              <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Jumlah Tempahan</span>
+              <div class="kpi-tile w-9 h-9 rounded-xl bg-primary-50 text-primary-600 items-center justify-center">
                 <i data-lucide="calendar-range" class="w-4 h-4"></i>
               </div>
             </div>
-            <p id="kpi-total-bookings" class="text-2xl font-extrabold text-slate-900 mt-3">0</p>
-            <p class="text-xs text-slate-500 mt-1">Keseluruhan rekod</p>
+            <p id="kpi-total-bookings" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-3">0</p>
+            <p class="text-[11px] text-slate-500 mt-1">Keseluruhan rekod</p>
           </div>
 
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Menunggu Kelulusan</span>
-              <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+              <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Menunggu Kelulusan</span>
+              <div class="kpi-tile w-9 h-9 rounded-xl bg-amber-50 text-amber-600 items-center justify-center">
                 <i data-lucide="hourglass" class="w-4 h-4"></i>
               </div>
             </div>
-            <p id="kpi-pending-bookings" class="text-2xl font-extrabold text-amber-600 mt-3">0</p>
-            <p class="text-xs text-slate-500 mt-1">Perlu tindakan pentadbir</p>
+            <p id="kpi-pending-bookings" class="text-xl sm:text-2xl font-extrabold text-amber-600 mt-3">0</p>
+            <p class="text-[11px] text-slate-500 mt-1">Perlu tindakan pentadbir</p>
           </div>
 
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Bilik Aktif</span>
-              <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+              <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Bilik Aktif</span>
+              <div class="kpi-tile w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 items-center justify-center">
                 <i data-lucide="door-open" class="w-4 h-4"></i>
               </div>
             </div>
-            <p id="kpi-active-rooms" class="text-2xl font-extrabold text-emerald-600 mt-3">0</p>
-            <p id="kpi-total-rooms-sub" class="text-xs text-slate-500 mt-1">Daripada 0 bilik</p>
+            <p id="kpi-active-rooms" class="text-xl sm:text-2xl font-extrabold text-emerald-600 mt-3">0</p>
+            <p id="kpi-total-rooms-sub" class="text-[11px] text-slate-500 mt-1">Daripada 0 bilik</p>
           </div>
 
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Bilik Paling Popular</span>
-              <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+              <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Bilik Paling Popular</span>
+              <div class="kpi-tile w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 items-center justify-center">
                 <i data-lucide="award" class="w-4 h-4"></i>
               </div>
             </div>
-            <p id="kpi-popular-room" class="text-base font-bold text-slate-900 mt-3 truncate">-</p>
-            <p id="kpi-popular-count" class="text-xs text-slate-500 mt-1">Tiada tempahan aktif</p>
+            <p id="kpi-popular-room" class="text-base sm:text-lg font-bold text-slate-900 mt-3 leading-snug line-clamp-2">-</p>
+            <p id="kpi-popular-count" class="text-[11px] text-slate-500 mt-1">Tiada tempahan aktif</p>
           </div>
         </div>
 
@@ -399,7 +432,7 @@
                 0 menunggu
               </span>
             </div>
-            <div id="admin-pending-list" class="space-y-3 max-h-72 overflow-y-auto pr-1"></div>
+            <div id="admin-pending-list" class="space-y-3 admin-scroll pr-1"></div>
           </div>
 
           <!-- Pengurusan Bilik -->
@@ -409,11 +442,11 @@
                 <i data-lucide="settings-2" class="w-4 h-4 text-primary-600"></i>
                 Pengurusan Bilik
               </h3>
-              <button type="button" onclick="openRoomModal()" class="text-xs font-semibold text-primary-600 hover:text-primary-700 flex items-center gap-1">
-                <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Tambah
+              <button type="button" onclick="openRoomModal()" class="px-3 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-semibold shadow-sm flex items-center gap-1.5 shrink-0">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah Bilik
               </button>
             </div>
-            <div id="admin-rooms-list" class="space-y-3 max-h-72 overflow-y-auto pr-1"></div>
+            <div id="admin-rooms-list" class="space-y-3 admin-scroll pr-1"></div>
           </div>
         </div>
 
@@ -442,7 +475,7 @@
             </div>
           </div>
 
-          <div class="overflow-x-auto">
+          <div class="only-desktop overflow-x-auto">
             <table class="w-full text-left border-collapse">
               <thead>
                 <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
@@ -456,6 +489,9 @@
               <tbody id="admin-bookings-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
             </table>
           </div>
+
+          <!-- Senarai kad tempahan (mudah alih) -->
+          <div id="admin-bookings-cards" class="only-mobile divide-y divide-slate-100"></div>
 
           <div class="border-t border-slate-100 px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <p id="admin-bookings-range" class="text-xs text-slate-500">Memaparkan 0 daripada 0 tempahan</p>
@@ -496,7 +532,7 @@
               </button>
             </div>
           </div>
-          <div class="overflow-x-auto">
+          <div class="only-desktop overflow-x-auto">
             <table class="w-full text-left border-collapse">
               <thead>
                 <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
@@ -510,6 +546,7 @@
               <tbody id="admin-users-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
             </table>
           </div>
+          <div id="admin-users-cards" class="only-mobile divide-y divide-slate-100"></div>
         </div>
       </div>
 
@@ -525,7 +562,7 @@
               <p class="text-xs text-slate-500 mt-0.5">Urus senarai pentadbir yang mempunyai akses kelulusan, pengurusan bilik, dan audit.</p>
             </div>
           </div>
-          <div class="overflow-x-auto">
+          <div class="only-desktop overflow-x-auto">
             <table class="w-full text-left border-collapse">
               <thead>
                 <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
@@ -539,6 +576,7 @@
               <tbody id="admin-admins-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
             </table>
           </div>
+          <div id="admin-admins-cards" class="only-mobile divide-y divide-slate-100"></div>
         </div>
       </div>
 
@@ -588,7 +626,7 @@
               </button>
             </div>
           </div>
-          <div class="overflow-x-auto">
+          <div class="only-desktop overflow-x-auto">
             <table class="w-full text-left border-collapse">
               <thead>
                 <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
@@ -602,6 +640,7 @@
               <tbody id="admin-audit-tbody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
             </table>
           </div>
+          <div id="admin-audit-cards" class="only-mobile divide-y divide-slate-100"></div>
         </div>
       </div>
     </section>
@@ -632,7 +671,7 @@
         </button>
       </div>
 
-      <form id="booking-form" onsubmit="handleBookingSubmit(event)" class="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
+      <form id="booking-form" onsubmit="handleBookingSubmit(event)" class="p-6 space-y-4 max-h-[82vh] overflow-y-auto thin-scroll">
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1.5">Pilih Bilik Mesyuarat *</label>
           <select id="book-room" required onchange="checkLiveConflict()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none"></select>
@@ -1517,12 +1556,17 @@
 
       const controls = document.getElementById('auth-controls');
       if (!controls) return;
-      const btnCls = 'px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold';
+      const btnBase = 'px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold whitespace-nowrap';
+      const btnCls = 'hidden sm:inline ' + btnBase;
+      const iconBtnCls = 'sm:hidden p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700';
       controls.innerHTML = profile ? `
         <span class="hidden sm:inline text-xs font-semibold text-slate-800 max-w-[140px] truncate">${escapeHtml(profile.name)}</span>
+        <button type="button" onclick="openPasswordModal()" class="${iconBtnCls}" aria-label="Tukar Kata Laluan" title="Tukar Kata Laluan"><i data-lucide="key-round" class="w-4 h-4"></i></button>
         <button type="button" onclick="openPasswordModal()" class="${btnCls}">Kata Laluan</button>
+        <button type="button" onclick="handleLogout()" class="${iconBtnCls}" aria-label="Log Keluar" title="Log Keluar"><i data-lucide="log-out" class="w-4 h-4"></i></button>
         <button type="button" onclick="handleLogout()" class="${btnCls}">Keluar</button>
-      ` : `<button type="button" onclick="openLoginModal()" class="${btnCls}">Log Masuk</button>`;
+      ` : `<button type="button" onclick="openLoginModal()" class="${btnBase}">Log Masuk</button>`;
+      renderIcons();
     }
 
     function openLoginModal() {
@@ -1701,25 +1745,59 @@
       }
     }
 
-    function accountRow(a) {
+    function accountStatusPill(a) {
+      const cls = a.status === 'active'
+        ? 'bg-emerald-100 text-emerald-700'
+        : (a.status === 'pending' ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-600');
+      const label = { active: 'Aktif', pending: 'Menunggu', inactive: 'Nyahaktif' }[a.status] || a.status;
+      return `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold whitespace-nowrap ${cls}">${escapeHtml(label)}</span>`;
+    }
+
+    function accountBits(a, touch) {
       const me = currentUser && sameId(a.id, currentUser.id);
       const superAdmin = currentUser && currentUser.level === 'super_admin';
       const editable = !me && (superAdmin || a.role === 'user');
-      const statusLabel = { active: 'Aktif', pending: 'Menunggu', inactive: 'Nyahaktif' }[a.status] || a.status;
       const next = a.status === 'active' ? 'inactive' : 'active';
-      const btnCls = 'px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-200 hover:bg-slate-100 text-slate-700';
+      const btnCls = touch
+        ? 'px-3 py-2.5 rounded-xl text-xs font-semibold border border-slate-200 hover:bg-slate-100 text-slate-700 whitespace-nowrap'
+        : 'px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-200 hover:bg-slate-100 text-slate-700';
       const roleSelect = superAdmin && !me
-        ? `<select onchange="setAccount(${jsArg(a.id)}, this.value, ${jsArg(a.status)})" class="border border-slate-200 rounded-lg text-xs px-2 py-1">
+        ? `<select aria-label="Tahap akaun" onchange="setAccount(${jsArg(a.id)}, this.value, ${jsArg(a.status)})" class="border border-slate-200 rounded-lg text-xs px-2 ${touch ? 'py-2.5' : 'py-1'} bg-white">
             ${['user', 'admin', 'super_admin'].map(r => `<option value="${r}" ${r === a.role ? 'selected' : ''}>${r}</option>`).join('')}</select>`
         : '';
+      const actionBtn = editable
+        ? `<button type="button" onclick="setAccount(${jsArg(a.id)}, ${jsArg(a.role)}, ${jsArg(next)})" class="${btnCls}">${next === 'active' ? (a.status === 'pending' ? 'Luluskan' : 'Aktifkan') : 'Nyahaktif'}</button>`
+        : '';
+      return { me, roleSelect, actionBtn };
+    }
+
+    function accountRow(a) {
+      const { me, roleSelect, actionBtn } = accountBits(a, false);
       return `<tr class="hover:bg-slate-50/70">
         <td class="px-5 py-3.5"><div class="font-bold text-slate-900">${escapeHtml(a.name)}${me ? ' (Anda)' : ''}</div></td>
         <td class="px-5 py-3.5 text-xs text-slate-700">${escapeHtml(a.email)}</td>
         <td class="px-5 py-3.5 text-xs text-slate-600">${escapeHtml(a.dept)}<div class="font-semibold text-indigo-600">${escapeHtml(a.role)}</div></td>
-        <td class="px-5 py-3.5 text-xs font-bold">${escapeHtml(statusLabel)}</td>
-        <td class="px-5 py-3.5 text-right"><div class="inline-flex gap-1.5">${roleSelect}
-          ${editable ? `<button type="button" onclick="setAccount(${jsArg(a.id)}, ${jsArg(a.role)}, ${jsArg(next)})" class="${btnCls}">${next === 'active' ? (a.status === 'pending' ? 'Luluskan' : 'Aktifkan') : 'Nyahaktif'}</button>` : ''}
-        </div></td></tr>`;
+        <td class="px-5 py-3.5">${accountStatusPill(a)}</td>
+        <td class="px-5 py-3.5 text-right"><div class="inline-flex items-center gap-1.5">${roleSelect}${actionBtn}</div></td>
+      </tr>`;
+    }
+
+    function accountCard(a) {
+      const { me, roleSelect, actionBtn } = accountBits(a, true);
+      const controls = (roleSelect || actionBtn)
+        ? `<div class="flex flex-wrap items-center gap-2 pt-1">${roleSelect}${actionBtn}</div>`
+        : '';
+      return `<div class="p-4 space-y-2">
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <p class="font-bold text-sm text-slate-900">${escapeHtml(a.name)}${me ? ' (Anda)' : ''}</p>
+            <p class="text-xs text-slate-600 truncate" title="${escapeHtml(a.email)}">${escapeHtml(a.email)}</p>
+          </div>
+          ${accountStatusPill(a)}
+        </div>
+        <p class="text-xs text-slate-600">${escapeHtml(a.dept)} <span class="font-semibold text-indigo-600">· ${escapeHtml(a.role)}</span></p>
+        ${controls}
+      </div>`;
     }
 
     function setAccount(id, role, status) {
@@ -1733,18 +1811,30 @@
 
     function renderUsersTable() {
       const tbody = document.getElementById('admin-users-tbody');
+      const cards = document.getElementById('admin-users-cards');
       if (!tbody) return;
       const q = (document.getElementById('user-search')?.value || '').toLowerCase();
       const list = users.filter(u => [u.name, u.email, u.dept].join(' ').toLowerCase().includes(q));
       tbody.innerHTML = list.map(accountRow).join('')
         || '<tr><td colspan="5" class="px-5 py-8 text-center text-slate-400 text-xs">Tiada rekod pengguna ditemui.</td></tr>';
+      if (cards) {
+        cards.innerHTML = list.map(accountCard).join('')
+          || '<p class="px-5 py-8 text-center text-slate-400 text-xs">Tiada rekod pengguna ditemui.</p>';
+      }
+      renderIcons();
     }
 
     function renderAdminsTable() {
       const tbody = document.getElementById('admin-admins-tbody');
+      const cards = document.getElementById('admin-admins-cards');
       if (!tbody) return;
       tbody.innerHTML = admins.map(accountRow).join('')
         || '<tr><td colspan="5" class="px-5 py-8 text-center text-slate-400 text-xs">Tiada rekod pentadbir ditemui.</td></tr>';
+      if (cards) {
+        cards.innerHTML = admins.map(accountCard).join('')
+          || '<p class="px-5 py-8 text-center text-slate-400 text-xs">Tiada rekod pentadbir ditemui.</p>';
+      }
+      renderIcons();
     }
 
     // ==========================================
@@ -2683,6 +2773,64 @@
       });
 
       grid.innerHTML = rowsHtml;
+
+      // Senarai jadual harian untuk paparan mudah alih
+      const mobileList = document.getElementById('schedule-mobile-list');
+      if (mobileList) {
+        if (rooms.length === 0) {
+          mobileList.innerHTML = `
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-sm text-slate-400">
+              ${getGasUrl() ? 'Tiada bilik mesyuarat didaftarkan di Google Sheets.' : 'Sila sambungkan URL Google Apps Script terlebih dahulu.'}
+            </div>
+          `;
+        } else {
+          mobileList.innerHTML = rooms.map(room => {
+            const isMaintenance = room.status !== 'active';
+            const roomBookings = bookings
+              .filter(b => sameId(b.roomId, room.id) && b.date === selectedDate && b.status !== 'rejected')
+              .sort((a, b) => String(a.startTime).localeCompare(String(b.startTime)));
+            const bookBtn = (!isMaintenance && !isPastDate)
+              ? `<button type="button" onclick="openBookingModal(${jsArg(room.id)}, ${jsArg(selectedDate)})" class="px-3 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-semibold shadow-sm inline-flex items-center gap-1.5 shrink-0"><i data-lucide="plus" class="w-3.5 h-3.5"></i>Tempah</button>`
+              : '';
+            const statusTag = isMaintenance
+              ? '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 whitespace-nowrap">Penyelenggaraan</span>'
+              : '';
+            const itemsHtml = roomBookings.length
+              ? `<div class="divide-y divide-slate-100">${roomBookings.map(b => {
+                  const confirmed = b.status === 'confirmed';
+                  const seriesPrefix = b.seriesId ? '↻ ' : '';
+                  return `
+                    <button type="button" onclick="openDetailModal(${jsArg(b.id)})" class="w-full text-left px-4 py-3 flex items-center gap-3 hover:bg-slate-50 transition-colors">
+                      <span class="w-1 h-10 rounded-full shrink-0 ${confirmed ? 'bg-emerald-500' : 'bg-amber-400'}"></span>
+                      <span class="min-w-0 flex-1">
+                        <span class="block text-xs font-bold text-slate-900 truncate">${seriesPrefix}${escapeHtml(b.title)}</span>
+                        <span class="block text-[11px] text-slate-500 truncate">${escapeHtml(b.startTime)}–${escapeHtml(b.endTime)} · ${escapeHtml(b.organizer)}</span>
+                      </span>
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 whitespace-nowrap ${confirmed ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">${confirmed ? 'Disahkan' : 'Menunggu'}</span>
+                      <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                    </button>
+                  `;
+                }).join('')}</div>`
+              : `<p class="px-4 py-4 text-xs text-slate-400">${isMaintenance ? 'Bilik sedang diselenggara.' : (isPastDate ? 'Tiada tempahan direkodkan.' : 'Tiada tempahan pada tarikh ini.')}</p>`;
+            return `
+              <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="p-4 flex items-center justify-between gap-3 border-b border-slate-100">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                      <span class="w-2 h-2 rounded-full shrink-0 ${isMaintenance ? 'bg-slate-300' : 'bg-emerald-500'}"></span>
+                      <p class="text-sm font-bold text-slate-900 truncate">${escapeHtml(room.name)}</p>
+                    </div>
+                    <p class="text-[11px] text-slate-500 mt-0.5 truncate">${escapeHtml(room.location)} · ${room.capacity} org</p>
+                  </div>
+                  ${statusTag}${bookBtn}
+                </div>
+                ${itemsHtml}
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
       renderDailyBookings();
     }
 
@@ -2853,14 +3001,17 @@
       const pendingCount = bookings.filter(b => b.status === 'pending').length;
       const badge = document.getElementById('pending-badge');
       const mobBadge = document.getElementById('mob-pending-badge');
+      const subBadge = document.getElementById('badge-pending-subtab');
       if (pendingCount > 0) {
         badge.textContent = pendingCount;
         badge.classList.remove('hidden');
         mobBadge.textContent = pendingCount;
         mobBadge.classList.remove('hidden');
+        if (subBadge) { subBadge.textContent = pendingCount; subBadge.classList.remove('hidden'); }
       } else {
         badge.classList.add('hidden');
         mobBadge.classList.add('hidden');
+        if (subBadge) subBadge.classList.add('hidden');
       }
 
       const uBadge = document.getElementById('badge-user-count');
@@ -2983,14 +3134,14 @@
               <p class="text-[11px] text-slate-500">${escapeHtml(r.location)} · ${r.capacity} org</p>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" onclick="openRoomModal(${jsArg(r.id)})" class="p-1.5 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-indigo-50" title="Kemaskini Bilik">
-                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              <button type="button" onclick="openRoomModal(${jsArg(r.id)})" class="p-2.5 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-indigo-50" title="Kemaskini Bilik" aria-label="Kemaskini bilik ${escapeHtml(r.name)}">
+                <i data-lucide="pencil" class="w-4 h-4"></i>
               </button>
-              <button type="button" onclick="toggleRoomStatus(${jsArg(r.id)})" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors ${isActive ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100' : 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100'}">
+              <button type="button" onclick="toggleRoomStatus(${jsArg(r.id)})" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition-colors ${isActive ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100' : 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100'}" title="Tukar status bilik">
                 ${isActive ? 'Aktif' : 'Selenggara'}
               </button>
-              <button type="button" onclick="requestDeleteRoom(${jsArg(r.id)})" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50" title="Padam Bilik">
-                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              <button type="button" onclick="requestDeleteRoom(${jsArg(r.id)})" class="p-2.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50" title="Padam Bilik" aria-label="Padam bilik ${escapeHtml(r.name)}">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
               </button>
             </div>
           </div>
@@ -3018,27 +3169,33 @@
       const pageItems = filtered.slice(pageStart, pageStart + adminBookingsPageSize);
 
       const tbody = document.getElementById('admin-bookings-tbody');
+      const cards = document.getElementById('admin-bookings-cards');
       if (totalFiltered === 0) {
         tbody.innerHTML = '<tr><td colspan="5" class="px-5 py-8 text-center text-slate-400 text-xs">Tiada rekod tempahan ditemui.</td></tr>';
+        if (cards) cards.innerHTML = '<p class="px-5 py-8 text-center text-slate-400 text-xs">Tiada rekod tempahan ditemui.</p>';
       } else {
-        tbody.innerHTML = pageItems.map(b => {
+        const rows = [];
+        const cardItems = [];
+        const cardBtnCls = 'px-3 py-2.5 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap';
+        pageItems.forEach(b => {
           const room = rooms.find(r => sameId(r.id, b.roomId));
+          const roomName = room ? room.name : 'Bilik Dipadam';
           let statusBadge = '';
-          if (b.status === 'confirmed') statusBadge = '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">Disahkan</span>';
-          else if (b.status === 'pending') statusBadge = '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700">Menunggu</span>';
-          else statusBadge = '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700">Dibatalkan</span>';
+          if (b.status === 'confirmed') statusBadge = '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700 whitespace-nowrap">Disahkan</span>';
+          else if (b.status === 'pending') statusBadge = '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700 whitespace-nowrap">Menunggu</span>';
+          else statusBadge = '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700 whitespace-nowrap">Dibatalkan</span>';
 
           const seriesTag = b.seriesId
             ? `<button type="button" onclick="openDetailModal(${jsArg(b.id)})" class="ml-1.5 inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-bold hover:bg-indigo-100" title="Klik untuk urus siri tempahan berulang">↻ Siri</button>`
             : '';
 
-          return `
+          rows.push(`
             <tr class="hover:bg-slate-50/70">
               <td class="px-5 py-3.5">
                 <div class="font-bold text-slate-900 flex items-center flex-wrap">${escapeHtml(b.title)}${seriesTag}</div>
                 <div class="text-xs text-slate-500">${escapeHtml(b.organizer)} · ${escapeHtml(b.dept)}</div>
               </td>
-              <td class="px-5 py-3.5 text-xs font-medium text-slate-700">${escapeHtml(room ? room.name : 'Bilik Dipadam')}</td>
+              <td class="px-5 py-3.5 text-xs font-medium text-slate-700">${escapeHtml(roomName)}</td>
               <td class="px-5 py-3.5 text-xs text-slate-600">
                 <div class="font-semibold text-slate-800">${escapeHtml(b.date)}</div>
                 <div>${escapeHtml(b.startTime)} – ${escapeHtml(b.endTime)}</div>
@@ -3046,14 +3203,42 @@
               <td class="px-5 py-3.5">${statusBadge}</td>
               <td class="px-5 py-3.5 text-right">
                 <div class="inline-flex items-center gap-1">
-                  ${b.status !== 'confirmed' ? `<button type="button" onclick="updateBookingStatus(${jsArg(b.id)}, 'confirmed')" class="p-1.5 rounded-lg bg-emerald-50 text-emerald-600 hover:bg-emerald-100" title="Luluskan"><i data-lucide="check" class="w-4 h-4"></i></button>` : ''}
-                  ${b.status !== 'rejected' ? `<button type="button" onclick="updateBookingStatus(${jsArg(b.id)}, 'rejected')" class="p-1.5 rounded-lg bg-amber-50 text-amber-600 hover:bg-amber-100" title="Batalkan"><i data-lucide="x" class="w-4 h-4"></i></button>` : ''}
-                  <button type="button" onclick="requestDeleteBooking(${jsArg(b.id)})" class="p-1.5 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100" title="Padam"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                  ${b.status !== 'confirmed' ? `<button type="button" onclick="updateBookingStatus(${jsArg(b.id)}, 'confirmed')" class="p-2 rounded-lg bg-emerald-50 text-emerald-600 hover:bg-emerald-100" title="Luluskan" aria-label="Luluskan tempahan"><i data-lucide="check" class="w-4 h-4"></i></button>` : ''}
+                  ${b.status !== 'rejected' ? `<button type="button" onclick="updateBookingStatus(${jsArg(b.id)}, 'rejected')" class="p-2 rounded-lg bg-amber-50 text-amber-600 hover:bg-amber-100" title="Batalkan" aria-label="Batalkan tempahan"><i data-lucide="x" class="w-4 h-4"></i></button>` : ''}
+                  <button type="button" onclick="requestDeleteBooking(${jsArg(b.id)})" class="p-2 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100" title="Padam" aria-label="Padam tempahan"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
                 </div>
               </td>
             </tr>
-          `;
-        }).join('');
+          `);
+
+          const cardSeriesTag = b.seriesId
+            ? '<span class="ml-1.5 inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-bold whitespace-nowrap">↻ Siri</span>'
+            : '';
+
+          cardItems.push(`
+            <div class="p-4 space-y-3">
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <p class="font-bold text-sm text-slate-900 leading-snug">${escapeHtml(b.title)}${cardSeriesTag}</p>
+                  <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(b.organizer)} · ${escapeHtml(b.dept)}</p>
+                </div>
+                ${statusBadge}
+              </div>
+              <div class="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+                <span class="inline-flex items-center gap-1.5"><i data-lucide="door-open" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>${escapeHtml(roomName)}</span>
+                <span class="inline-flex items-center gap-1.5"><i data-lucide="calendar-days" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>${escapeHtml(formatShortDateMalay(b.date))} · ${escapeHtml(b.startTime)}–${escapeHtml(b.endTime)}</span>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="openDetailModal(${jsArg(b.id)})" class="${cardBtnCls} flex-1 border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"><i data-lucide="eye" class="w-3.5 h-3.5"></i>Butiran</button>
+                ${b.status !== 'confirmed' ? `<button type="button" onclick="updateBookingStatus(${jsArg(b.id)}, 'confirmed')" class="${cardBtnCls} flex-1 bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm"><i data-lucide="check" class="w-3.5 h-3.5"></i>Lulus</button>` : ''}
+                ${b.status !== 'rejected' ? `<button type="button" onclick="updateBookingStatus(${jsArg(b.id)}, 'rejected')" class="${cardBtnCls} flex-1 border border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-700"><i data-lucide="x" class="w-3.5 h-3.5"></i>Batal</button>` : ''}
+                <button type="button" onclick="requestDeleteBooking(${jsArg(b.id)})" class="${cardBtnCls} flex-1 border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i>Padam</button>
+              </div>
+            </div>
+          `);
+        });
+        tbody.innerHTML = rows.join('');
+        if (cards) cards.innerHTML = cardItems.join('');
       }
 
       const rangeEl = document.getElementById('admin-bookings-range');
@@ -3096,6 +3281,7 @@
 
     function renderAuditTable() {
       const tbody = document.getElementById('admin-audit-tbody');
+      const cards = document.getElementById('admin-audit-cards');
       if (!tbody) return;
       const q = (document.getElementById('audit-search')?.value || '').toLowerCase();
       const actionFilter = document.getElementById('audit-action-filter')?.value || 'all';
@@ -3112,6 +3298,8 @@
 
       if (filtered.length === 0) {
         tbody.innerHTML = '<tr><td colspan="5" class="px-5 py-8 text-center text-slate-400 text-xs">Tiada rekod log audit ditemui.</td></tr>';
+        if (cards) cards.innerHTML = '<p class="px-5 py-8 text-center text-slate-400 text-xs">Tiada rekod log audit ditemui.</p>';
+        renderIcons();
         return;
       }
 
@@ -3126,6 +3314,21 @@
           <td class="px-5 py-3 text-slate-600">${escapeHtml(l.detail)}</td>
         </tr>
       `).join('');
+
+      if (cards) {
+        cards.innerHTML = filtered.map(l => `
+          <div class="p-4 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <span class="px-2 py-0.5 rounded-md ${getAuditBadgeClass(l.action)} font-mono text-[11px] font-semibold">${escapeHtml(l.action)}</span>
+              <span class="text-[11px] text-slate-500 whitespace-nowrap">${escapeHtml(formatTimestamp(l.timestamp))}</span>
+            </div>
+            <p class="text-xs font-semibold text-slate-800">${escapeHtml(l.actor)}</p>
+            <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(l.detail)}</p>
+            <p class="text-[11px] font-mono text-primary-600">${escapeHtml(l.booking_id || '-')}</p>
+          </div>
+        `).join('');
+      }
+      renderIcons();
     }
 
     function renderAll() {
