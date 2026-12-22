@@ -41,16 +41,20 @@ const LOCK_WAIT_MS = 30000; // Masa maksimum menunggu giliran kunci Google Sheet
 // Prestasi: log masa (ms) ke Execution Log apabila true; biarkan false di produksi
 const PERF_DEBUG = false;
 // Cache penanda helaian sudah wujud (elak 4 panggilan getSheetByName setiap permintaan)
-const INIT_CACHE_KEY = 'ebilik_sheets_ready_v1';
+const INIT_CACHE_KEY = 'ebilik_sheets_ready_v2';
 const INIT_CACHE_TTL_SEC = 6 * 60 * 60;
 // Bilangan rekod log audit terkini yang dihantar ke Dashboard Pentadbir
 const AUDIT_INIT_LIMIT = 500;
+
+// Kata laluan sementara yang dijana untuk akaun baharu ciptaan pentadbir
+const TEMP_PASSWORD_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+const TEMP_PASSWORD_LENGTH = 12;
 
 // Skema lajur bagi setiap tab dalam Google Sheets (jangan ubah susunan lajur secara manual di Sheet)
 const SHEETS_SCHEMA = {
   Rooms: ['id', 'name', 'location', 'capacity', 'status', 'facilities', 'created_at'],
   Bookings: ['id', 'room_id', 'date', 'start_time', 'end_time', 'title', 'organizer', 'dept', 'attendees', 'notes', 'status', 'created_by', 'series_id', 'created_at'],
-  Users: ['id', 'name', 'email', 'password_hash', 'dept', 'role', 'status', 'token', 'token_expiry', 'created_at'],
+  Users: ['id', 'name', 'email', 'password_hash', 'dept', 'role', 'status', 'token', 'token_expiry', 'created_at', 'must_change_password'],
   AuditLog: ['id', 'timestamp', 'actor', 'action', 'booking_id', 'detail']
 };
 
@@ -74,7 +78,7 @@ function testEmailPermission() {
  */
 function setupSuperAdmin() {
   initSheetsIfNeeded_();
-  const password = Utilities.getUuid().replace(/-/g, '').slice(0, 16);
+  const password = generateTempPassword_();
   withWriteLock_(() => {
     const email = SUPER_ADMIN_EMAIL.trim().toLowerCase();
     const user = findUserByEmail_(email);
@@ -84,7 +88,8 @@ function setupSuperAdmin() {
         role: 'super_admin',
         status: 'active',
         token: '',
-        token_expiry: ''
+        token_expiry: '',
+        must_change_password: '1'
       });
     } else {
       appendRowAsText_(SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Users'), [
@@ -97,11 +102,12 @@ function setupSuperAdmin() {
         'active',
         '',
         '',
-        new Date().toISOString()
+        new Date().toISOString(),
+        '1'
       ]);
     }
   });
-  Logger.log('Super Admin: ' + SUPER_ADMIN_EMAIL + ' | Kata laluan sementara: ' + password + ' (sila tukar selepas log masuk)');
+  Logger.log('Super Admin: ' + SUPER_ADMIN_EMAIL + ' | Kata laluan sementara: ' + password + ' (wajib tukar semasa log masuk pertama)');
 }
 
 // ==========================================
@@ -218,35 +224,53 @@ function doPost(e) {
 // ==========================================
 
 /**
- * Menyemak sama ada keempat-empat tab wujud.
+ * Menyemak sama ada keempat-empat tab wujud dan baris header sepadan dengan skema.
  * Jika sudah lengkap, fungsi keluar serta-merta tanpa memegang kunci.
- * Jika ada tab yang belum wujud, ia memperoleh kunci dan membina tab berserta bilik contoh.
+ * Jika ada tab yang belum wujud atau lajur baharu belum ditambah (contoh: must_change_password),
+ * ia memperoleh kunci dan membina/mengemas kini tab berserta bilik contoh.
  */
 function initSheetsIfNeeded_() {
   const cache = CacheService.getScriptCache();
   if (cache.get(INIT_CACHE_KEY) === '1') return;
 
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const missingAnySheet = Object.keys(SHEETS_SCHEMA).some(name => !ss.getSheetByName(name));
-  if (!missingAnySheet) {
+  const sheetNames = Object.keys(SHEETS_SCHEMA);
+  const sheetsByName = {};
+  let needsSetup = false;
+  let needsHeaderFix = false;
+
+  sheetNames.forEach(name => {
+    const sh = ss.getSheetByName(name);
+    sheetsByName[name] = sh || null;
+    if (!sh) {
+      needsSetup = true;
+      return;
+    }
+    const headers = SHEETS_SCHEMA[name];
+    const current = sh.getRange(1, 1, 1, headers.length).getValues()[0];
+    if (headers.some((h, i) => String(current[i] || '') !== h)) needsHeaderFix = true;
+  });
+
+  if (!needsSetup && !needsHeaderFix) {
     cache.put(INIT_CACHE_KEY, '1', INIT_CACHE_TTL_SEC);
     return;
   }
 
   withWriteLock_(() => {
-    Object.keys(SHEETS_SCHEMA).forEach(name => {
-      let sh = ss.getSheetByName(name);
-      if (!sh) {
-        sh = ss.insertSheet(name);
-        const headers = SHEETS_SCHEMA[name];
+    sheetNames.forEach(name => {
+      const headers = SHEETS_SCHEMA[name];
+      let sh = sheetsByName[name];
+      if (!sh) sh = ss.insertSheet(name);
+      const current = sh.getRange(1, 1, 1, headers.length).getValues()[0];
+      if (headers.some((h, i) => String(current[i] || '') !== h)) {
         sh.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight('bold');
         sh.setFrozenRows(1);
       }
     });
 
     // Cipta 2 bilik contoh sekiranya tab Rooms masih kosong
-    const roomsSheet = ss.getSheetByName('Rooms');
-    if (roomsSheet.getLastRow() < 2) {
+    const roomsSheet = sheetsByName['Rooms'] || ss.getSheetByName('Rooms');
+    if (roomsSheet && roomsSheet.getLastRow() < 2) {
       const nowIso = new Date().toISOString();
       const seedRooms = [
         [Utilities.getUuid(), 'Bilik Mesyuarat Utama', 'Aras 3, Blok A', 24, 'active', JSON.stringify(['Projektor 4K', 'Sidang Video', 'Wi-Fi', 'Papan Putih']), nowIso],
@@ -350,6 +374,13 @@ function withAuthWriteLock_(token, fn) {
   return withWriteLock_(() => {
     // Bacaan "fresh" penting: pengguna mungkin diubah oleh permintaan lain sebelum kunci diperoleh
     const freshActor = getUserByToken_(token, { fresh: true });
+    if (freshActor && String(freshActor.must_change_password) === '1') {
+      return {
+        ok: false,
+        code: 'PASSWORD_CHANGE_REQUIRED',
+        error: 'Sila tukar kata laluan sementara anda sebelum meneruskan.'
+      };
+    }
     return fn(freshActor);
   });
 }
@@ -376,6 +407,22 @@ function iteratedHash_(plain, salt, iterations) {
 function hashPassword_(plain) {
   const salt = Utilities.getUuid().replace(/-/g, '');
   return ['v2', HASH_ITERATIONS, salt, iteratedHash_(String(plain), salt, HASH_ITERATIONS)].join('$');
+}
+
+/**
+ * Menjana kata laluan sementara rawak (12 aksara) daripada dua UUID.
+ * Mengelakkan aksara mengelirukan (0/O, 1/l/I).
+ */
+function generateTempPassword_() {
+  const uuid1 = Utilities.getUuid().replace(/-/g, '');
+  const uuid2 = Utilities.getUuid().replace(/-/g, '');
+  const hex = uuid1.slice(-12) + uuid2.slice(-12);
+  let out = '';
+  for (let i = 0; i < TEMP_PASSWORD_LENGTH; i++) {
+    const byteVal = parseInt(hex.substr(i * 2, 2), 16) || 0;
+    out += TEMP_PASSWORD_CHARS.charAt(byteVal % TEMP_PASSWORD_CHARS.length);
+  }
+  return out;
 }
 
 function verifyPassword_(plain, stored) {
@@ -958,7 +1005,8 @@ function notifyApplicantSeriesCancelled_(applicant, room, seriesId, rows) {
 
 /**
  * 4. Maklumkan kepada pengguna baharu apabila akaun dicipta & diaktifkan oleh pentadbir.
- * Kata laluan TIDAK disertakan dalam e-mel (ditetapkan oleh pentadbir dan dikongsi secara berasingan).
+ * Kata laluan sementara yang dijana automatik disertakan dalam e-mel dan wajib ditukar
+ * semasa log masuk pertama.
  */
 function notifyNewUserAccountCreated_(info) {
   if (!info || !isValidEmail_(info.email)) return;
@@ -968,17 +1016,19 @@ function notifyNewUserAccountCreated_(info) {
   const name = String(info.name || '');
   const email = recipientEmail;
   const dept = String(info.dept || '');
+  const tempPassword = String(info.tempPassword || '');
 
-  const subject = '[e-Bilik] Akaun Anda Telah Dicipta & Diaktifkan';
+  const subject = '[e-Bilik] Akaun Anda Telah Dicipta — Kata Laluan Sementara';
   const plainBody =
     'Assalamualaikum & Salam Sejahtera ' + name + ',\n\n' +
     'Sukacita dimaklumkan bahawa akaun ' + SYSTEM_NAME + ' anda telah dicipta dan diaktifkan oleh pentadbir.\n\n' +
     'Nama: ' + name + '\n' +
     'E-mel: ' + email + '\n' +
     'Jabatan: ' + dept + '\n' +
-    'Status: Aktif\n\n' +
-    'Sila log masuk menggunakan alamat e-mel ini bersama kata laluan yang telah ditetapkan oleh pentadbir. Demi keselamatan, kata laluan tidak disertakan dalam e-mel ini.\n' +
-    'Jika anda tidak mengetahui kata laluan, gunakan fungsi "Lupa Kata Laluan" pada halaman log masuk untuk menetapkan kata laluan baharu, atau hubungi pentadbir.\n';
+    'Status: Aktif\n' +
+    'Kata laluan sementara: ' + tempPassword + '\n\n' +
+    'PENTING: Anda WAJIB menukar kata laluan sementara ini semasa log masuk pertama. Aplikasi hanya boleh digunakan selepas kata laluan baharu ditetapkan.\n' +
+    'Jika anda tidak mengetahui kata laluan atau tidak meminta akaun ini, hubungi pentadbir.\n';
 
   const htmlBody =
     '<div style="font-family:Inter,Arial,sans-serif;max-width:560px;margin:0 auto;color:#1e293b;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;">' +
@@ -990,8 +1040,12 @@ function notifyNewUserAccountCreated_(info) {
         '<p style="margin:0 0 12px;font-size:14px;">Assalamualaikum &amp; Salam Sejahtera <strong>' + escapeHtmlServer_(name) + '</strong>,</p>' +
         '<p style="margin:0 0 12px;font-size:13px;line-height:1.5;">Akaun anda telah dicipta dan diaktifkan oleh pentadbir.</p>' +
         buildAccountDetailsTableHtml_({ name: name, email: email, dept: dept, statusLabel: 'Aktif' }) +
-        '<p style="margin:16px 0 8px;font-size:13px;line-height:1.5;">Sila log masuk menggunakan alamat e-mel ini bersama kata laluan yang telah ditetapkan oleh pentadbir. Demi keselamatan, kata laluan tidak disertakan dalam e-mel ini.</p>' +
-        '<p style="margin:0;font-size:12px;color:#64748b;">Jika anda tidak mengetahui kata laluan, gunakan fungsi <strong>Lupa Kata Laluan</strong> pada halaman log masuk untuk menetapkan kata laluan baharu, atau hubungi pentadbir.</p>' +
+        '<div style="margin:0 0 16px;padding:14px 16px;background:#eef2ff;border:1px solid #c7d2fe;border-radius:8px;">' +
+          '<div style="font-size:11px;text-transform:uppercase;letter-spacing:0.5px;color:#4338ca;font-weight:bold;">Kata Laluan Sementara</div>' +
+          '<div style="margin-top:6px;font-family:monospace;font-size:20px;font-weight:bold;color:#1e1b4b;letter-spacing:1px;">' + escapeHtmlServer_(tempPassword) + '</div>' +
+        '</div>' +
+        '<p style="margin:0 0 8px;font-size:13px;line-height:1.5;">Sila log masuk menggunakan alamat e-mel ini bersama kata laluan sementara di atas. Anda <strong>WAJIB</strong> menukar kata laluan tersebut semasa log masuk pertama sebelum boleh menggunakan aplikasi.</p>' +
+        '<p style="margin:0;font-size:12px;color:#64748b;">Jika anda tidak mengetahui kata laluan atau tidak meminta akaun ini, hubungi pentadbir.</p>' +
       '</div>' +
     '</div>';
 
@@ -1142,7 +1196,8 @@ function sanitizeProfile_(u) {
     email: String(u.email),
     dept: String(u.dept),
     role: String(u.role),
-    status: String(u.status)
+    status: String(u.status),
+    must_change_password: String(u.must_change_password) === '1'
   };
 }
 
@@ -1216,7 +1271,7 @@ function handleSignup_(body) {
     const newId = Utilities.getUuid();
     const newRowIndex = sh.getLastRow() + 1;
     appendRowAsText_(sh, [
-      newId, name, email, passwordHash, dept, 'user', 'pending', '', '', new Date().toISOString()
+      newId, name, email, passwordHash, dept, 'user', 'pending', '', '', new Date().toISOString(), ''
     ]);
     const token = addSession_({ _rowIndex: newRowIndex }, [], null);
 
@@ -1228,7 +1283,7 @@ function handleSignup_(body) {
     return {
       ok: true,
       token: token,
-      profile: { id: newId, name: name, email: email, dept: dept, role: 'user', status: 'pending' }
+      profile: { id: newId, name: name, email: email, dept: dept, role: 'user', status: 'pending', must_change_password: false }
     };
   });
 }
@@ -1254,7 +1309,8 @@ function handleChangePassword_(token, body) {
   if (rateCount_(failKey, failRaw) >= 5) {
     return { ok: false, error: 'Terlalu banyak cubaan. Sila cuba lagi dalam 15 minit.' };
   }
-  if (!verifyPassword_(String(body.currentPassword || ''), actor.password_hash)) {
+  const currentPass = String(body.currentPassword || '');
+  if (!verifyPassword_(currentPass, actor.password_hash)) {
     rateHit_(failKey, 900, failRaw);
     return { ok: false, error: 'Kata laluan semasa tidak betul.' };
   }
@@ -1262,6 +1318,9 @@ function handleChangePassword_(token, body) {
   const newPass = String(body.newPassword || '');
   if (newPass.length < 8 || newPass.length > 100) {
     return { ok: false, error: 'Kata laluan baharu mestilah 8 hingga 100 aksara.' };
+  }
+  if (newPass === currentPass) {
+    return { ok: false, error: 'Kata laluan baharu mestilah berbeza daripada kata laluan semasa.' };
   }
 
   // Pengesahan & hash kata laluan baharu berlaku DI LUAR kunci
@@ -1279,7 +1338,8 @@ function handleChangePassword_(token, body) {
     const h = sha256Hex_(token);
     updateRowCells_('Users', fresh._rowIndex, {
       password_hash: passwordHash,
-      token: JSON.stringify(readSessions_(fresh).filter(x => x.h === h)) // Kekalkan peranti semasa sahaja
+      token: JSON.stringify(readSessions_(fresh).filter(x => x.h === h)), // Kekalkan peranti semasa sahaja
+      must_change_password: ''
     });
     CacheService.getScriptCache().remove(failKey);
     writeAudit_(actor.name, 'UPDATE_USER', '-', 'Kata laluan ditukar');
@@ -1354,7 +1414,8 @@ function handleResetPassword_(body) {
     updateRowCells_('Users', freshUser._rowIndex, {
       password_hash: passwordHash,
       token: '',
-      token_expiry: ''
+      token_expiry: '',
+      must_change_password: ''
     });
     writeAudit_(freshUser.email, 'UPDATE_USER', '-', 'Kata laluan ditetapkan semula dengan kod e-mel');
     return { ok: true };
@@ -1367,7 +1428,8 @@ function handleResetPassword_(body) {
 
 function handleGetInitData_(actor) {
   const active = !!(actor && actor.status === 'active');
-  const admin = isAdminUser_(actor);
+  // Akaun yang masih perlu menukar kata laluan sementara tidak diberi data pentadbir
+  const admin = isAdminUser_(actor) && String(actor.must_change_password) !== '1';
   const bounds = publicBounds_();
 
   const rooms = readTable_('Rooms')
@@ -1911,16 +1973,18 @@ function handleAdminCreateUser_(token, body) {
   // Pra-semakan di luar kunci (elak hash kata laluan untuk pemanggil tanpa kebenaran)
   const preActor = getUserByToken_(token);
   if (!isAdminUser_(preActor)) return { ok: false, code: '42501', error: 'Akses ditolak.' };
+  if (String(preActor.must_change_password) === '1') {
+    return { ok: false, code: 'PASSWORD_CHANGE_REQUIRED', error: 'Sila tukar kata laluan sementara anda sebelum meneruskan.' };
+  }
 
   const name = String(body.name || '').trim();
   const email = String(body.email || '').trim().toLowerCase();
   const dept = String(body.dept || '').trim();
-  const password = String(body.password || '');
 
-  if (!name || !email || !dept || password.length < 8 || !isValidEmail_(email)) {
-    return { ok: false, error: 'Maklumat tidak lengkap atau kata laluan kurang 8 aksara.' };
+  if (!name || !email || !dept || !isValidEmail_(email)) {
+    return { ok: false, error: 'Maklumat tidak lengkap atau e-mel tidak sah.' };
   }
-  if (email.length > 150 || name.length > 100 || dept.length > 100 || password.length > 100) {
+  if (email.length > 150 || name.length > 100 || dept.length > 100) {
     return { ok: false, error: 'Maklumat terlalu panjang.' };
   }
 
@@ -1929,8 +1993,10 @@ function handleAdminCreateUser_(token, body) {
     return { ok: false, error: 'E-mel ini telah wujud dalam sistem.' };
   }
 
-  // Hash kata laluan dikira DI LUAR kunci; semakan peranan & pendua dibuat semula di dalam kunci
-  const passwordHash = hashPassword_(password);
+  // Kata laluan sementara dijana automatik; hash dikira DI LUAR kunci.
+  // Semakan peranan & pendua dibuat semula di dalam kunci.
+  const tempPassword = generateTempPassword_();
+  const passwordHash = hashPassword_(tempPassword);
   perfMark_('adminCreateUserHash');
 
   return withAuthWriteLock_(token, actor => {
@@ -1952,13 +2018,14 @@ function handleAdminCreateUser_(token, body) {
       'active',
       '',
       '',
-      new Date().toISOString()
+      new Date().toISOString(),
+      '1'
     ]);
 
     writeAudit_(actor.name, 'ADD_USER', newId, 'Pentadbir cipta & aktifkan akaun User: ' + name + ' (' + email + ')');
 
-    // E-mel makluman kepada pengguna baharu (tanpa kata laluan; dihantar selepas kunci dilepaskan)
-    notifyNewUserAccountCreated_({ name: name, email: email, dept: dept });
+    // E-mel makluman kepada pengguna baharu berserta kata laluan sementara (dihantar selepas kunci dilepaskan)
+    notifyNewUserAccountCreated_({ name: name, email: email, dept: dept, tempPassword: tempPassword });
 
     return { ok: true, id: newId };
   });

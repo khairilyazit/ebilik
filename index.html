@@ -921,8 +921,11 @@
     <form id="password-form" onsubmit="handlePasswordSubmit(event)" class="bg-white rounded-2xl max-w-sm w-full shadow-xl border border-slate-200 p-6 space-y-4">
       <h3 class="font-bold text-slate-900 flex items-center gap-2">
         <i data-lucide="key-round" class="w-5 h-5 text-primary-600"></i>
-        Tukar Kata Laluan
+        <span id="password-modal-title">Tukar Kata Laluan</span>
       </h3>
+      <p id="password-modal-note" class="hidden text-xs text-slate-600 leading-relaxed rounded-xl bg-amber-50 border border-amber-200 p-3">
+        Kata laluan sementara anda perlu ditukar sebelum anda boleh meneruskan. Masukkan kata laluan sementara sebagai kata laluan semasa, kemudian tetapkan kata laluan baharu (min. 8 aksara).
+      </p>
       <label class="block text-xs font-semibold text-slate-700">Kata laluan semasa
         <input type="password" id="current-password" required autocomplete="current-password" class="mt-1.5 w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none">
       </label>
@@ -930,7 +933,7 @@
         <input type="password" id="new-password" required minlength="8" autocomplete="new-password" class="mt-1.5 w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none">
       </label>
       <div class="flex justify-end gap-2">
-        <button type="button" onclick="showModal('password-modal', false)" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Batal</button>
+        <button type="button" id="password-cancel-btn" onclick="handlePasswordCancel()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Batal</button>
         <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-primary-600 hover:bg-primary-700 text-white">Simpan</button>
       </div>
     </form>
@@ -952,9 +955,9 @@
       <label class="block">Jabatan / Organisasi
         <input id="acc-dept" required maxlength="100" class="w-full mt-1 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none">
       </label>
-      <label class="block">Kata Laluan Sementara (min. 8 aksara)
-        <input type="password" id="acc-password" required minlength="8" autocomplete="new-password" class="w-full mt-1 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none">
-      </label>
+      <p class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs text-slate-600 font-medium leading-relaxed">
+        Kata laluan sementara akan dijana secara automatik dan dihantar ke e-mel pengguna. Pengguna wajib menukarnya semasa log masuk pertama.
+      </p>
       <div class="flex justify-end gap-2 pt-2">
         <button type="button" onclick="showModal('account-modal', false)" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Batal</button>
         <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-primary-600 hover:bg-primary-700 text-white">Cipta</button>
@@ -1256,6 +1259,7 @@
     let confirmCallback = null;
     let currentUser = null;
     let authMode = 'login';
+    let passwordChangeForced = false;
     let resetEmail = '';
     let selectedRecDays = [1];
     let busy = false;
@@ -1360,12 +1364,26 @@
         renderAuthUI(profile);
         renderAll();
 
+        const needsPasswordChange = !!(active && profile && profile.must_change_password);
+        if (needsPasswordChange) {
+          configurePasswordModal(true);
+          const passwordModal = document.getElementById('password-modal');
+          if (passwordModal && passwordModal.classList.contains('hidden')) {
+            openPasswordModal(true);
+          }
+        } else if (passwordChangeForced) {
+          configurePasswordModal(false);
+          showModal('password-modal', false);
+        }
+
         if (!profile) {
           setStatus('Paparan awam aktif (Tempahan Disahkan — Bulan Semasa & 30 Hari Ke Hadapan). Sila log masuk untuk membuat tempahan.');
         } else if (!active) {
           setStatus(profile.status === 'inactive'
             ? 'Akaun anda telah dinyahaktifkan.'
             : 'Akaun anda menunggu kelulusan pentadbir. Anda masih boleh melihat tempahan yang telah disahkan.');
+        } else if (needsPasswordChange) {
+          setStatus('Kata laluan sementara anda perlu ditukar sebelum meneruskan penggunaan aplikasi.');
         } else {
           setStatus('');
         }
@@ -1404,7 +1422,8 @@
           const known = {
             '23P01': 'Slot ini baru sahaja ditempah atau bertindih.',
             '23503': 'Bilik ini mempunyai rekod tempahan. Tukar kepada Penyelenggaraan.',
-            '42501': 'Akses ditolak.'
+            '42501': 'Akses ditolak.',
+            'PASSWORD_CHANGE_REQUIRED': 'Sila tukar kata laluan sementara anda sebelum meneruskan.'
           };
           showToast((res && known[res.code]) || (res && res.error) || 'Ralat pemprosesan di Google Sheets.', 'error');
           await refreshData();
@@ -1546,6 +1565,8 @@
         closeLoginModal();
         if (authMode === 'signup') {
           showToast('Akaun didaftarkan di Google Sheets. Sila tunggu kelulusan pentadbir.', 'success');
+        } else if (res.profile && res.profile.must_change_password) {
+          showToast('Kata laluan sementara dikesan. Sila tukar kata laluan anda untuk meneruskan.', 'info');
         } else {
           showToast('Berjaya log masuk.', 'success');
         }
@@ -1595,10 +1616,30 @@
       }
     }
 
-    function openPasswordModal() {
+    function configurePasswordModal(force) {
+      passwordChangeForced = !!force;
+      const titleEl = document.getElementById('password-modal-title');
+      if (titleEl) titleEl.textContent = passwordChangeForced ? 'Tukar Kata Laluan Sementara' : 'Tukar Kata Laluan';
+      const noteEl = document.getElementById('password-modal-note');
+      if (noteEl) noteEl.classList.toggle('hidden', !passwordChangeForced);
+      const cancelBtn = document.getElementById('password-cancel-btn');
+      if (cancelBtn) cancelBtn.textContent = passwordChangeForced ? 'Log Keluar' : 'Batal';
+    }
+
+    function openPasswordModal(force = false) {
+      const forced = force === true || !!(currentUser && currentUser.must_change_password);
+      configurePasswordModal(forced);
       document.getElementById('password-form').reset();
       showModal('password-modal', true);
       renderIcons();
+    }
+
+    function handlePasswordCancel() {
+      if (passwordChangeForced) {
+        handleLogout();
+        return;
+      }
+      showModal('password-modal', false);
     }
 
     async function handlePasswordSubmit(event) {
@@ -1606,6 +1647,7 @@
       const newPassword = document.getElementById('new-password').value;
       const currentPassword = document.getElementById('current-password').value;
       if (await act('changePassword', { currentPassword, newPassword }, 'Kata laluan telah ditukar.')) {
+        configurePasswordModal(false);
         showModal('password-modal', false);
       }
     }
@@ -1614,6 +1656,8 @@
       try { await gsCall('logout'); } catch (e) {}
       setAuthToken('');
       currentUser = null;
+      configurePasswordModal(false);
+      showModal('password-modal', false);
       await refreshData();
       showToast('Anda telah log keluar.', 'info');
     }
@@ -1633,10 +1677,9 @@
       const payload = {
         name: document.getElementById('acc-name').value.trim(),
         email: document.getElementById('acc-email').value.trim(),
-        dept: document.getElementById('acc-dept').value.trim(),
-        password: document.getElementById('acc-password').value
+        dept: document.getElementById('acc-dept').value.trim()
       };
-      if (await act('adminCreateUser', payload, 'User berjaya dicipta & diaktifkan. E-mel makluman dihantar kepada pengguna.')) {
+      if (await act('adminCreateUser', payload, 'User berjaya dicipta & diaktifkan. Kata laluan sementara telah dihantar ke e-mel pengguna.')) {
         showModal('account-modal', false);
       }
     }
@@ -3496,6 +3539,11 @@
     // Sokongan papan kekunci: tekan Escape untuk menutup modal teratas yang sedang dibuka
     document.addEventListener('keydown', event => {
       if (event.key !== 'Escape') return;
+      // Mod paksa tukar kata laluan tidak boleh ditutup dengan Escape
+      if (passwordChangeForced && !document.getElementById('password-modal').classList.contains('hidden')) {
+        event.preventDefault();
+        return;
+      }
       const modalOrder = [
         'confirm-modal',
         'gs-config-modal',

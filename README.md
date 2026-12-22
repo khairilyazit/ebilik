@@ -12,7 +12,7 @@ Sistem tempahan bilik mesyuarat dalaman yang menggunakan **Google Sheets** sebag
 - **Tempahan berulang** — khas untuk Pentadbir, sehingga **52 sesi** (had rentang 365 hari di frontend) dalam satu siri.
 - **Aliran kelulusan** — tempahan pengguna biasa bermula sebagai `pending`; Pentadbir meluluskan (`confirmed`) atau menolak (`rejected`).
 - **Peranan pengguna** — `user`, `admin`, `super_admin`; hanya `super_admin` boleh mengurus akaun Pentadbir.
-- **Akaun & keselamatan** — pendaftaran kendiri dengan kelulusan admin, cipta akaun oleh admin, log masuk berbilang peranti (maksimum 5 sesi, sah 7 hari), tukar kata laluan, dan reset kata laluan melalui kod e-mel 15 minit.
+- **Akaun & keselamatan** — pendaftaran kendiri dengan kelulusan admin, cipta akaun oleh admin dengan kata laluan sementara automatik (dihantar melalui e-mel dan wajib ditukar semasa log masuk pertama), log masuk berbilang peranti (maksimum 5 sesi, sah 7 hari), tukar kata laluan, dan reset kata laluan melalui kod e-mel 15 minit.
 - **Akaun awam / belum aktif** — hanya melihat tempahan berstatus `confirmed` dalam julat paparan awam (dari awal bulan semasa hingga hujung bulan semasa atau 30 hari dari hari ini, mana yang lebih jauh); catatan tempahan dikosongkan.
 - **Notifikasi e-mel automatik** melalui `MailApp` (lihat senarai di bawah).
 - **Log audit** — 500 rekod terkini dipaparkan di Dashboard Pentadbir; rekod penuh disimpan dalam tab `AuditLog`.
@@ -43,8 +43,10 @@ Jangan ubah susunan lajur secara manual:
 | --- | --- |
 | `Rooms` | `id`, `name`, `location`, `capacity`, `status`, `facilities`, `created_at` |
 | `Bookings` | `id`, `room_id`, `date`, `start_time`, `end_time`, `title`, `organizer`, `dept`, `attendees`, `notes`, `status`, `created_by`, `series_id`, `created_at` |
-| `Users` | `id`, `name`, `email`, `password_hash`, `dept`, `role`, `status`, `token`, `token_expiry`, `created_at` |
+| `Users` | `id`, `name`, `email`, `password_hash`, `dept`, `role`, `status`, `token`, `token_expiry`, `created_at`, `must_change_password` |
 | `AuditLog` | `id`, `timestamp`, `actor`, `action`, `booking_id`, `detail` |
+
+> Lajur `must_change_password` (`'1'` = wajib tukar kata laluan) ditambah secara automatik pada hujung tab `Users` sedia ada apabila permintaan pertama selepas kemas kini dijalankan (semakan header berlaku setiap kali cache inisialisasi tamat tempoh). Data pengguna lama tidak terjejas dan dianggap tidak wajib tukar kata laluan.
 
 ---
 
@@ -65,7 +67,7 @@ Jangan ubah susunan lajur secara manual:
 
 1. Dalam editor Apps Script, pilih fungsi **`setupSuperAdmin`** dan klik **Run**.
 2. Benarkan (Authorize) akses kepada Google Sheets dan penghantaran e-mel (`MailApp`).
-3. Kata laluan sementara (16 aksara) akan dipaparkan dalam **Execution Log**. Simpan dan gunakan untuk log masuk pertama, kemudian tukar kata laluan dalam aplikasi.
+3. Kata laluan sementara (12 aksara) akan dipaparkan dalam **Execution Log**. Simpan dan gunakan untuk log masuk pertama; aplikasi akan memaksa anda menukarnya sebelum boleh meneruskan.
 4. (Disyorkan) Jalankan **`testEmailPermission`** untuk mengesahkan kebenaran e-mel dan melihat baki kuota harian MailApp.
 5. Menjalankan `setupSuperAdmin` semula akan menetapkan semula kata laluan Super Admin dan mengaktifkan semula akaun tersebut.
 
@@ -125,7 +127,8 @@ Hoskan `index.html` pada hos statik HTTPS (contoh: GitHub Pages, Cloudflare Page
 | `super_admin` (aktif) | Semua di atas, tambah: lantik/ubah peranan atau status Pentadbir. |
 
 - Pendaftaran kendiri (`signup`) mencipta akaun berstatus `pending`; pentadbir perlu meluluskannya di **Dashboard Pentadbir → User**.
-- Pentadbir boleh mencipta akaun pengguna terus dalam keadaan aktif melalui **Tambah User**; kata laluan ditetapkan oleh pentadbir dan tidak dihantar melalui e-mel.
+- Pentadbir boleh mencipta akaun pengguna terus dalam keadaan aktif melalui **Tambah User**. Kata laluan sementara (12 aksara) dijana automatik oleh pelayan, dihantar ke e-mel pengguna, dan pengguna **wajib menukarnya semasa log masuk pertama**. Akaun yang dicipta melalui pendaftaran kendiri tidak ditanda untuk pertukaran paksa.
+- Semasa akaun ditanda `must_change_password`, backend menyekat semua tindakan tulis (tempahan, bilik, akaun, dll.) dengan kod `PASSWORD_CHANGE_REQUIRED`; hanya `getInitData`, `changePassword`, `logout`, dan aliran log masuk/reset dibenarkan.
 - Pengguna tidak boleh mengubah peranan atau status akaun sendiri.
 
 ---
@@ -142,7 +145,7 @@ Semua e-mel dihantar melalui `MailApp` **selepas kunci tulis Google Sheets dilep
 | Siri tempahan berulang dicipta (admin) | Pemohon (ringkasan tarikh) |
 | Siri tempahan dibatalkan oleh pentadbir | Pemohon (ringkasan tarikh dibatalkan) |
 | Pendaftaran kendiri akaun baharu | Semua Admin & Super Admin aktif |
-| Akaun dicipta oleh pentadbir | Pengguna baharu (tanpa kata laluan) |
+| Akaun dicipta oleh pentadbir | Pengguna baharu (termasuk kata laluan sementara & arahan tukar semasa log masuk pertama) |
 | Akaun `pending` diluluskan & diaktifkan | Pengguna |
 | Lupa kata laluan | Pemohon (kod 8 aksara, sah 15 minit) |
 
@@ -157,7 +160,8 @@ Semua e-mel dihantar melalui `MailApp` **selepas kunci tulis Google Sheets dilep
 - **Sesi:** token sesi rawak (UUID) disimpan dalam `localStorage` pelayar; hanya hash SHA-256 token disimpan dalam lajur `token` (maksimum 5 sesi aktif, tamat tempoh 7 hari).
 - **Had cubaan (`CacheService`):** log masuk (10 cubaan / 15 minit), tukar kata laluan (5 cubaan / 15 minit), reset kata laluan (5 cubaan / 15 minit), permintaan reset (1 / 15 minit), pendaftaran (30 / jam).
 - **Reset kata laluan:** kod 8 aksara disimpan sebagai hash dalam cache selama 15 minit dan dipadam selepas digunakan.
-- **Kata laluan tidak pernah dihantar melalui e-mel.**
+- **Kata laluan sementara:** akaun yang dicipta oleh pentadbir (dan akaun Super Admin daripada `setupSuperAdmin`) menggunakan kata laluan sementara rawak 12 aksara. Kata laluan sementara dihantar sekali melalui e-mel kepada pengguna bagi akaun ciptaan pentadbir, dan pengguna wajib menukarnya semasa log masuk pertama; akaun lain tidak pernah menerima kata laluan melalui e-mel.
+- **Pertukaran paksa:** penanda `must_change_password` dikosongkan selepas `changePassword` atau `resetPassword` berjaya (kata laluan baharu juga mestilah berbeza daripada kata laluan semasa). Semasa penanda aktif, frontend membuka modal tukar kata laluan secara paksa (butang Batal bertukar menjadi Log Keluar dan kekunci Escape diabaikan) dan backend menolak tindakan tulis dengan `PASSWORD_CHANGE_REQUIRED`.
 - Semua input teks yang ditulis ke helaian dilindungi daripada ditafsir sebagai formula (`cellText_`), dan kandungan e-mel HTML di-escape.
 
 ---
@@ -167,7 +171,7 @@ Semua e-mel dihantar melalui `MailApp` **selepas kunci tulis Google Sheets dilep
 Penambahbaikan prestasi utama:
 
 - Cache jadual per-permintaan (`readTable_`) dengan pembatalan cache automatik selepas penulisan; bacaan `fresh` digunakan untuk semakan keselamatan di dalam kunci.
-- Cache penanda helaian sudah wujud (`CacheService`, 6 jam) untuk mengelak semakan empat tab pada setiap permintaan.
+- Cache penanda helaian sudah wujud dan sepadan dengan skema (`CacheService`, 6 jam) untuk mengelak semakan empat tab pada setiap permintaan; jika lajur baharu belum wujud, header dikemas kini secara automatik di bawah kunci.
 - Pengesahan & hash kata laluan (termasuk naik taraf hash legacy) berlaku **di luar kunci tulis**.
 - Penulisan sel yang bersebelahan digabungkan menjadi satu julat (`updateRowCells_`); batal/padam siri tempahan menggunakan tulisan pukal dan satu `deleteRows`.
 - Log audit untuk Dashboard Pentadbir hanya membaca 500 baris terakhir.
@@ -201,6 +205,6 @@ Alat debug:
 | "Gagal menghubungi Web App Google Sheets" | Pastikan deployment Web App mempunyai akses **Anyone**, URL berakhir dengan `/exec`, dan deployment terkini digunakan. |
 | Perubahan `Code.gs` tidak berkesan | Cipta versi baharu dalam **Manage deployments** (atau deploy semula) supaya URL `/exec` menggunakan kod terkini. |
 | E-mel tidak dihantar | Jalankan `testEmailPermission`, semak baki kuota MailApp, dan semak `AuditLog` untuk `EMAIL_SKIPPED` / `EMAIL_ERROR`. Pastikan penerima bukan `admin@ebilik.my`. |
-| Lupa kata laluan Super Admin | Kemas kini `SUPER_ADMIN_EMAIL`, jalankan semula `setupSuperAdmin`, dan semak kata laluan sementara dalam Execution Log. |
-| Tab helaian tidak dicipta semula | Penanda inisialisasi dicache selama 6 jam; tunggu cache tamat, kosongkan cache skrip, atau cipta tab mengikut skema di atas. |
+| Lupa kata laluan Super Admin | Kemas kini `SUPER_ADMIN_EMAIL`, jalankan semula `setupSuperAdmin`, dan semak kata laluan sementara dalam Execution Log (wajib ditukar semasa log masuk pertama). |
+| Tab helaian tidak dicipta semula / lajur baharu tiada | Penanda inisialisasi dicache selama 6 jam; tunggu cache tamat, kosongkan cache skrip, atau cipta/baiki tab mengikut skema di atas. |
 | Tempahan ditolak `23P01` | Slot bertindih dengan tempahan aktif lain bagi bilik dan tarikh yang sama. Pilih masa lain atau batalkan tempahan bertindih terlebih dahulu. |
