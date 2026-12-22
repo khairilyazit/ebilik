@@ -427,13 +427,13 @@
             <div class="flex flex-wrap items-center gap-2">
               <div class="relative">
                 <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                <input type="text" id="admin-search" oninput="renderAdminDashboard()" placeholder="Cari tajuk / penganjur..." class="pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-primary-500 outline-none w-48 sm:w-56">
+                <input type="text" id="admin-search" oninput="resetAdminBookingsPage()" placeholder="Cari tajuk / penganjur..." class="pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-primary-500 outline-none w-48 sm:w-56">
               </div>
               <button type="button" onclick="exportBookingsToCSV()" class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold flex items-center gap-1.5">
                 <i data-lucide="download" class="w-3.5 h-3.5 text-emerald-600"></i>
                 Eksport (.csv)
               </button>
-              <select id="admin-status-filter" onchange="renderAdminDashboard()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 focus:ring-2 focus:ring-primary-500 outline-none">
+              <select id="admin-status-filter" onchange="resetAdminBookingsPage()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 focus:ring-2 focus:ring-primary-500 outline-none">
                 <option value="all">Semua Status</option>
                 <option value="pending">Menunggu</option>
                 <option value="confirmed">Disahkan</option>
@@ -455,6 +455,21 @@
               </thead>
               <tbody id="admin-bookings-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
             </table>
+          </div>
+
+          <div class="border-t border-slate-100 px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <p id="admin-bookings-range" class="text-xs text-slate-500">Memaparkan 0 daripada 0 tempahan</p>
+            <div class="flex flex-wrap items-center gap-2">
+              <label for="admin-page-size" class="text-xs font-medium text-slate-600">Baris:</label>
+              <select id="admin-page-size" onchange="changeAdminBookingsPageSize(this.value)" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:ring-2 focus:ring-primary-500 outline-none">
+                <option value="10" selected>10</option>
+                <option value="20">20</option>
+                <option value="50">50</option>
+              </select>
+              <span id="admin-bookings-page-info" class="text-xs font-medium text-slate-600 whitespace-nowrap">Halaman 1 / 1</span>
+              <button type="button" id="admin-bookings-prev" onclick="changeAdminBookingsPage(-1)" disabled class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 disabled:opacity-50 disabled:cursor-not-allowed">Sebelum</button>
+              <button type="button" id="admin-bookings-next" onclick="changeAdminBookingsPage(1)" disabled class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 disabled:opacity-50 disabled:cursor-not-allowed">Seterusnya</button>
+            </div>
           </div>
         </div>
       </div>
@@ -1256,6 +1271,8 @@
     let currentTab = 'schedule';
     let currentAdminSubTab = 'overview';
     let myBookingsFilter = 'upcoming';
+    let adminBookingsPage = 1;
+    let adminBookingsPageSize = 10;
     let confirmCallback = null;
     let currentUser = null;
     let authMode = 'login';
@@ -2854,6 +2871,23 @@
       if (lBadge) lBadge.textContent = auditLogs.length;
     }
 
+    function resetAdminBookingsPage() {
+      adminBookingsPage = 1;
+      renderAdminDashboard();
+    }
+
+    function changeAdminBookingsPage(delta) {
+      adminBookingsPage += delta;
+      renderAdminDashboard();
+    }
+
+    function changeAdminBookingsPageSize(value) {
+      const size = parseInt(value, 10);
+      adminBookingsPageSize = size === 20 || size === 50 ? size : 10;
+      adminBookingsPage = 1;
+      renderAdminDashboard();
+    }
+
     function renderAdminDashboard() {
       updateBadges();
       if (!isAdmin()) return;
@@ -2976,11 +3010,18 @@
         })
         .sort((a, b) => (b.date + b.startTime).localeCompare(a.date + a.startTime));
 
+      const totalFiltered = filtered.length;
+      const totalPages = Math.max(1, Math.ceil(totalFiltered / adminBookingsPageSize));
+      if (adminBookingsPage > totalPages) adminBookingsPage = totalPages;
+      if (adminBookingsPage < 1) adminBookingsPage = 1;
+      const pageStart = (adminBookingsPage - 1) * adminBookingsPageSize;
+      const pageItems = filtered.slice(pageStart, pageStart + adminBookingsPageSize);
+
       const tbody = document.getElementById('admin-bookings-tbody');
-      if (filtered.length === 0) {
+      if (totalFiltered === 0) {
         tbody.innerHTML = '<tr><td colspan="5" class="px-5 py-8 text-center text-slate-400 text-xs">Tiada rekod tempahan ditemui.</td></tr>';
       } else {
-        tbody.innerHTML = filtered.map(b => {
+        tbody.innerHTML = pageItems.map(b => {
           const room = rooms.find(r => sameId(r.id, b.roomId));
           let statusBadge = '';
           if (b.status === 'confirmed') statusBadge = '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">Disahkan</span>';
@@ -3014,6 +3055,21 @@
           `;
         }).join('');
       }
+
+      const rangeEl = document.getElementById('admin-bookings-range');
+      const pageInfoEl = document.getElementById('admin-bookings-page-info');
+      const prevBtn = document.getElementById('admin-bookings-prev');
+      const nextBtn = document.getElementById('admin-bookings-next');
+      const pageSizeEl = document.getElementById('admin-page-size');
+      if (pageSizeEl) pageSizeEl.value = String(adminBookingsPageSize);
+      if (rangeEl) {
+        rangeEl.textContent = totalFiltered === 0
+          ? 'Tiada tempahan ditemui'
+          : `Memaparkan ${pageStart + 1}–${Math.min(pageStart + adminBookingsPageSize, totalFiltered)} daripada ${totalFiltered} tempahan`;
+      }
+      if (pageInfoEl) pageInfoEl.textContent = `Halaman ${adminBookingsPage} / ${totalPages}`;
+      if (prevBtn) prevBtn.disabled = totalFiltered === 0 || adminBookingsPage <= 1;
+      if (nextBtn) nextBtn.disabled = totalFiltered === 0 || adminBookingsPage >= totalPages;
 
       if (currentAdminSubTab === 'user') renderUsersTable();
       if (currentAdminSubTab === 'admin') renderAdminsTable();
