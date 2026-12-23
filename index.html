@@ -844,6 +844,32 @@ input[type="checkbox"]:focus-visible { outline: 2px solid var(--plat); outline-o
 .daily-card.daily-wait { border-left-color: #E0A106; }
 .daily-card:hover { box-shadow: 0 3px 0 0 var(--biru-100); transform: translateY(-1px); }
 
+/* ---------- Penghalau halaman (pagination) ---------- */
+.pager-btn {
+  min-height: 2.5rem;
+  padding: .45rem .8rem;
+  border-radius: 8px;
+  border: 1px solid var(--garis);
+  background: #fff;
+  color: var(--tinta-2);
+  font-size: .75rem;
+  font-weight: 600;
+  line-height: 1;
+  transition: background-color .15s, color .15s, border-color .15s, transform .08s, box-shadow .08s;
+}
+.pager-btn:hover:not(:disabled):not(.is-active) { background: #F2F5F8; color: var(--tinta); }
+.pager-btn:active:not(:disabled) { transform: translateY(1px); }
+.pager-btn:disabled { opacity: .45; cursor: not-allowed; }
+.pager-btn.is-active {
+  background: var(--plat);
+  color: #fff;
+  border-color: var(--plat);
+  box-shadow: 0 2px 0 0 var(--plat-gelap);
+}
+.pager-btn.is-active:hover { color: #fff; }
+.pager-num { min-width: 2.5rem; padding-left: .5rem; padding-right: .5rem; justify-content: center; }
+.pager-gap { min-width: 1rem; text-align: center; font-size: .75rem; color: var(--tinta-3); }
+
 /* ---------- Modal: jalur tajuk enamel ---------- */
 [role="dialog"] > div > div.bg-slate-50:first-child {
   background-color: var(--plat);
@@ -1220,13 +1246,29 @@ input[type="checkbox"]:focus-visible { outline: 2px solid var(--plat); outline-o
 
           <div class="relative w-full lg:w-64">
             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-            <input type="text" id="mybookings-search" oninput="renderMyBookings()" placeholder="Cari tajuk mesyuarat / bilik..." class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-primary-500 outline-none">
+            <input type="text" id="mybookings-search" oninput="onMyBookingsSearchInput()" placeholder="Cari tajuk mesyuarat / bilik..." class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-primary-500 outline-none">
           </div>
         </div>
 
         <div id="mybookings-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <!-- Dijana oleh renderMyBookings() -->
         </div>
+
+        <!-- Penghalau halaman: 4 tempahan setiap halaman -->
+        <nav id="mybookings-pagination" aria-label="Halaman tempahan saya" class="hidden flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-slate-100">
+          <p id="mybookings-range" class="text-xs text-slate-500">Memaparkan 0 daripada 0 tempahan</p>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="mybookings-prev" onclick="changeMyBookingsPage(-1)" class="pager-btn touch-target flex items-center gap-1" aria-label="Halaman sebelumnya">
+              <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+              <span class="hidden sm:inline">Sebelum</span>
+            </button>
+            <div id="mybookings-pages" class="flex flex-wrap items-center gap-1.5"></div>
+            <button type="button" id="mybookings-next" onclick="changeMyBookingsPage(1)" class="pager-btn touch-target flex items-center gap-1" aria-label="Halaman seterusnya">
+              <span class="hidden sm:inline">Seterusnya</span>
+              <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </nav>
       </div>
     </section>
 
@@ -2269,6 +2311,8 @@ input[type="checkbox"]:focus-visible { outline: 2px solid var(--plat); outline-o
     let currentTab = 'schedule';
     let currentAdminSubTab = 'overview';
     let myBookingsFilter = 'upcoming';
+    const MY_BOOKINGS_PAGE_SIZE = 4;
+    let myBookingsPage = 1;
     let adminBookingsPage = 1;
     let adminBookingsPageSize = 10;
     let confirmCallback = null;
@@ -2952,6 +2996,7 @@ input[type="checkbox"]:focus-visible { outline: 2px solid var(--plat); outline-o
         return;
       }
 
+      if (tab === 'mybookings') myBookingsPage = 1;
       currentTab = tab;
       ['schedule', 'rooms', 'mybookings', 'admin'].forEach(t => {
         const section = document.getElementById(`view-${t}`);
@@ -3039,12 +3084,87 @@ input[type="checkbox"]:focus-visible { outline: 2px solid var(--plat); outline-o
     // ==========================================
     function setMyBookingsFilter(filterKey) {
       myBookingsFilter = filterKey;
+      myBookingsPage = 1;
       ['upcoming', 'pending', 'confirmed', 'history', 'all'].forEach(k => {
         const btn = document.getElementById(`myfilter-${k}`);
         if (!btn) return;
         btn.className = k === filterKey ? 'filter-chip is-active' : 'filter-chip';
       });
       renderMyBookings();
+    }
+
+    function onMyBookingsSearchInput() {
+      myBookingsPage = 1;
+      renderMyBookings();
+    }
+
+    function scrollMyBookingsIntoView() {
+      const listEl = document.getElementById('mybookings-list');
+      if (!listEl || listEl.getBoundingClientRect().top >= 0) return;
+      const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      listEl.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    }
+
+    function changeMyBookingsPage(delta) {
+      const btnId = delta < 0 ? 'mybookings-prev' : 'mybookings-next';
+      myBookingsPage += delta;
+      renderMyBookings();
+      const btn = document.getElementById(btnId);
+      if (btn && btn.disabled) {
+        const active = document.querySelector('#mybookings-pages .is-active');
+        if (active) active.focus({ preventScroll: true });
+      }
+      scrollMyBookingsIntoView();
+    }
+
+    function goToMyBookingsPage(page) {
+      myBookingsPage = page;
+      renderMyBookings();
+      const active = document.querySelector('#mybookings-pages .is-active');
+      if (active) active.focus({ preventScroll: true });
+      scrollMyBookingsIntoView();
+    }
+
+    function updateMyBookingsPager(totalItems, totalPages, pageStart) {
+      const nav = document.getElementById('mybookings-pagination');
+      if (!nav) return;
+
+      const show = totalItems > MY_BOOKINGS_PAGE_SIZE;
+      nav.classList.toggle('hidden', !show);
+      nav.classList.toggle('flex', show);
+      if (!show) return;
+
+      const rangeEl = document.getElementById('mybookings-range');
+      const pagesEl = document.getElementById('mybookings-pages');
+      const prevBtn = document.getElementById('mybookings-prev');
+      const nextBtn = document.getElementById('mybookings-next');
+
+      if (rangeEl) {
+        const rangeEnd = Math.min(pageStart + MY_BOOKINGS_PAGE_SIZE, totalItems);
+        rangeEl.textContent = (pageStart + 1 === rangeEnd)
+          ? `Memaparkan ${rangeEnd} daripada ${totalItems} tempahan`
+          : `Memaparkan ${pageStart + 1}–${rangeEnd} daripada ${totalItems} tempahan`;
+      }
+      if (prevBtn) prevBtn.disabled = myBookingsPage <= 1;
+      if (nextBtn) nextBtn.disabled = myBookingsPage >= totalPages;
+
+      if (pagesEl) {
+        const pageNums = [];
+        for (let p = 1; p <= totalPages; p++) {
+          if (p === 1 || p === totalPages || Math.abs(p - myBookingsPage) <= 1) pageNums.push(p);
+        }
+        let html = '';
+        let lastShown = 0;
+        pageNums.forEach(p => {
+          if (lastShown && p - lastShown > 1) {
+            html += '<span class="pager-gap" aria-hidden="true">…</span>';
+          }
+          const active = p === myBookingsPage;
+          html += `<button type="button" onclick="goToMyBookingsPage(${p})" class="pager-btn pager-num touch-target${active ? ' is-active' : ''}" aria-label="Halaman ${p}"${active ? ' aria-current="page"' : ''}>${p}</button>`;
+          lastShown = p;
+        });
+        pagesEl.innerHTML = html;
+      }
     }
 
     function renderMyBookings() {
@@ -3074,6 +3194,7 @@ input[type="checkbox"]:focus-visible { outline: 2px solid var(--plat); outline-o
             Sila log masuk untuk melihat rekod tempahan anda.
           </div>
         `;
+        updateMyBookingsPager(0, 0, 0);
         return;
       }
 
@@ -3099,6 +3220,13 @@ input[type="checkbox"]:focus-visible { outline: 2px solid var(--plat); outline-o
           return (b.date + b.startTime).localeCompare(a.date + a.startTime);
         });
 
+      const totalItems = filtered.length;
+      const totalPages = Math.max(1, Math.ceil(totalItems / MY_BOOKINGS_PAGE_SIZE));
+      if (myBookingsPage > totalPages) myBookingsPage = totalPages;
+      if (myBookingsPage < 1) myBookingsPage = 1;
+      const pageStart = (myBookingsPage - 1) * MY_BOOKINGS_PAGE_SIZE;
+      const pageItems = filtered.slice(pageStart, pageStart + MY_BOOKINGS_PAGE_SIZE);
+
       if (filtered.length === 0) {
         const emptyLabel = {
           upcoming: 'Tiada tempahan semasa atau akan datang ditemui.',
@@ -3119,11 +3247,12 @@ input[type="checkbox"]:focus-visible { outline: 2px solid var(--plat); outline-o
             </div>
           </div>
         `;
+        updateMyBookingsPager(0, 0, 0);
         renderIcons();
         return;
       }
 
-      listEl.innerHTML = filtered.map(b => {
+      listEl.innerHTML = pageItems.map(b => {
         const room = rooms.find(r => sameId(r.id, b.roomId));
         const isPast = isBookingInPast(b);
         const isToday = b.date === todayStr && !isPast;
@@ -3205,6 +3334,7 @@ input[type="checkbox"]:focus-visible { outline: 2px solid var(--plat); outline-o
         `;
       }).join('');
 
+      updateMyBookingsPager(totalItems, totalPages, pageStart);
       renderIcons();
     }
 
