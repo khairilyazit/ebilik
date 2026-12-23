@@ -31,7 +31,7 @@ Code.gs (Google Apps Script Web App API)
         └──> MailApp (notifikasi e-mel)
 ```
 
-- **`index.html`** — aplikasi satu halaman menggunakan Tailwind CSS (terbina dalam fail), ikon Lucide (CDN) dan fon Inter (Google Fonts). URL backend boleh ditetapkan melalui `DEFAULT_GAS_URL` atau butang **Sambung Sheet** di penjuru kanan atas (disimpan dalam `localStorage` pelayar).
+- **`index.html`** — aplikasi satu halaman menggunakan Tailwind CSS (terbina dalam fail), sprite ikon Lucide terbina dalam, dan fon Inter + Barlow Condensed terbina dalam (tiada CDN, berfungsi luar talian). Antara muka menggunakan identiti **Papan Lobi** (papan tanda enamel biru, plat pintu bilik dengan status semasa, jalur navigasi lobi). URL backend boleh ditetapkan melalui `DEFAULT_GAS_URL` atau butang **Sambung Sheet** di penjuru kanan atas (disimpan dalam `localStorage` pelayar).
 - **`Code.gs`** (disimpan sebagai `code.gs` dalam repo GitHub) — API JSON Apps Script. Semua tindakan menggunakan `POST` dengan medan `action` dan `token`; `GET` menyediakan semakan kesihatan mudah.
 - **Google Sheets** — empat tab dicipta automatik jika belum wujud: `Rooms`, `Bookings`, `Users`, `AuditLog`. Dua bilik contoh dicipta jika `Rooms` kosong.
 
